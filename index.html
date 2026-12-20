@@ -301,6 +301,8 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 .sky .star[aria-pressed=true] i.northIcon{outline:2px solid #ffe593;box-shadow:0 0 12px #ffd061}
 @container(max-width:850px){.starSheet.orbitNote:has(.talGrid){padding:9px 12px}.starSheet:has(.talGrid) .sheetClose{margin:0;padding:3px 8px;min-height:28px}.talGrid{padding:6px 0}.talActions button{margin:0;padding:6px 12px}}
 .starSheet .talInfo p b{font:inherit;font-weight:600}
+.bloodControls{display:flex;flex-wrap:wrap;align-items:end;gap:6px 12px;margin:10px 0}
+.bloodControls small{flex:1 1 135px;padding-bottom:5px}
 .specialRow{flex-wrap:wrap;gap:12px}
 .specialRow .loadCell{flex:0 1 76px;max-width:25%}
 .specialRow .round{width:clamp(44px,14cqw,64px)}
@@ -758,6 +760,14 @@ function skillStatus(name){
  if(d.hero.job!=='碎夢'||!name)return ''
  const key=name.replace(/\s/g,'').replace(/[・．]/g,'·').replace('刹那','剎那')
  const p=orbitData()
+ if(key==='夢隱'||key==='碧血丹青'){
+  const hidden=key==='夢隱'
+  const on=hidden?!!talentOwner(p,talentGroups[1],2):p.lv===2
+  const title=hidden?'見聞':'極影協襲'
+  const status=on?(hidden?'已啟用 · 1 級':'已啟用 · 2 級'):(hidden?'需影攝魂·遁':'需中央覺醒 2 級')
+  const text=hidden?'解鎖影攝魂·遁後，夢隱或影遁期間，周圍氣血百分比最低的敵人會閃紅。開啟遊戲內特殊鎖定時，下次切換目標會優先鎖定該敵人。':'碧血丹青造成的傷害提升 20%。'
+  return '<div class="skillState '+(on?'lit':'locked')+'"><div><b>✧ '+title+'</b><span>'+status+'</span></div><p>'+(on?goldSkills(text):text)+'</p></div>'
+ }
  return skillLinks.filter(([re])=>re.test(key)).map(([,t])=>{
   const on=talentGroups.some(g=>g.list.includes(t)&&talentOwner(p,g,g.list.indexOf(t)))
   const title=key==='荊軻·影絕'?'刺秦':t.name.slice(t.name.indexOf('·')+1)
@@ -789,6 +799,7 @@ function sideReport(a,t,pve){
 function northFactor(a,m,pve,single=true){
  const v=a.副本天賦||[]
  const name=m.name.trim().replace(/[・．]/g,'·')
+ if(name==='碧血丹青'&&a.極影協襲)return 1.2
  if(v[0]&&pve&&name==='無盡·絕')return 1.8
  if((v[2]||a.競技天賦?.[3])&&name.startsWith('荊軻'))return (name.startsWith('荊軻現匕')||name==='荊軻·影絕'?1.15:1)
  if(v[3]&&name.startsWith('百裂千擊'))return 1.2*1.05*(pve?1.15:1)
@@ -846,6 +857,7 @@ function starBonuses(s){
  if(d.hero.job!=='碎夢')return 0
  const p=orbitData()
  const [active,shared,south]=talentGroups.map(g=>g.list.map((t,i)=>!!talentOwner(p,g,i)))
+ if(p.lv===2)s.極影協襲=true
  if(south.some(Boolean))s.競技天賦=south
  if(shared.some(Boolean))s.通用進階=shared
  if(active.some(Boolean))s.副本天賦=active
@@ -911,7 +923,7 @@ function starMap(){
   const label=(done||n.id+' · '+(outerPools[n.id]?p.pools[n.id]||'技能天賦池':n.id.startsWith('中')?'中央天賦':'屬性待補'))+(lock?' · 另一條路線已啟用':'')
   return '<button class="star '+(on?'mark':'dim')+'" style="left:'+((n.x-139)/12.56)+'%;top:'+n.y/7.07+'%;width:'+n.w/12.56+'%;height:'+n.h/7.07+'%" data-act="star:'+n.id+'" aria-label="武韻節點 '+(done||n.id)+'" title="'+esc(label)+'" aria-pressed="'+(starSelect===n.id)+'">'+(art>=0?'<i class="northIcon" style="background-image:url('+pool.art[art]+')"></i>':on?'<i class="sprite'+icon+'" style="background-image:url('+starIcons[icon]+')"></i>':'')+(starNumbers&&!done?'<span>'+n.id+'</span>':on&&starMax(n.id)>1?'<b>'+p.ranks[n.id]+'/'+starMax(n.id)+'</b>':'')+'</button>'
  }).join('')
- const effects=core?[p.lv===2?'氣血上限 +20%':'',p.talent==='raid'?'首領克制 +5%':p.talent?'流派抵禦 +5%':''].filter(Boolean):[]
+ const effects=core?[p.lv===2?'氣血上限 +20%、碧血丹青傷害 +20%':'',p.talent==='raid'?'首領克制 +5%':p.talent?'流派抵禦 +5%':''].filter(Boolean):[]
  if(core)for(const g of talentGroups)for(const [i,t] of g.list.entries())if(talentOwner(p,g,i))effects.push(t.name)
  const branch=plan.find(x=>/^[上下]/.test(x))?.[0]
  effects.push(...Object.entries(orbitStats(p)).map(([name,num])=>name+' +'+fmt(num)))
@@ -1093,8 +1105,14 @@ const study={碎夢:'剎那 流星追月',鐵衣:'力劈 金剛鐵壁',血河:'�
 const specialsByJob={
  碎夢:[
   {name:'碎影',art:'碎',level:53,desc:'單體 · 資源｜向前連斬三刀再拔刀，命中獲得 1 個無盡刃。連擊直接施展碎影·斬，每使用 3 次碎影·斬觸發破空，傷及沿途敵人。',stats:[['碎影·逆','33% · 15,244'],['碎影·鱗','49% · 22,866'],['碎影·斬','49% · 22,866'],['破空強化','76% · 原斬的 153%'],['範圍','半徑 5 的扇形'],['逐風','技能傷害 +10%'],['化境精通','會心 +40、會心抗性 +70']],note:'傷害值取自截圖。精通全職業免裝配，沿用空裝面板。'},
-  {name:'夢隱',art:'夢',level:53},
-  {name:'碧血丹青',art:'碧'}
+  {name:'夢隱',art:'夢',level:53,
+   desc:'單體 · 解控 · 消仇 · 隱形｜解除負面效果並隱身，立即獲得 1 個無盡刃。前 2 秒受擊不會破隱，之後受擊解除隱身，加速與減傷仍保留。',
+   stats:[['冷卻','17.46 秒'],['隱身','4 秒'],['霸體','1.7 秒'],['傷害減免','40% · 4 秒'],['進階 · 隱忍','隱身移速 +70%'],['翻身跳躍','距離提升'],['化境 · 雲衣','減傷效果 +10%']],
+   note:'減傷與雲衣依遊戲面板分列，未計入常駐屬性。'},
+  {name:'碧血丹青',art:'碧',
+   desc:'爆發 · 重創｜敵人氣血低於 30% 或累積 5 個無盡刃時可施放。跳躍揮斬 5 刀後再斬 1 刀，附加重創與定身。亂舞期間提升格擋、免控且不可選中。對怪物時自身無敵並縮短冷卻。',
+   stats:[['冷卻','17.46 秒'],['整招倍率','673%'],['截圖外功金傷害','310,971'],['格擋','+1,220'],['重創','42% · 8 秒'],['定身','2 秒'],['刃絕','每個無盡刃 +5%'],['忽視減傷','20%'],['對怪物傷害','+50%'],['範圍','半徑 6 的圓形']],
+   note:'效果受碎影等級影響。施放時消耗全部無盡刃，命中後獲得 1 個。'}
  ]
 }
 const specialsFor=job=>specialsByJob[job]||[]
@@ -1120,6 +1138,7 @@ function permits(list,i,k,job){
 function arrangeSkills(x){
  const h=x.hero,old=h.skills,chosen=old[x.choice],slots=array(8,blankMove)
  h.reserve??=[];h.procs??=[]
+ h.blades=Number.isInteger(h.blades)&&h.blades>=0&&h.blades<=5?h.blades:5
  const pending=[]
  old.forEach((m,i)=>{
   if(!equipped(m)){if(m.name.trim()||m.mods.length)h.reserve.push(m);return}
@@ -1134,6 +1153,7 @@ function arrangeSkills(x){
   if(i<0)h.reserve.push(m)
   else slots[i]=m
  }
+ if(h.job==='碎夢'&&!h.procs.some(m=>m.name==='碧血丹青'))h.procs.push({...blankMove(),...move('碧血丹青',0),rate:673,elem:673})
  h.skills=slots
  x.choice=Math.max(0,slots.indexOf(chosen)>=0?slots.indexOf(chosen):slots.findIndex(equipped))
  return x
@@ -1289,6 +1309,7 @@ function total(who='hero',g=null){
 function target(){return d.target==='自訂木樁'?d.custom:d.raid}
 function hit(a,t,pve,m=move(),z=d.calc,single=true){
  let f=(x,k)=>+x[k]||0,K=k=>Math.max(1,z[k]),shield=(v,k)=>K(k)/(K(k)+Math.max(0,v))
+ const blood=d.hero.job==='碎夢'&&m.name==='碧血丹青'
  const excess=a.命中-t.格擋+K('命中常數')*f(a,'命中率%')/100
  const converted=a.定瀾?Math.min(666,Math.max(0,excess)):0
  let h=cap(1+excess/K('命中常數')),gap=Math.max(0,a.會心+converted-t.會心抗性)
@@ -1301,9 +1322,12 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  const cyclePct=pve?f(a,'首領克制%'):0
  let up=Math.max(0,1+(cyclePct+a['增傷%']+a['技能增強%']+(pve?a['怪物克制%']:a['流派克制%']))/100)
  let down=cap(1-(f(t,'傷害減免%')+f(t,'技能減免%')+f(t,'技能傷害減免%')+(pve?0:f(t,'流派抵禦%')))/100)
+ if(blood)down=cap(1-(1-down)*.8)
  let normal=(phys+elem)*adj*up*down*(K('技能常數')+Math.max(0,a.技能增強))/(K('技能常數')+Math.max(0,f(t,'技能減免')))*(pve?(a.藏機?1.05:1):z.競技倍率/100*(1+.05*(a.競技特效?.length||0)))
  const neck=necklaceBonus(a,m)
  const north=northFactor(a,m,pve,single)
+ if(blood)normal*=(1+.05*d.hero.blades)*(pve?1.5:1)
+ if(m.name==='夢隱'&&d.hero.job==='碎夢')normal=0
  normal*=(1+neck/100)*(1+woodBonus(a,m)/100)*north
  let crit=normal*Math.max(1,(a['會心傷害%']-f(t,'會心防禦%'))/100),avg=h*(normal+(crit-normal)*c)*m.hits
  return {h,c,normal,crit,avg,converted,neck,north,shoe:pve?a.鞋子首領:0,cyclePct:Math.round((cyclePct-(pve?f(a,'鞋子首領'):0)-(pve?f(a,'百鍊首領'):0))*100)/100,bai:a.百鍊加成,pierce,ignore,teamResist:pve?f(a,'首領抵禦%'):0,mirror:pve&&a.藏機,arena:!pve&&a.競技特效}
@@ -1312,6 +1336,7 @@ function raid(a=total()){
  if(a.喝彩)a={...a,首領克制:a.首領克制-200+200*5/duration}
  let t=target(),s=hit(a,t,true),baseHit=hit(sample,dummy,true,move(),freshSettings),factor=s.avg/baseHit.avg,b=1+d.buff.增傷*cap(d.buff.覆蓋率/100)/100
  let rows=d.hero.skills.map(liveBranch).concat(d.hero.procs.filter(m=>!specialProc(m)||specialOf(d.hero.job,m.name))).filter(equipped).map(m=>{
+  if(d.hero.job==='碎夢'&&m.name==='碧血丹青')m={...m,mode:'手填倍率',rate:673,elem:673,hits:1,flat:0,interval:0}
   const {count,affected}=casts(m,a)
   const neck=necklaceBonus(a,m)
   const north=m.mode==='圖 5 參照'&&m.name==='荊軻·影絕'?1:northFactor(a,m,true,false)
@@ -2121,7 +2146,9 @@ const dreamForms=[
  {name:'荊軻三現',label:'荊軻三現',level:60,rate:135,hits:3,hint:'影攝魂後觸發。填三連斬的次數，每次共 405%，不可由無盡·滅的影子模仿。'},
  {name:'荊軻·影絕',label:'影絕',level:60,rate:420,monster:840,cd:7.76,hint:'兩段各 60% ＋ 流血 300%，對怪物另加 100%。'},
  {name:'碎影',label:'連斬',rate:131,hint:'逆、鱗、斬合計 131%，破空改為 158%。'},
- {name:'碎影·斬',label:'斬',rate:49,hint:'第三次斬改為 76%。'}
+ {name:'碎影·斬',label:'斬',rate:49,hint:'第三次斬改為 76%。'},
+ {name:'碧血丹青',label:'整招',rate:673,cd:17.46,hint:'消耗全部無盡刃，倍率為整招合計。'},
+ {name:'夢隱',label:'解控',rate:0,cd:17.46,hint:'非傷害招式。'}
 ]
 function dreamForm(name){return d.hero.job==='碎夢'&&dreamForms.find(v=>v.name===name)}
 function dreamParams(v,arena=false){
@@ -2186,6 +2213,10 @@ function specialPanel(){
  const list=specialsFor(d.hero.job)
  return fold('特殊技能　·　無需裝配'+(list.length?'（'+list.length+'）':''),'<div id="specialBody">'+specialBody()+'</div>','specialMoves')
 }
+function bloodControls(){
+ const n=d.hero.blades
+ return '<div class="bloodControls">'+field('hero.blades','施放時的無盡刃',[0,1,2,3,4,5])+'<small>傷害 +'+(n*5)+'% · '+(n===5?'滿刃可施放':'僅敵人氣血低於 30% 時可施放')+'</small></div>'
+}
 function specialBody(){
  const list=specialsFor(d.hero.job),v=list[specialIndex]
  if(!list.length)return '<p>'+esc(d.hero.job)+'的特殊技能資料待補。</p>'
@@ -2193,7 +2224,7 @@ function specialBody(){
  const board='<div class="cellBlock"><div class="loadBoard"><div class="loadRow specialRow">'+buttons+'</div></div></div>'
  if(!v)return board
  const extra=d.hero.procs.map((m,i)=>specialOf(d.hero.job,m.name)===v?field('hero.procs.'+i+'.count',m.name+' · 副本次數'):'').join('')
- return board+'<div class="moveBrief"><strong>'+v.name+'</strong><p>'+(v.desc||'無需裝配，詳細效果待補。')+'</p>'+(v.stats||[]).map(([k,n])=>'<div><span>'+k+'</span><b>'+n+'</b></div>').join('')+(v.note?'<small>'+v.note+'</small>':'')+'</div><div data-skill-state="" data-special="'+v.name+'">'+skillStatus(v.name)+'</div>'+extra
+ return board+'<div class="moveBrief"><strong>'+v.name+'</strong><p>'+(v.desc||'無需裝配，詳細效果待補。')+'</p>'+(v.stats||[]).map(([k,n])=>'<div><span>'+k+'</span><b>'+n+'</b></div>').join('')+(v.note?'<small>'+v.note+'</small>':'')+'</div><div data-skill-state="" data-special="'+v.name+'">'+skillStatus(v.name)+'</div>'+(v.name==='碧血丹青'?bloodControls()+'<small>副本請填符合條件的施放次數。整招按 673% 計一次，忽視減傷按目標百分比減傷降低兩成估算。</small>':'')+(v.name==='夢隱'?'':extra)
 }
 function rotation(){return cellGrid('技能')}
 function bladeChoices(m,i){
@@ -2248,11 +2279,12 @@ function raidReport(){
  return '<section class="report"><div class="row"><h3>'+heroLabel()+'　·　'+esc(target().名稱)+'</h3><strong>240 秒結算</strong></div><div class="hero">'+ring('會心',r.c)+'<div class="center"><small>預估每秒傷害（DPS）</small><br><b>'+fmt(r.total/duration)+'</b><p>總傷害　<strong>'+fmt(r.total)+'</strong></p></div>'+ring('命中',r.h)+'</div>'+effectReport(r)+sideReport(stats,target(),true)+(rows.some(m=>m.kind==='輔助')?'<p>自身 '+fmt(part('自身')/duration)+' / 秒　輔助 '+fmt(part('輔助')/duration)+' / 秒</p>':'')+'<div class="entry raidRow raidHead"><span>技能</span><span>次數</span><span>累計傷害</span><span>佔比</span></div>'+rows.map(row).join('')+'</section><p>依首頁合計屬性與攜帶技能估算。次數為施放或被動觸發次數。'+(rows.some(m=>m.mode==='圖 5 參照')?'含圖 5 碎夢參照資料，按面板與木樁屬性等比例調整。':'')+(r.total?'':'請檢查技能次數、倍率與命中。')+'</p>'
 }
 function duelForm(){
- let carry=d.group==='攜帶技能'
- return '<section><h3>本次出招</h3><div class="two">'+field('group','技能來源',[...(d.hero.skills.some(equipped)?['攜帶技能']:[]),...Object.keys(book)])+(carry?'<label>技能<select id="chosen">'+d.hero.skills.map(liveBranch).map((s,i)=>!equipped(s)?'':'<option value="'+i+'" '+(i===d.choice?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></label>':field('duel.name','技能',split(book[d.group]).filter(n=>n!=='荊軻·影絕'||shadowReady())))+'</div>'+(selected().name==='荊軻·影絕'?'<p>刺秦 1 級 · 傷害 +15%，半血以下玩家 +30%。未擊殺後限時復斬 +50%。</p>':skillStatus(selected().name))+dreamOptions(d.duel.name,'duel')+params('duel')+'<p>競技係數會依招式分別保存。初始值為通用假設，請依技能說明修正。副本的參照傷害不直接套入競技。</p></section>'
+ let carry=d.group==='攜帶技能',hidden=d.hero.job==='碎夢'&&d.duel.name==='夢隱'
+ return '<section><h3>本次出招</h3><div class="two">'+field('group','技能來源',[...(d.hero.skills.some(equipped)?['攜帶技能']:[]),...Object.keys(book)])+(carry?'<label>技能<select id="chosen">'+d.hero.skills.map(liveBranch).map((s,i)=>!equipped(s)?'':'<option value="'+i+'" '+(i===d.choice?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></label>':field('duel.name','技能',split(book[d.group]).filter(n=>n!=='荊軻·影絕'||shadowReady())))+'</div>'+(selected().name==='荊軻·影絕'?'<p>刺秦 1 級 · 傷害 +15%，半血以下玩家 +30%。未擊殺後限時復斬 +50%。</p>':skillStatus(selected().name))+(d.hero.job==='碎夢'&&d.duel.name==='碧血丹青'?bloodControls():'')+(hidden?'':dreamOptions(d.duel.name,'duel')+params('duel')+'<p>競技係數會依招式分別保存。初始值為通用假設，請依技能說明修正。副本的參照傷害不直接套入競技。</p>')+'</section>'
 }
 function arena(){return '<div class="row"><h2>競技木樁</h2><small>攻方沿用首頁加總　·　'+heroLabel()+'</small></div>'+duelForm()+'<div id="result"></div><section><h3>對手面板</h3><div class="grid">'+field('enemy.job','職業',schools)+field('enemy.stats.氣血上限','氣血上限')+field('enemy.額外減傷','額外減傷 %')+field('enemy.額外元素抗性','額外元素抗性')+field('enemy.額外會心抗性','額外會心抗性')+'</div>'+group('enemy.stats',['外功防禦','內功防禦',...Object.keys(def).slice(1,15),'抵禦'])+'<p>防禦依攻方職業自動選用。格擋與會心抗性請填對應數值。職業供識別，控制抗性和怪物抵禦只作紀錄。</p></section>'+types.slice(0,3).map(t=>loadout('enemy',t)).join('')+settings()}
 function duelReport(){
+ if(d.hero.job==='碎夢'&&d.duel.name==='夢隱')return '<section><h3>夢隱 · 解控</h3><p>'+specialOf('碎夢','夢隱').desc+'</p></section>'
  let a=total(),t=total('enemy'),m=d.duel,r=hit(a,t,false,m)
  let gains=['攻擊','破防','會心','命中','元素攻擊','忽視元素抗性','流派克制','技能增強','增傷%'].map(k=>{let b={...a},n=k.endsWith('%')?1:100;add(b,k,n);return [k,n,hit(b,t,false,m).avg]}).sort((x,y)=>y[2]-x[2])
  return '<section class="report"><div class="row"><h2>'+heroLabel()+' → '+esc(d.enemy.job)+'</h2><strong>'+esc(selected().name)+'</strong></div><div class="hero">'+ring('會心',r.c)+'<div class="center"><small>整招期望傷害</small><br><b>'+fmt(r.avg)+'</b><p>佔木樁氣血 '+pct(r.avg/t.氣血上限)+'</p></div>'+ring('命中',r.h)+'</div>'+effectReport(r)+sideReport(a,t,false)+arenaBuffs(a,m,r)+bladeReport(a,m,r)+'<div class="four">'+metric('普通單段',fmt(r.normal))+metric('會心單段',fmt(r.crit))+metric('目標'+attackKey(d.hero.job).slice(0,2)+'防禦',fmt(t.防禦))+metric('目標元素抗性',fmt(t.元素抗性))+'</div><p>對手氣血 '+fmt(t.氣血上限)+'　會抗 '+fmt(t.會心抗性)+'　格擋 '+fmt(t.格擋)+'　傷害減免 '+pct(t['傷害減免%']/100)+'</p><h3>單項提升收益</h3>'+gains.map(([k,n,z])=>'<div class="line"><span>'+k+' +'+n+'</span><span>增加 '+fmt(z-r.avg)+'</span><strong>'+gain(z,r.avg)+'</strong></div>').join('')+'<p>以同一招和同一對手試算，每次只加一項。增傷 +1 代表增加一個百分點。</p></section>'
