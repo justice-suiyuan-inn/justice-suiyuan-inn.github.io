@@ -288,6 +288,19 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 [data-type="技能"] .loadRow:first-child .loadCell:not(.ultimate) i{margin-bottom:1.45cqw}
 [data-type="技能"] .loadCell.empty:not(.ultimate) .petal{width:clamp(35px,10.3cqw,67px)}
 [data-type="技能"] .loadRow:last-child .empty[data-act="cell:技能:7"] em{max-width:5.2em;text-wrap:balance}
+.talGrid{clear:both;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:9px 0}
+.starSheet .talCard{min-width:0;display:flex;align-items:center;gap:5px;justify-content:center;background:#112443b8;border:1px solid #84aed64a;margin:0;padding:6px 1px;color:#e1efff;font:600 clamp(12px,1.22cqw,16px)/1.5 serif}
+.talCard img{width:clamp(30px,3.35cqw,48px);border-radius:50%;box-shadow:0 0 7px #8abefc80}
+.talCard small,.talInfo small{display:block;color:#b8cde5;font:12px/1.45 system-ui}
+.starSheet .talCard.mine small,.talInfo b{color:#ffdf92}
+.starSheet .talCard[aria-pressed=true]{border-color:#ffdc8e;background:#50463285;box-shadow:inset 0 0 10px #ffd17530}
+.talActions{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.talInfo{margin-top:8px;border-top:1px solid #aac9ff44;padding:10px 0}
+.talInfo p{line-height:1.6;margin:5px 0}
+.sky .star i.northIcon{background-size:cover;background-position:center;inset:0 auto 0 50%;height:100%;aspect-ratio:1;transform:translateX(-50%);mask-image:none;outline:1px solid #bbdbff;box-shadow:0 0 8px #b8d9fd}
+.sky .star[aria-pressed=true] i.northIcon{outline:2px solid #ffe593;box-shadow:0 0 12px #ffd061}
+@container(max-width:850px){.starSheet.orbitNote:has(.talGrid){padding:9px 12px}.starSheet:has(.talGrid) .sheetClose{margin:0;padding:3px 8px;min-height:28px}.talGrid{padding:6px 0}.talActions button{margin:0;padding:6px 12px}}
+.starSheet .talInfo p b{font:inherit;font-weight:600}
 </style><header><svg viewBox="0 0 740 240" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
 <defs><linearGradient id="mist"><stop stop-color="#103637"/><stop offset="1" stop-color="#103637" stop-opacity="0"/></linearGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#245355"/><stop offset="1" stop-color="#98b7a3"/></linearGradient></defs>
 <path fill="url(#sky)" d="M0 0H740V240H0Z"/><circle cx="495" cy="96" r="54" fill="#f6d49a"/>
@@ -655,6 +668,40 @@ for(const side of ['上','下','左','右']){
 starParent.中02=starParent.中03='中01'
 const starMax=id=>id==='中01'?2:id[0]==='中'||outerPools[id]?1:3
 function opposed(ids,id){return ids.some(x=>x[0]==='上'&&id[0]==='下'||x[0]==='下'&&id[0]==='上')}
+const northSlots=['上08','上09','上10']
+const northTitles=['左上','正上','右上']
+const northPool=[
+ {name:'無盡·回響',desc:'強化無盡·絕。第三段命中怪物時額外獲得一層充能，額外對怪物造成 80% 傷害。',note:'試算將額外傷害估為無盡·絕對怪物 +80%，充能不自動增加施放次數。'},
+ {name:'夢極·煥極',desc:'強化一夢千一。白刃夢極期間，外功攻擊與全元素攻擊額外提升 2%，首領克制提升 3%。',toggle:'白刃夢極生效',note:'開啟後以生效期間的面板試算。'},
+ {name:'荊軻·影絕',desc:'荊軻現匕傷害 +15%，獲得分支荊軻·影絕。向前斬擊造成範圍傷害，附帶重創與流血。復斬未擊殺目標時，限時內下一次荊軻系技能傷害 +50%。',toggle:'本次觸發復斬',note:'復斬僅用於單次出招，流血傷害未另計。'},
+ {name:'百裂·涯夢',desc:'百裂千擊增加一段攻擊，傷害 +20%，可移動施放，對移動目標傷害加深 5%。期間持續觸發一夢千一，可用無盡·閃位移。疾風提供 15% 首領克制，風罡提供 20% 首領抵禦。',toggle:'目標移動中',note:'疾風僅套用於百裂千擊的副本傷害。風罡、追加段數與觸發次數不計入常駐面板。'}
+]
+const northArt=["data:image/webp;base64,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", "data:image/webp;base64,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", "data:image/webp;base64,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", "data:image/webp;base64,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"]
+const isNorth=(id,job)=>job==='碎夢'&&northSlots.includes(id)
+const northOwner=(p,i)=>northSlots.find(id=>p.ranks[id]&&p.pools[id]===northPool[i].name)
+let northPreview=-1
+function northView(p,id,reason){
+ const mine=northPool.findIndex(t=>t.name===p.pools[id]),on=!!p.ranks[id]
+ const index=northPreview>=0?northPreview:mine>=0?mine:[2,3,0][northSlots.indexOf(id)]
+ const t=northPool[index],owner=northOwner(p,index)
+ const cards=northPool.map(({name},i)=>{
+  const held=northOwner(p,i),state=held===id?'目前啟用':held?'已啟動 · '+northTitles[northSlots.indexOf(held)]:'可選'
+  return '<button data-act="stars:peek'+i+'" class="talCard '+(held===id?'mine':'')+'" aria-pressed="'+(i===index)+'"><img alt="" src="'+northArt[i]+'"><span>'+name+'<small>'+state+'</small></span></button>'
+ }).join('')
+ const choice=reason?'<small class="lockReason">'+reason+'</small>':owner===id?'<strong>已滿級</strong>':owner?'<small>其他格已啟用</small>':btn(on?'切換選擇':'啟用 · 1 點','stars:pool'+index,'activate')
+ const toggle=owner===id&&t.toggle?btn((p.flags[index]?'✓ ':'○ ')+t.toggle,'stars:flag'+index,p.flags[index]?'activate':''):''
+ return '<strong>副本天賦池 · '+northTitles[northSlots.indexOf(id)]+'</strong><div class="talGrid">'+cards+'</div><div class="talActions">'+choice+(on?btn('洗點','stars:off'):'')+'</div><div class="talInfo"><strong>'+t.name+' · 1 級</strong><p>'+t.desc.replace(/\d+%/g,'<b>$&</b>')+'</p>'+toggle+'<small>'+t.note+'</small></div>'
+}
+function northFactor(a,m,pve,single=true){
+ const v=a.副本天賦
+ if(!v)return 1
+ const name=m.name.trim().replace(/[・．]/g,'·')
+ if(v[0]&&pve&&name==='無盡·絕')return 1.8
+ if(v[2]&&name.startsWith('荊軻'))return (name.startsWith('荊軻現匕')?1.15:1)*(single&&v[2]===2?1.5:1)
+ if(v[3]&&name.startsWith('百裂千擊'))return 1.2*(v[3]===2?1.05:1)*(pve?1.15:1)
+ return 1
+}
+const northText=f=>f===1?'':' · 武韻 ×'+Number(f.toFixed(4))
 function normalizeOrbit(raw){
  const ranks={},pools={},choices={},ids=[]
  for(const id in outerPools){const list=raw.choices?.[id];if(Array.isArray(list))choices[id]=[...new Set(list.filter(x=>typeof x==='string').map(x=>x.trim().slice(0,32)).filter(Boolean))].slice(-32)}
@@ -667,7 +714,9 @@ function normalizeOrbit(raw){
   ids.push(id)
   if(outerPools[id]&&typeof raw.pools?.[id]==='string')pools[id]=raw.pools[id].trim().slice(0,32)
  }
- return {ranks,pools,choices,ids,lv:ranks.中01||0,talent:ranks.中02?raw.talent:''}
+ const flags={}
+ for(const [i,t] of northPool.entries())if(raw.flags?.[i]===true&&t.toggle&&northOwner({pools,ranks},i))flags[i]=true
+ return {ranks,pools,choices,flags,ids,lv:ranks.中01||0,talent:ranks.中02?raw.talent:''}
 }
 function decodeOrbit(raw){
  if(typeof raw==='string'&&raw.startsWith('{')){try{return normalizeOrbit(JSON.parse(raw))}catch{}}
@@ -675,7 +724,7 @@ function decodeOrbit(raw){
  if(tokens[0]==='v2')for(const {id} of constellation)if(tokens.includes(id))ranks[id]=id==='中01'&&tokens.includes('max')?2:1
  return normalizeOrbit({ranks,talent:tokens.includes('war')?'war':tokens.includes('raid')?'raid':'pending'})
 }
-function packOrbit(p){const {ranks,talent,pools,choices}=normalizeOrbit(p);return JSON.stringify({ranks,talent,pools,choices})}
+function packOrbit(p){const {ranks,talent,pools,choices,flags}=normalizeOrbit(p);return JSON.stringify({ranks,talent,pools,choices,flags})}
 function usedOrbit(p){return p.ids.reduce((sum,id)=>sum+(id[0]==='中'?0:p.ranks[id]),0)}
 function effectRank(p,id){const n=p.ranks[id]||0;return n+(n&&p.lv===2&&starMax(id)===3?1:0)}
 function orbitStats(p){
@@ -691,16 +740,32 @@ function readStarPlans(raw){
  for(const k in out)out[k]=packOrbit(decodeOrbit(raw?.[k]))
  return out
 }
-function orbitData(){return decodeOrbit(d.starPlans?.[d.hero.job+d.starMode])}
+function orbitData(){
+ const p=decodeOrbit(d.starPlans?.[d.hero.job+d.starMode])
+ if(d.hero.job==='碎夢')for(const id of northSlots){
+  if(!p.ranks[id])continue
+  const i=northPool.findIndex(t=>t.name===p.pools[id]?.replace(/[・．]/g,'·').replace(/\s/g,''))
+  if(i>=0)p.pools[id]=northPool[i].name
+  if(i<0||northOwner(p,i)!==id){delete p.ranks[id];delete p.pools[id]}
+ }
+ return normalizeOrbit(p)
+}
 function starBonuses(s){
  if(d.hero.job!=='碎夢')return 0
  const p=orbitData()
+ const active=northPool.map((t,i)=>northOwner(p,i)?p.flags[i]?2:1:0)
+ if(active.some(Boolean))s.副本天賦=active
+ if(active[1]===2){
+  for(const k of ['最小攻擊','最大攻擊','元素攻擊'])s[k]=Math.round(s[k]*1.02)
+  add(s,'首領克制%',3)
+ }
  if(['war','raid'].includes(p.talent))add(s,p.talent==='war'?'流派抵禦%':'首領克制%',5)
  return p.lv===2?20:0
 }
 let starSelect='',starNumbers=false,starFit=true,starPanel=''
 const orbitNames={'中01':'【覺】極影協襲','中02':'天賦池','中03':'匿形 · 影刃',war:'萬夫不敵',raid:'千刃歸心'}
 function completedStar(id,job){
+ if(isNorth(id,job))return northTitles[northSlots.indexOf(id)]+'副本天賦池'
  return starStats[id]?.[0]||(job==='碎夢'&&id.startsWith('中')?orbitNames[id]:'')
 }
 function starName(id,job){return completedStar(id,job)||id}
@@ -712,6 +777,7 @@ function orbitDetail(p,job){
  const parent=starParent[id],max=starMax(id),rank=p.ranks[id]||0,effect=effectRank(p,id)
  const reason=opposed(p.ids,id)?'上下路互斥，請先洗掉另一條路線。':parent&&!p.ranks[parent]?'需先啟用前置節點 '+starName(parent,job):''
  const blocked='<p class="lockReason">'+reason+'</p>'
+ if(isNorth(id,job))return northView(p,id,reason)
  if(outerPools[id]){
   const skill=p.pools[id]||'',choices=p.choices[id]||[]
   return title+'<p>獨立選擇 · 最高 1 級 · 消耗 1 點</p>'+(on?'<p>已啟用　'+esc(skill||'尚未指定技能')+'</p>':'')+(reason?blocked:
@@ -744,11 +810,13 @@ function starMap(){
  const nodes=constellation.map(n=>{
   const on=lit(n),lock=opposed(plan,n.id)
   const icon=({'中02':p.talent==='raid'?30:2,上01:31,上02:32,上05:33,上06:34,上07:34,上09:35,上10:36,右10:37})[n.id]??n.icon
-  const done=completedStar(n.id,job)
+  const pool=isNorth(n.id,job),art=pool?northPool.findIndex(t=>t.name===p.pools[n.id]):-1
+  const done=art>=0?northPool[art].name:completedStar(n.id,job)
   const label=(done||n.id+' · '+(outerPools[n.id]?p.pools[n.id]||'技能天賦池':n.id.startsWith('中')?'中央天賦':'屬性待補'))+(lock?' · 另一條路線已啟用':'')
-  return '<button class="star '+(on?'mark':'dim')+'" style="left:'+((n.x-139)/12.56)+'%;top:'+n.y/7.07+'%;width:'+n.w/12.56+'%;height:'+n.h/7.07+'%" data-act="star:'+n.id+'" aria-label="武韻節點 '+(done||n.id)+'" title="'+esc(label)+'" aria-pressed="'+(starSelect===n.id)+'">'+(on?'<i class="sprite'+icon+'" style="background-image:url('+starIcons[icon]+')"></i>':'')+(starNumbers&&!done?'<span>'+n.id+'</span>':on&&starMax(n.id)>1?'<b>'+p.ranks[n.id]+'/'+starMax(n.id)+'</b>':'')+'</button>'
+  return '<button class="star '+(on?'mark':'dim')+'" style="left:'+((n.x-139)/12.56)+'%;top:'+n.y/7.07+'%;width:'+n.w/12.56+'%;height:'+n.h/7.07+'%" data-act="star:'+n.id+'" aria-label="武韻節點 '+(done||n.id)+'" title="'+esc(label)+'" aria-pressed="'+(starSelect===n.id)+'">'+(art>=0?'<i class="northIcon" style="background-image:url('+northArt[art]+')"></i>':on?'<i class="sprite'+icon+'" style="background-image:url('+starIcons[icon]+')"></i>':'')+(starNumbers&&!done?'<span>'+n.id+'</span>':on&&starMax(n.id)>1?'<b>'+p.ranks[n.id]+'/'+starMax(n.id)+'</b>':'')+'</button>'
  }).join('')
  const effects=core?[p.lv===2?'氣血上限 +20%':'',p.talent==='raid'?'首領克制 +5%':p.talent?'流派抵禦 +5%':''].filter(Boolean):[]
+ if(core)for(const [i,t] of northPool.entries())if(northOwner(p,i))effects.push(t.name+(p.flags[i]?'（'+t.toggle+'）':''))
  const branch=plan.find(x=>/^[上下]/.test(x))?.[0]
  effects.push(...Object.entries(orbitStats(p)).map(([name,num])=>name+' +'+fmt(num)))
  const detail=starSelect?orbitDetail(p,job):'<strong>屬性總覽</strong><p>已使用 '+used+' 點</p><p>'+ (effects.join('、')||'尚無常駐加成')+'</p>'
@@ -760,7 +828,14 @@ function starMap(){
 }
 function starAction(act,k){
  const key=d.hero.job+d.starMode,p=orbitData(),id=starSelect
- if(act==='star'){starPanel='';starSelect=starSelect===k?'':k}
+ if(act==='star'||['mode','reset','clearBranch','close','sum','off'].includes(k))northPreview=-1
+ if(act==='stars'&&isNorth(id,d.hero.job)&&/^peek[0-3]$/.test(k))northPreview=Number(k.slice(4))
+ else if(act==='stars'&&isNorth(id,d.hero.job)&&/^flag[1-3]$/.test(k)){
+  const i=Number(k.slice(4))
+  if(northOwner(p,i)!==id)return
+  p.flags[i]=!p.flags[i]
+ }
+ else if(act==='star'){starPanel='';starSelect=starSelect===k?'':k}
  else if(k==='ids')starNumbers=!starNumbers
  else if(k==='fit')starFit=!starFit
  else if(id&&(['mark','max','off','war','raid','down'].includes(k)||/^pool[0-9]*$/.test(k))){
@@ -771,6 +846,14 @@ function starAction(act,k){
    const next=normalizeOrbit(p),lost=p.ids.filter(v=>v!==id&&!next.ranks[v])
    if(lost.length&&!confirm('洗掉'+starName(id,d.hero.job)+'也會移除失去連線的 '+lost.map(v=>starName(v,d.hero.job)).join('、')+'。共退回 '+(usedOrbit(orbitData())-usedOrbit(next))+' 點，確定洗點？'))return
   }else if(k==='down'&&r>1)p.ranks[id]=r-1
+  else if(isNorth(id,d.hero.job)){
+   if(!/^pool[0-3]$/.test(k))return
+   const i=Number(k.slice(4))
+   if(northOwner(p,i))return
+   p.pools[id]=northPool[i].name
+   p.ranks[id]=1
+   northPreview=i
+  }
   else if(outerPools[id]){
    if(!k.startsWith('pool'))return
    const choices=p.choices[id]||[]
@@ -804,6 +887,7 @@ function starAction(act,k){
    const old=nodes[i]
    old.className=fresh.className
    old.title=fresh.title
+   old.setAttribute('aria-label',fresh.getAttribute('aria-label'))
    old.setAttribute('aria-pressed',fresh.getAttribute('aria-pressed'))
    if(old.innerHTML!==fresh.innerHTML)old.replaceChildren(...fresh.childNodes)
   })
@@ -819,7 +903,7 @@ function starAction(act,k){
    view.scrollLeft=(view.scrollWidth-view.clientWidth)/2
    view.scrollTop=(view.scrollHeight-view.clientHeight)/2
   }
-  if(act!=='star'&&!['ids','close','sum','fit'].includes(k))refresh()
+  if(act!=='star'&&!['ids','close','sum','fit'].includes(k)&&!k.startsWith('peek'))refresh()
   const shift=view.getBoundingClientRect().top-top
   if(Math.abs(shift)>.5)window.scrollBy({top:shift,behavior:'instant'})
  }else render()
@@ -1095,7 +1179,7 @@ function total(who='hero',g=null){
  return s
 }
 function target(){return d.target==='自訂木樁'?d.custom:d.raid}
-function hit(a,t,pve,m=move(),z=d.calc){
+function hit(a,t,pve,m=move(),z=d.calc,single=true){
  let f=(x,k)=>+x[k]||0,K=k=>Math.max(1,z[k]),shield=(v,k)=>K(k)/(K(k)+Math.max(0,v))
  const excess=a.命中-t.格擋+K('命中常數')*f(a,'命中率%')/100
  const converted=a.定瀾?Math.min(666,Math.max(0,excess)):0
@@ -1111,9 +1195,10 @@ function hit(a,t,pve,m=move(),z=d.calc){
  let down=cap(1-(f(t,'傷害減免%')+f(t,'技能減免%')+f(t,'技能傷害減免%')+(pve?0:f(t,'流派抵禦%')))/100)
  let normal=(phys+elem)*adj*up*down*(K('技能常數')+Math.max(0,a.技能增強))/(K('技能常數')+Math.max(0,f(t,'技能減免')))*(pve?(a.藏機?1.05:1):z.競技倍率/100*(1+.05*(a.競技特效?.length||0)))
  const neck=necklaceBonus(a,m)
- normal*=(1+neck/100)*(1+woodBonus(a,m)/100)
+ const north=northFactor(a,m,pve,single)
+ normal*=(1+neck/100)*(1+woodBonus(a,m)/100)*north
  let crit=normal*Math.max(1,(a['會心傷害%']-f(t,'會心防禦%'))/100),avg=h*(normal+(crit-normal)*c)*m.hits
- return {h,c,normal,crit,avg,converted,neck,shoe:pve?a.鞋子首領:0,cyclePct:Math.round((cyclePct-(pve?f(a,'鞋子首領'):0)-(pve?f(a,'百鍊首領'):0))*100)/100,bai:a.百鍊加成,pierce,ignore,teamResist:pve?f(a,'首領抵禦%'):0,mirror:pve&&a.藏機,arena:!pve&&a.競技特效}
+ return {h,c,normal,crit,avg,converted,neck,north,shoe:pve?a.鞋子首領:0,cyclePct:Math.round((cyclePct-(pve?f(a,'鞋子首領'):0)-(pve?f(a,'百鍊首領'):0))*100)/100,bai:a.百鍊加成,pierce,ignore,teamResist:pve?f(a,'首領抵禦%'):0,mirror:pve&&a.藏機,arena:!pve&&a.競技特效}
 }
 function raid(a=total()){
  if(a.喝彩)a={...a,首領克制:a.首領克制-200+200*5/duration}
@@ -1121,8 +1206,9 @@ function raid(a=total()){
  let rows=d.hero.skills.concat(d.hero.procs).filter(equipped).map(m=>{
   const {count,affected}=casts(m,a)
   const neck=necklaceBonus(a,m)
-  const unit=m.mode==='圖 5 參照'?m.ref*10000/(m.baseCount||1)*factor*(1+neck/100)*(1+woodBonus(a,m)/100):hit(a,t,true,m).avg
-  return {...m,count,affected,neck,value:unit*b*(count+affected*Math.max(-100,m.hpBonus)/100)}
+  const north=northFactor(a,m,true,false)
+  const unit=m.mode==='圖 5 參照'?m.ref*10000/(m.baseCount||1)*factor*(1+neck/100)*(1+woodBonus(a,m)/100)*north:hit(a,t,true,m,d.calc,false).avg
+  return {...m,count,affected,neck,north,value:unit*b*(count+affected*Math.max(-100,m.hpBonus)/100)}
  })
  return {...s,lion:a.喝彩,rows,total:sum(rows.map(r=>r.value))}
 }
@@ -2007,12 +2093,12 @@ function pve(){
  return '<div class="row raidTitle"><h2>副本木樁</h2>'+field('target','',['團本木樁，淨土','自訂木樁'])+'</div><div id="result"></div>'+fold('木樁屬性',(p==='custom'?field('custom.名稱','木樁名稱'):'')+group(p,Object.keys(dummy).slice(1))+'<div class="tabs">'+btn('還原淨土數值','resetRaid')+(p==='raid'?btn('複製為自訂木樁','clone'):'')+'</div>','wood')+fold('攜帶技能與血量條件　·　同步首頁',rotation(),'moves')+fold('額外增益','<div class="grid">'+field('buff.名稱','增益名稱')+field('buff.增傷','額外增傷 %')+field('buff.覆蓋率','覆蓋率 %')+'</div><p>只填尚未計入的增益。套用預設會替換名稱和增傷，覆蓋率請依實戰調整。</p><div class="tabs">'+btn('套用潮光「清泉·悟」53 級（+1.2%）','spring')+btn('停用增益','noBuff')+'</div><p>清泉沐浴期間造成的傷害提高 1.2%。</p>','buff')+settings()
 }
 function effectReport(r){
- return (r.neck?'<p>項鍊 · 本招傷害 +'+r.neck+'%</p>':'')+(r.shoe?'<p>鞋子 · 首領克制 +'+r.shoe+'%（按副本增傷估算）</p>':'')+(r.bai?'<p>百鍊 · '+r.bai+'（克制百分比估算增傷，抵禦百分比估算減傷）</p>':'')+(r.pierce?'<p>斷義 · 對首領破防 +'+fmt(r.pierce)+'</p>':'')+(r.ignore?'<p>蒼離 · 對首領忽視元素抗性 +'+fmt(r.ignore)+'</p>':'')+(r.arena?'<p>'+r.arena.join('、')+' · 對該目標傷害 +'+5*r.arena.length+'%'+(r.arena.length>1?'（兩項加成按相加估算）':'')+'</p>':'')+(r.lion?'<p>喝彩 · 估算觸發一次，首領克制 +200 按 5 秒覆蓋率計入。</p>':'')+(r.teamResist?'<p>首領抵禦合計 +'+r.teamResist+'%（不影響輸出）</p>':'')+(r.cyclePct?'<p>其他首領克制 +'+percent(r.cyclePct)+'（按副本增傷估算）</p>':'')+(r.converted?'<p>定瀾 · 溢出命中轉為會心 +'+fmt(r.converted)+'</p>':'')+(r.mirror?'<p>藏機 · 以朱顏狀態王熙鳳試算，傷害 +5%</p>':'')
+ return (r.north&&r.north!==1?'<p>本招'+northText(r.north)+'</p>':'')+(r.neck?'<p>項鍊 · 本招傷害 +'+r.neck+'%</p>':'')+(r.shoe?'<p>鞋子 · 首領克制 +'+r.shoe+'%（按副本增傷估算）</p>':'')+(r.bai?'<p>百鍊 · '+r.bai+'（克制百分比估算增傷，抵禦百分比估算減傷）</p>':'')+(r.pierce?'<p>斷義 · 對首領破防 +'+fmt(r.pierce)+'</p>':'')+(r.ignore?'<p>蒼離 · 對首領忽視元素抗性 +'+fmt(r.ignore)+'</p>':'')+(r.arena?'<p>'+r.arena.join('、')+' · 對該目標傷害 +'+5*r.arena.length+'%'+(r.arena.length>1?'（兩項加成按相加估算）':'')+'</p>':'')+(r.lion?'<p>喝彩 · 估算觸發一次，首領克制 +200 按 5 秒覆蓋率計入。</p>':'')+(r.teamResist?'<p>首領抵禦合計 +'+r.teamResist+'%（不影響輸出）</p>':'')+(r.cyclePct?'<p>其他首領克制 +'+percent(r.cyclePct)+'（按副本增傷估算）</p>':'')+(r.converted?'<p>定瀾 · 溢出命中轉為會心 +'+fmt(r.converted)+'</p>':'')+(r.mirror?'<p>藏機 · 以朱顏狀態王熙鳳試算，傷害 +5%</p>':'')
 }
 function raidReport(){
  const r=raid(),rows=r.rows.slice().sort((a,b)=>b.value-a.value),share=m=>r.total?m.value/r.total:0
  const part=k=>sum(rows.filter(m=>m.kind===k).map(m=>m.value))
- const row=m=>'<div class="entry raidRow"><div>'+esc(m.name||'未命名技能')+(m.neck?' · 項鍊 +'+m.neck+'%':'')+(m.kind==='輔助'?' · 輔助':'')+'<i class="bar" style="--p:'+(100*share(m))+'%"></i></div><span>'+(m.name==='其餘傷害'&&m.ref?'—':fmt(m.count))+'</span><span>'+fmt(m.value)+'</span><strong>'+pct(share(m))+'</strong></div>'
+ const row=m=>'<div class="entry raidRow"><div>'+esc(m.name||'未命名技能')+northText(m.north)+(m.neck?' · 項鍊 +'+m.neck+'%':'')+(m.kind==='輔助'?' · 輔助':'')+'<i class="bar" style="--p:'+(100*share(m))+'%"></i></div><span>'+(m.name==='其餘傷害'&&m.ref?'—':fmt(m.count))+'</span><span>'+fmt(m.value)+'</span><strong>'+pct(share(m))+'</strong></div>'
  return '<section class="report"><div class="row"><h3>'+heroLabel()+'　·　'+esc(target().名稱)+'</h3><strong>240 秒結算</strong></div><div class="hero">'+ring('會心',r.c)+'<div class="center"><small>預估每秒傷害（DPS）</small><br><b>'+fmt(r.total/duration)+'</b><p>總傷害　<strong>'+fmt(r.total)+'</strong></p></div>'+ring('命中',r.h)+'</div>'+effectReport(r)+(rows.some(m=>m.kind==='輔助')?'<p>自身 '+fmt(part('自身')/duration)+' / 秒　輔助 '+fmt(part('輔助')/duration)+' / 秒</p>':'')+'<div class="entry raidRow raidHead"><span>技能</span><span>次數</span><span>累計傷害</span><span>佔比</span></div>'+rows.map(row).join('')+'</section><p>依首頁合計屬性與攜帶技能估算。次數為施放或被動觸發次數。'+(rows.some(m=>m.mode==='圖 5 參照')?'含圖 5 碎夢參照資料，按面板與木樁屬性等比例調整。':'')+(r.total?'':'請檢查技能次數、倍率與命中。')+'</p>'
 }
 function duelForm(){
@@ -2157,7 +2243,7 @@ function update(e){
  }
  put(p,value)
  if(p.startsWith('hero.workshop.')){refresh();save();return}
- if(p==='hero.job'){arrangeSkills(d);openCell.技能=-1;starSelect=starPanel='';d.hero.stats={...baseFor(value)}}
+ if(p==='hero.job'){northPreview=-1;arrangeSkills(d);openCell.技能=-1;starSelect=starPanel='';d.hero.stats={...baseFor(value)}}
  if(p==='group'){
  d.choice=0
  if(value!=='攜帶技能'){let n=split(book[value])[0];d.duel={...move(n),...d.manual['m:'+n]}}
