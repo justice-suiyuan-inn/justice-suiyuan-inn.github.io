@@ -716,7 +716,7 @@ const sidePool=[
  {name:'剎那·回斬',desc:'強化剎那，朝目標進行圓形斬擊（視為陷阱），施加鎖魂。斬擊期間可用燕迴風調整落點。\n鎖魂持續 8 秒，自身流派技能命中後每層附加 90% 傷害，共 4 層。派生的燕迴風或荊軻現匕途經鎖定敵人時，結算所有鎖魂層數，終結傷害每層 90%，倍率上限 900%。',note:'木樁另外列出鎖魂單層與四層終結的期望傷害。'},
  {name:'無盡·寂滅',desc:'無盡·滅獲得分支無盡·寂滅。提升影的繼承係數，使用時重置百裂千擊的冷卻。對怪物傷害提升，目標為非建築怪物時，額外重置荊軻現匕與荊軻·影絕的冷卻。\n二段消耗此技能召喚的所有影，發動終結攻擊。命中怪物時冷卻縮短 4 秒，非建築怪物額外縮短 3 秒，影存在時間減少 1 秒，最大終結傷害不變。',note:'對怪物額外傷害 +200%。消耗 1～5 刃，影繼承 30%／33%／36%／39%／42%。二段終結倍率 420%～660%。'},
  {name:'影攝魂·遁',desc:'影攝魂獲得分支影攝魂·遁。消耗極意施展影遁，提升格擋、流派抵禦、遠程抗性與輕功回復速度，期間無法攻擊。再次施放可反覆切換虛實。裝配後提升極意增長速度。\n解鎖見聞。夢隱或影遁期間優先鎖定周圍氣血百分比最低的敵人。',note:'截圖未列出防禦屬性增幅，僅顯示效果。'},
- {name:'影攝魂·反照',desc:'強化影攝魂，影繼承係數提升 20%，戰鬥期間影子持續至戰鬥結束。再次使用可架刀，移動不會中斷。架刀期間受到怪物攻擊時觸發彈刀與一段弧形反擊，反擊傷害倍率 420%。\n彈刀減傷 30%，減傷量不超過自身氣血上限的 40%，並回復 5% 最大氣血。反擊期間減傷 40%。反擊結束或架刀期間再次使用技能可更新架刀。幫會聯賽中彈刀不生效。',note:'副本木樁另列單次反擊、回血量及減傷上限。'}
+ {name:'影攝魂·反照',desc:'強化影攝魂，影繼承係數由 45% 提升至 65%，戰鬥期間影子持續至戰鬥結束。再次使用可架刀，移動不會中斷。架刀期間受到怪物攻擊時觸發彈刀與一段弧形反擊，反擊傷害倍率 420%。\n彈刀減傷 30%，減傷量不超過自身氣血上限的 40%，並回復 5% 最大氣血。反擊期間減傷 40%。反擊結束或架刀期間再次使用技能可更新架刀。幫會聯賽中彈刀不生效。',note:'副本木樁另列單次反擊、回血量及減傷上限。'}
 ]
 const sideArt=["data:image/webp;base64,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", "data:image/webp;base64,UklGRlwMAABXRUJQVlA4WAoAAAAIAAAARwAARwAAVlA4ILILAABQKgCdASpIAEgAPhkKhEGhBH1GBABhLGATplCP6fmPMdr/+t2DgrnbnkZ9Wf533p3Or+k3+5+bd1uPoZ9LLZ+m4n7b+L37VerPhI8Y+xfrHfzPdj5p8wP4x9ofv/9u/bn8xfv1+8d8fvU/tPUC/F/5T/e/yU/c//g8kAAP8o/pn+O/LL/Ic4/e1/p3+t/MjnEPQPYA/Pvqy/13/d+5T26fRP/U/zv+D+Qb+Uf07/PfmF/hP/14lv3O9mb9wgeLbA9jmiGKjf/9C7BcAda5DLk2aOFDI91OBb6bfafipu+2qAMpxzwTdq3865DacT1CbHDU0X8fbkVabxUDtwYkHb9CH9AOElhOcPPWvFZyEtDKxtNuBbro6cI22e1KW1NWdD7M+i0Ws51WtzwfuZwUvLciPSnlqF3q66YtwSxH/mPWcs1kdzY6s7WlLEQsuTG1FYo3JH0B90UrqAfU6AD+8E8bgeGXs63eDTowsGTHq3Ex+laklde5L7N6g3iLZ1e95O3UpjiE/ECQJLJD4OlzCZu4vrF4Y9cBebrpdgI3G4Yn/djljq5Nmn0rxj9LyBzs4WN0M9mPb4PJbcE1k+raEucRhiOTdZPhC/WAM8xH63hKZiw7p5zgtH/08Gv4paOW4RftM7TN0ZeDJWafxyNzVtp6RwAwKr9r+lAsPCFd3Dl3oI+DVKoioMV148F5OKEYKJAJQZvwpfGNYC4WsT63d4cUdn+ca9nAss+0UFHWHquhj5SNH0v6N0EsQxD8qg6LSdMZ686kGSh58FMJH/PCpDf8jg6DEUxcyXzzJ0aesGeujZvqLH3Ej3fucdfEvia0zKg0uZXJb8MGLA8I7JzPoecNM2YOc9CfSyJVbJHgfME6HCpcHv68NvFV5THGhFTs4AqlZD1fRtTWn/iQ+X4BjkbeGRd6WGqhW5t6pmPoDY9Cqr/n0rQKbbmwigLj/sG9dsdl2UBVjT+83erhjJlzu820wUQ1opJ7owa3Gi2u1tAGFIlaiSfKDS8C7GHDcD+PHnOClFMc/rhkTw6w7moUV/6DVpTmw3Ou4BiT7L4jHLCFPCoHZFgRxNJo8lgGFt6In/1G1PIXYIkccFjOfvp/AiNMmDsZ/p4MwX8FkcFqIYGN0y7/8S+4ZVKBquGw3wsmJn136t6OeDmkcjAqSwx+niAltsSiF9HPz1CxQKiFdyjST8oW+SlqEyaNNdUrUk1ksxEUI00vg9Lyy/b+d2DfGGEBnfp3ITi77UETj7+Z5S/TC+lTrKf+JH+OmMsBnIxrniqiFzmheWH8x/0rio3VEzKq4GfulBQgUlFTL1ZhI4RVnNtfaWt4yTI6SVGtERBm4iv102cS7Avxdtp+XJpo21zaaEe993jLoMT+9pmEAQGciEatIsk9Ngds9RTk9kqZV+sGL+rFqlM0zxPYLn+cvpEYvQ4u+5BhqeWqMzeAgv86K+QVpK8cFYMqb3+hOfQ4BH8ZdPiKqP/P2DxG2TF7KbBWjfEv/lxjwOOFxgRTAsnhZ/rU0+zLy2Aj+cslfwjfLYs/aOzijrpx/OKLIpzSfheSKpg7aTLpkpgU+vVAxiOgjCoU23ZIFmBqQHeK56ggKRLa3F8Rr9THEThk0AZdjNWqKiX6UFxodYqUX8ZUl1iCGiRy4JijVYpa+orj1SD5QbAdYNijq8tcdyIKvFM3LMiP7xf7TK3t0G124JhHO6r4J029TO12PQbuVq0RQrCafyZnrnFUlal07/yDmht8hSdGZ1ufOJCnXN1zTNEmLFmXEagt7S0oEnGHiz2E3eYZ+JS49eMPDmVK42UTuaK1zbD0ImLX+nTs/zoBylpqqU+WHpVMCTXyBLzwkDqMgFN7f4a5VuaqCVhMv/qeP3jTTRJtojr96noMm090a5wmxy2U4xUg2QShJr+qjtD6bBI5g6bbHSCO54fJwMW+/bgTocNUwK919e6Uegc+mfdGfZOVqchNtKNwylPx576tVuw8JRLAePWtsUrbgarvUiOJnG0oz39WlhBIx6f1XspYPHN0ewF/SbuVvJumYl4ImWxchM79DVW70WL5ySHHXQes6PONVNVYauP46R3oToMzbNxj/gkwqa6/xmcy3Zt/xQvODUEaFow3JVizyCTMS6ax9yPwfUJeh3KXPlvFsc8c9GvnugMQMxTtfSYOKhRpQ/wAs4+1wBTdxbh+PwK+cWmN+h5/+PlrZm4o4uEmtwBxMGf1dbM5naGN+2GEbAFLM0y2EF6I2l9b0hZv2yFIH+xWhcI+6IkQFGQ2PVAAyWlv+1PVd6I2+7vobpJy+rBLUvk9/76pWqu5blJNtfd8kG7+clwKkkLp50LzNPHnJhslnwjz1+h1yBBbCPFdETpsc6GzfeL+Y/JDCKUOYg68hVYU9EQcHro9+XR0a89/LIEMMjhQu3V2AG/LenYnKpCYw2PPOW5E8EzEjfrmye5/57ZPLt7zqbhijx0pEd12+87InCO/uOqprW+fVf7jhysGeDPNdXJX/jCC4TrmmngvAFnlsC/russHLX5TFs8PYzri8FsUQ794qOJ5AL+M/VVszYKVYWM/FLUV3BiTmo3rDWeGtRRl2+e4W19HtxKfDoOfFpPyf4fmaPDCF41XTmtryr8BFmy3VTb8vdljwDurz3ZXdUuGjXYK77Jf/WSGD+tSY5/1VTbOSVJ0YPMNaqNwH5XkdtVzkYs52NZIOb8ZxYINrGCNTYSzZUzw4ZQz5ocHyP3UFDCQnxLybVraPn83GC6a+CaYoBaHAMpm+USu4MNV3SOWeg3+nk2347s1v9Y9iWVU2u6bq3mVyS0w92E5Sb+42LG9N9WtKOat59KWZXek0poLBEaR5x0TRFHoEJmZ8v+GrURUlnuyyqPXPilOjapRMWEGuKl1ynO1QI8V45TtA+JieLA2qOba9sXfycOwIqIegrmZBgZjjN069Xlqwj3sZI/c+aCBwdytsX20hgpHMSWBcwg3Kxlosx17/2VmMpxdY7QvczQl2loeMgpC3+BnBsuzkVTdicLA5TaafC0Ji74xM46vy9+ZO6FUvp7n8zLGv2xp2mb6vP/TuDlTvwdXU7mISqsBsjPGCxnjYPV5Uhc1LTUjRS4C11FkxNq0Me03G7UpdGQvh+Vb0POd0yicqgYBekRtxERTtdsk2FbrSWVQ9xJ7tLlgn7Bzj0kpn3cOQpJIvMdyH9KJROMaI9TgeJpFPxFczmQDycTxAuq+E00Ur2UujUxv+czAZR88eXBr9J/LtusiOY3JSzct9skQmuPnxwYiGrd7QMOR0InqfFsK6ckdrX0g8xp0VSzu2uKjiC0ycsRWVDuS4QOMaDLfeCzYHNEmMBsLo0kv255yz9xsOT3hMGYsOWah/ob6UKwFmGBCJjgMp+nO+nlX6eWYSQ1bF7gTftBAEFwIyu5P/tBiEDGdISohVWT8OyhCSkaG//29aQfBOARPcVxSY657d9kQrTdTQb/kN5qIiMWvf4fla2r748kdq9E7r96W09d7a0CmW8LAD7wJ+cIAp60haOIw8TfJ/fMqa7rBfun/pI8Wn2Qw1WLbnuJl3q8Enjty/dT2SPvHvRQJkYlVi54RsoHTJcdH0YGwVx4g6n94SOXMhXAxpYuJJ5FMCMQnNyvz0jl70QqvfVxqIzr43ZRebjH7UNrBvrjEcEQRWnyCq15Tz5dKB+JkGCKFeYhwkHIRtdTVJBHyWEwHw7CoU0DtyimIQ6G1YX4s9ryUOya160n1MhDi0vKhgiKWdjVv6UfgM2ncYh34ji7TmlYgglABVtXooN/C3gJIkibUqqm+jms7eXkmGjPynSuukBlLjvwiCk3KeEusDNrqj79Ya1e5+gu7Vj/hFmmVfQNvPHlhmf/99xuPFf+jmjPrgHfhbVjslCcfGcfvc9q+ACo/MhAS+mlhUW9cr06RejiekDEdrnE+KHDRfmX+ncKq+kkUsi0WCQ70lOprlTtQcEXzgJoURvcATraOUa1bYWNEdYjtaYJXwABFWElGhAAAAE1NACoAAAAIAAUBEgADAAAAAQABAAABGgAFAAAAAQAAAEoBGwAFAAAAAQAAAFIBKAADAAAAAQACAACHaQAEAAAAAQAAAFoAAAAAAAAASAAAAAEAAABIAAAAAQADoAEAAwAAAAEAAQAAoAIABAAAAAEAAAYAoAMABAAAAAEAAALDAAAAAA==", "data:image/webp;base64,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", "data:image/webp;base64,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"]
 const southPool=[
@@ -1126,7 +1126,14 @@ const isRuin=name=>ruinIndex(name)>=0
 function ruinReady(){
  return d.hero.job==='碎夢'&&!!talentOwner(orbitData(),talentGroups[1],1)
 }
-const branchState=()=>Number(shadowReady())+2*Number(ruinReady())
+const soulNames=['影攝魂','影攝魂·遁']
+const isSoul=n=>soulNames.includes(n)
+const oldSoul=n=>['影攝魂·反照','影攝魂·虛'].includes(n)
+function soulTalent(i){return d.hero.job==='碎夢'&&!!talentOwner(orbitData(),talentGroups[1],i)}
+function allowSoul(n,i){
+ return !oldSoul(n)&&(!isSoul(n)||(n===soulNames[0]||soulTalent(2))&&!d.hero.skills.some((m,j)=>i!==j&&equipped(m)&&isSoul(m.name)))
+}
+const branchState=()=>Number(shadowReady())+2*Number(ruinReady())+4*Number(soulTalent(2))+8*Number(soulTalent(3))+16*orbitData().lv+64*Number(!!orbitData().ranks.中03)
 function allowRuin(name,i){
  if(!isRuin(name))return true
  return d.hero.job==='碎夢'&&(ruinIndex(name)===0||ruinReady())&&!d.hero.skills.some((m,j)=>j!==i&&equipped(m)&&isRuin(m.name))
@@ -1154,11 +1161,19 @@ function arrangeSkills(x){
  h.reserve??=[];h.procs??=[]
  h.draw=[1,2,3].includes(h.draw)?h.draw:1
  h.blades=Number.isInteger(h.blades)&&h.blades>=0&&h.blades<=5?h.blades:5
- let seenRuin=false
+ let seenRuin=false,seenSoul=false
+ for(const m of h.reserve)if(oldSoul(m.name))Object.assign(m,move(soulNames[0],m.count),{rate:150,elem:150})
  const pending=[]
  old.forEach((m,i)=>{
   if(!equipped(m)){if(m.name.trim()||m.mods.length)h.reserve.push(m);return}
   if(procNames.includes(m.name)||specialProc(m)){h.procs.push(m);return}
+  if(oldSoul(m.name)){
+   const keep=old.some(v=>isSoul(v.name)&&equipped(v))
+   Object.assign(m,move(soulNames[0],m.count),{rate:150,elem:150})
+   if(keep){h.reserve.push(m);return}
+  }
+  if(isSoul(m.name)&&seenSoul){h.reserve.push(m);return}
+  if(isSoul(m.name))seenSoul=true
   if(isRuin(m.name)){
    m.name=ruinNames[ruinIndex(m.name)]
    if(seenRuin){h.reserve.push(m);return}
@@ -1184,15 +1199,15 @@ function skillPicker(m,i){
  const h=d.hero,pools=skillPools(h.job),allowed=k=>permits(h.skills,i,k,h.job)
  const groups=lanes[i].map(k=>{
   const locked=!allowed(k)
-  return '<optgroup label="'+k+(locked?'（已攜帶）':'')+'" '+(locked?'disabled':'')+'>'+pools[k].filter(n=>!isRuin(n)||allowRuin(n,i)&&n===(isRuin(m.name)?m.name:ruinNames[0])).filter(n=>!isBlade(n)||(!hasOtherBlade(i)||n===m.name)&&(n!=='荊軻·影絕'||shadowReady())).map(n=>'<option '+(n===m.name?'selected':'')+'>'+esc(n)+'</option>').join('')+'</optgroup>'
+  return '<optgroup label="'+k+(locked?'（已攜帶）':'')+'" '+(locked?'disabled':'')+'>'+pools[k].filter(n=>allowSoul(n,i)&&(!isSoul(n)||n===(isSoul(m.name)?m.name:soulNames[0]))).filter(n=>!isRuin(n)||allowRuin(n,i)&&n===(isRuin(m.name)?m.name:ruinNames[0])).filter(n=>!isBlade(n)||(!hasOtherBlade(i)||n===m.name)&&(n!=='荊軻·影絕'||shadowReady())).map(n=>'<option '+(n===m.name?'selected':'')+'>'+esc(n)+'</option>').join('')+'</optgroup>'
  }).join('')
  const custom=m.name&&!Object.values(pools).flat().includes(m.name)
- const saved=h.reserve.map((s,j)=>allowRuin(s.name,i)&&(!isBlade(s.name)||!hasOtherBlade(i))&&(s.name!=='荊軻·影絕'||shadowReady())&&allowed(category(s,h.job))?'<option value="@'+j+'">'+esc(s.name)+'</option>':'').join('')
+ const saved=h.reserve.map((s,j)=>allowSoul(s.name,i)&&allowRuin(s.name,i)&&(!isBlade(s.name)||!hasOtherBlade(i))&&(s.name!=='荊軻·影絕'||shadowReady())&&allowed(category(s,h.job))?'<option value="@'+j+'">'+esc(s.name)+'</option>':'').join('')
  return '<label>技能名稱<select data-slot="'+i+'" aria-label="技能名稱"><option value="">不攜帶</option>'+(custom?'<option selected>'+esc(m.name)+'</option>':'')+groups+(saved?'<optgroup label="保留的配置">'+saved+'</optgroup>':'')+'</select></label>'
 }
 function swapSkill(i,m){
  const h=d.hero
- if(!allowRuin(m.name,i))return
+ if(!allowSoul(m.name,i)||!allowRuin(m.name,i))return
  if(isBlade(m.name)&&(hasOtherBlade(i)||m.name==='荊軻·影絕'&&!shadowReady()))return
  if(m.name&&!permits(h.skills,i,category(m,h.job),h.job))return
  h.skills[i]=m
@@ -1333,6 +1348,10 @@ function target(){return d.target==='自訂木樁'?d.custom:d.raid}
 const drawRates=[180,267,327]
 function hit(a,t,pve,m=move(),z=d.calc,single=true){
  const slash=d.hero.job==='碎夢'&&m.name==='無盡·絕'
+ if(d.hero.job==='碎夢'&&isSoul(m.name)){
+  const rate=m.name===soulNames[0]?150:0
+  m={...m,rate,elem:rate,hits:1,flat:0}
+ }
  if(slash){
   const rate=drawRates[m.drawIndex??((d.hero.draw||1)-1)]
   m={...m,rate,elem:rate,hits:1,flat:0}
@@ -1370,7 +1389,7 @@ function raid(a=total()){
  let rows=d.hero.skills.map(liveBranch).concat(d.hero.procs.filter(m=>!specialProc(m)||specialOf(d.hero.job,m.name))).filter(equipped).map(m=>{
   if(isRuin(m.name)&&m.mode==='圖 5 參照')m={...m,mode:'手填倍率',rate:276,elem:276,hits:1,flat:0}
   if(d.hero.job==='碎夢'&&m.name==='碧血丹青')m={...m,mode:'手填倍率',rate:673,elem:673,hits:1,flat:0,interval:0}
-  if(charged(m.name))m={...m,mode:'手填倍率'}
+  if(charged(m.name)||isSoul(m.name))m={...m,mode:'手填倍率'}
   const {count,affected,firstAffected}=casts(m,a)
   const neck=necklaceBonus(a,m)
   const north=m.mode==='圖 5 參照'&&m.name==='荊軻·影絕'?1:northFactor(a,m,true,false)
@@ -1391,6 +1410,7 @@ function shadowReady(){
  return d.hero.job==='碎夢'&&talentGroups.some(g=>g.list.includes(northPool[2])&&talentOwner(p,g,g.list.indexOf(northPool[2])))
 }
 function liveBranch(m){
+ if(oldSoul(m.name)||m.name===soulNames[1]&&!soulTalent(2))return {...m,...move(soulNames[0],m.count),rate:150,elem:150}
  if(m.name===ruinNames[1]&&!ruinReady())return {...m,name:ruinNames[0],mode:'手填倍率',rate:276,elem:276,hits:1,flat:0,interval:m.interval===17.5?18:m.interval}
  if(m.name!=='荊軻·影絕'||shadowReady())return m
  return {...m,name:'荊軻現匕',mode:'手填倍率',rate:274,elem:274,flat:0,hits:1,interval:m.interval===7.76?5.82:m.interval}
@@ -2193,7 +2213,9 @@ const dreamForms=[
  {name:ruinNames[0],label:'突進',rate:276,cd:18,hint:'對怪物額外 +215%，重置百裂千擊冷卻。'},
  {name:ruinNames[1],label:'突進',rate:276,cd:17.5,hint:'對怪物額外 +200%，終結另列。'},
  {name:'無盡·絕',label:'首次拔刀',rate:180},
- {name:'無盡·閃',label:'位移',rate:0}
+ {name:'無盡·閃',label:'位移',rate:0},
+ {name:'影攝魂',label:'召喚',rate:150,cd:10},
+ {name:'影攝魂·遁',label:'影遁',rate:0}
 ]
 function dreamForm(name){return d.hero.job==='碎夢'&&dreamForms.find(v=>v.name===name)}
 function dreamParams(v,arena=false){
@@ -2303,11 +2325,31 @@ function chargeBrief(name){
  (slash?'<div class="ruinRates" style="grid-template-columns:repeat(3,1fr)">'+drawRates.map((v,i)=>'<span>第 '+(i+1)+' 次拔刀<br><b>'+v+'%</b></span>').join('')+'</div><p>對目標區域造成傷害，命中獲得 1 個無盡刃。鎖魂視為特殊的無盡·絕傷害。</p><small>進階 · 逐風 +10%　化境 · 穿雲 +6%<br>試算合計增傷 16%，攻擊與元素採相同倍率。</small>':
  '<p>向指定方向衝刺，戰鬥中獲得 1 個無盡刃。<br><b>逐夢</b>　5 秒內移速 +35%，連擊不中斷。每疾跑 2 秒提升一夢千一層數，最高至「夢」。</p><div>自身減傷<b>20% ／ 5 秒，出招後移除</b></div><p><b>進階 · 歸雲</b>　自身移速 +10%，目標移速 −20%，持續 0.5 秒。<br><b>化境 · 疾風</b>　移速提升的持續時間 +20%。</p>')+'</div>'
 }
+function soulBrief(n,i){
+ if(!isSoul(n))return ''
+ const ready=soulTalent(2),mirror=soulTalent(3)
+ const pair=i===undefined?'':'<div class="branchPair">'+soulNames.map((name,j)=>'<button data-act="soul:'+i+':'+j+'" aria-pressed="'+(n===name)+'" '+(j&&!ready?'disabled':'')+'>'+name+(j&&!ready?' 🔒':'')+'</button>').join('')+'</div>'
+ if(n===soulNames[1])return pair+'<div class="moveBrief">影遁期間無法攻擊，僅顯示防護與移動效果。</div>'
+ const p=orbitData()
+ return pair+'<div class="moveBrief"><div>持續 · 召喚 · 重創<b>冷卻 10 秒</b></div><p>在 14 距離內的單體目標處召喚 1 個影，生成時對周圍敵人造成傷害並附加重創。</p><div>召喚傷害<b>150%</b></div><div>重創<b>35% ／ 5 秒</b></div><div>影繼承屬性<b>'+(mirror?'65% · 反照':'45%')+'</b></div><div>影存在時間<b>'+(mirror?'戰鬥中持續至戰鬥結束':'22 秒')+'</b></div><p><b>可模仿</b>　'+goldSkills('碎影、百裂千擊、荊軻現匕、荊軻三現、荊軻·影絕、月輪、無盡·絕')+'</p><small>千擊 · 冷卻 −2 秒，按面板 10 秒計。<br>精通 · 破盾 +60、內外氣盾 +120。全職業免裝配，沿用基礎面板。</small></div>'+
+ [['極影協襲',p.lv===2,2,'施放後殘影同步行動，傷害 +5%、減傷 20%。優先由無盡·滅或無盡·寂滅觸發。'],['影刃',p.ranks.中03,1,'影造成的流派技能傷害 +4%。']].map(([k,on,lv,desc])=>'<div class="skillState '+(on?'lit':'locked')+'"><div><b>✧ '+k+'</b><span>'+(on?'已啟用':'未啟用')+' · '+lv+' 級</span></div><p>'+desc+'</p></div>').join('')
+}
+function soulReport(a,t,pve,m){
+ if(m.name!==soulNames[0]||d.hero.job!=='碎夢')return ''
+ const pct=a.通用進階?.[3]?65:45,blade=!!orbitData().ranks.中03
+ const shadow={...a}
+ for(const k of ['最小攻擊','最大攻擊','元素攻擊'])shadow[k]*=pct/100
+ const preview=(name,drawIndex=0)=>{
+  const v=dreamForm(name)
+  return fmt(hit(shadow,t,pve,{...move(name),...dreamParams(v,!pve),drawIndex},d.calc,false).avg*(blade?1.04:1))
+ }
+ return fold('影模仿 · 單次期望傷害','<div class="moveBrief">'+['碎影','百裂千擊','荊軻現匕','荊軻三現','荊軻·影絕','月輪','無盡·絕'].map(n=>'<div>'+n+(n==='月輪'?'（月起）':'')+'<b>'+(n==='無盡·絕'?[0,1,2].map(i=>preview(n,i)).join(' ／ '):preview(n))+'</b></div>').join('')+'<small>僅將攻擊與元素攻擊按 '+pct+'% 繼承，其他屬性沿用角色面板。'+(blade?'已計影刃 +4%。':'')+'無盡·絕依拔刀順序列出。模仿次數與極影覆蓋率未知，未併入總傷害。</small></div>','soulCopy')
+}
 function skillEditor(raw,i){
  const p='hero.skills.'+i,m=liveBranch(raw),has=equipped(m),v=dreamForm(m.name)
  const blade=d.hero.job==='碎夢'&&['荊軻現匕','荊軻·影絕'].includes(m.name)
- const info=chargeBrief(m.name)|| (isRuin(m.name)?ruinChoices(m,i)+(raw!==m?'<small>寂滅尚未解鎖，暫用無盡·滅。點選滅可固定此分支。</small>':''):blade?bladeChoices(m,i)+(raw!==m?'<small>影絕尚未解鎖，暫用現匕試算。點選現匕可固定此分支。</small>':''):v?'<div class="moveBrief">'+v.label+' · '+dreamRate(v,v.rate)+(v.cd?' ／ '+v.cd+' 秒':'')+'</div>':'')
- const advanced=has&&charged(m.name)?(m.name==='無盡·絕'?field(p+'.count','副本拔刀總次數')+conditions(p,i)+'<small>每拔刀一次算一次，依序循環。千一與回響增加的次數請一併填入。</small>':'<small>位移不造成直接傷害。</small>')+fold('常駐屬性加成（'+m.mods.length+'）',mods(p+'.mods'),'passive'+i):has&&isRuin(m.name)?field(p+'.count','副本次數')+conditions(p,i)+'<small>依起手倍率試算，施放次數請包含實際冷卻縮減。</small>':has&&raw===m?field(p+'.count','副本次數')+field(p+'.kind','歸類',['自身','輔助'])+(m.ref?field(p+'.mode','計算方式',['圖 5 參照','手填倍率']):'')+dreamOptions(m.name,p)+(m.mode==='圖 5 參照'?'<small>原表 '+m.ref+' 萬，參照次數 '+m.baseCount+'</small>':params(p))+fold('常駐屬性加成（'+m.mods.length+'）',mods(p+'.mods'),'passive'+i)+conditions(p,i):''
+ const info=soulBrief(m.name,i)+(isSoul(m.name)&&raw!==m?'<small>遁未解鎖，暫用影攝魂。</small>':'')||chargeBrief(m.name)|| (isRuin(m.name)?ruinChoices(m,i)+(raw!==m?'<small>寂滅尚未解鎖，暫用無盡·滅。點選滅可固定此分支。</small>':''):blade?bladeChoices(m,i)+(raw!==m?'<small>影絕尚未解鎖，暫用現匕試算。點選現匕可固定此分支。</small>':''):v?'<div class="moveBrief">'+v.label+' · '+dreamRate(v,v.rate)+(v.cd?' ／ '+v.cd+' 秒':'')+'</div>':'')
+ const advanced=has&&isSoul(m.name)?(m.name===soulNames[0]?field(p+'.count','副本召喚次數')+(raw===m?btn('套用 10 秒間隔','dreamCD:'+dreamForms.indexOf(v)+':'+p):'')+conditions(p,i)+'<small>只計召喚傷害，影模仿另列。</small>':''):has&&charged(m.name)?(m.name==='無盡·絕'?field(p+'.count','副本拔刀總次數')+conditions(p,i)+'<small>每拔刀一次算一次，依序循環。千一與回響增加的次數請一併填入。</small>':'<small>位移不造成直接傷害。</small>')+fold('常駐屬性加成（'+m.mods.length+'）',mods(p+'.mods'),'passive'+i):has&&isRuin(m.name)?field(p+'.count','副本次數')+conditions(p,i)+'<small>依起手倍率試算，施放次數請包含實際冷卻縮減。</small>':has&&raw===m?field(p+'.count','副本次數')+field(p+'.kind','歸類',['自身','輔助'])+(m.ref?field(p+'.mode','計算方式',['圖 5 參照','手填倍率']):'')+dreamOptions(m.name,p)+(m.mode==='圖 5 參照'?'<small>原表 '+m.ref+' 萬，參照次數 '+m.baseCount+'</small>':params(p))+fold('常駐屬性加成（'+m.mods.length+'）',mods(p+'.mods'),'passive'+i)+conditions(p,i):''
  return '<div class="compactMove"><div class="pickLine">'+skillPicker(m,i)+(has?btn('卸下','rm:'+i):'')+'</div>'+info+'<div data-skill-state="'+i+'">'+skillStatus(m.name)+'</div>'+fold(has?'進階設定':'自訂技能',advanced+(has?customSkill(i):customSkill(i).replace('<details><summary>自訂技能</summary>','').replace('</details>','')),'moveOptions'+i)+'</div>'
 }
 function params(p){return '<div class="two">'+field(p+'.rate','攻擊倍率 %')+field(p+'.flat','固定傷害')+field(p+'.elem','元素倍率 %')+field(p+'.hits','每次段數')+'</div>'}
@@ -2345,19 +2387,20 @@ function raidReport(){
  const stats=total(),r=raid(stats),rows=r.rows.slice().sort((a,b)=>b.value-a.value),share=m=>r.total?m.value/r.total:0
  const part=k=>sum(rows.filter(m=>m.kind===k).map(m=>m.value))
  const row=m=>'<div class="entry raidRow"><div>'+esc(m.name||'未命名技能')+northText(m.north)+(m.neck?' · 項鍊 +'+m.neck+'%':'')+(m.kind==='輔助'?' · 輔助':'')+'<i class="bar" style="--p:'+(100*share(m))+'%"></i></div><span>'+(m.name==='其餘傷害'&&m.ref?'—':fmt(m.count))+'</span><span>'+fmt(m.value)+'</span><strong>'+pct(share(m))+'</strong></div>'
- return '<section class="report"><div class="row"><h3>'+heroLabel()+'　·　'+esc(target().名稱)+'</h3><strong>240 秒結算</strong></div><div class="hero">'+ring('會心',r.c)+'<div class="center"><small>預估每秒傷害（DPS）</small><br><b>'+fmt(r.total/duration)+'</b><p>總傷害　<strong>'+fmt(r.total)+'</strong></p></div>'+ring('命中',r.h)+'</div>'+effectReport(r)+sideReport(stats,target(),true)+rows.map(m=>ruinReport(stats,target(),true,m)).join('')+(rows.some(m=>m.kind==='輔助')?'<p>自身 '+fmt(part('自身')/duration)+' / 秒　輔助 '+fmt(part('輔助')/duration)+' / 秒</p>':'')+'<div class="entry raidRow raidHead"><span>技能</span><span>次數</span><span>累計傷害</span><span>佔比</span></div>'+rows.map(row).join('')+'</section><p>依首頁合計屬性與攜帶技能估算。次數為施放或被動觸發次數。'+(rows.some(m=>m.mode==='圖 5 參照')?'含圖 5 碎夢參照資料，按面板與木樁屬性等比例調整。':'')+(r.total?'':'請檢查技能次數、倍率與命中。')+'</p>'
+ return '<section class="report"><div class="row"><h3>'+heroLabel()+'　·　'+esc(target().名稱)+'</h3><strong>240 秒結算</strong></div><div class="hero">'+ring('會心',r.c)+'<div class="center"><small>預估每秒傷害（DPS）</small><br><b>'+fmt(r.total/duration)+'</b><p>總傷害　<strong>'+fmt(r.total)+'</strong></p></div>'+ring('命中',r.h)+'</div>'+effectReport(r)+sideReport(stats,target(),true)+rows.map(m=>soulReport(stats,target(),true,m)+ruinReport(stats,target(),true,m)).join('')+(rows.some(m=>m.kind==='輔助')?'<p>自身 '+fmt(part('自身')/duration)+' / 秒　輔助 '+fmt(part('輔助')/duration)+' / 秒</p>':'')+'<div class="entry raidRow raidHead"><span>技能</span><span>次數</span><span>累計傷害</span><span>佔比</span></div>'+rows.map(row).join('')+'</section><p>依首頁合計屬性與攜帶技能估算。次數為施放或被動觸發次數。'+(rows.some(m=>m.mode==='圖 5 參照')?'含圖 5 碎夢參照資料，按面板與木樁屬性等比例調整。':'')+(r.total?'':'請檢查技能次數、倍率與命中。')+'</p>'
 }
 function duelForm(){
  let carry=d.group==='攜帶技能',hidden=d.hero.job==='碎夢'&&['夢隱','無盡·閃'].includes(d.duel.name)
- return '<section><h3>本次出招</h3><div class="two">'+field('group','技能來源',[...(d.hero.skills.some(equipped)?['攜帶技能']:[]),...Object.keys(book)])+(carry?'<label>技能<select id="chosen">'+d.hero.skills.map(liveBranch).map((s,i)=>!equipped(s)?'':'<option value="'+i+'" '+(i===d.choice?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></label>':field('duel.name','技能',split(book[d.group]).filter(n=>n!==ruinNames[1]||ruinReady()).filter(n=>n!=='荊軻·影絕'||shadowReady())))+'</div>'+chargeBrief(selected().name)+(selected().name==='荊軻·影絕'?'<p>刺秦 1 級 · 傷害 +15%，半血以下玩家 +30%。未擊殺後限時復斬 +50%。</p>':skillStatus(selected().name))+(d.hero.job==='碎夢'&&d.duel.name==='碧血丹青'?bloodControls():'')+(hidden?'':charged(d.duel.name)?field('hero.draw','拔刀段次',[1,2,3]):dreamOptions(d.duel.name,'duel')+params('duel')+'<p>競技係數會依招式分別保存。初始值為通用假設，請依技能說明修正。副本的參照傷害不直接套入競技。</p>')+'</section>'
+ return '<section><h3>本次出招</h3><div class="two">'+field('group','技能來源',[...(d.hero.skills.some(equipped)?['攜帶技能']:[]),...Object.keys(book)])+(carry?'<label>技能<select id="chosen">'+d.hero.skills.map(liveBranch).map((s,i)=>!equipped(s)?'':'<option value="'+i+'" '+(i===d.choice?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></label>':field('duel.name','技能',split(book[d.group]).filter(n=>!oldSoul(n)&&(n!==soulNames[1]||soulTalent(2))).filter(n=>n!==ruinNames[1]||ruinReady()).filter(n=>n!=='荊軻·影絕'||shadowReady())))+'</div>'+soulBrief(selected().name)+chargeBrief(selected().name)+(selected().name==='荊軻·影絕'?'<p>刺秦 1 級 · 傷害 +15%，半血以下玩家 +30%。未擊殺後限時復斬 +50%。</p>':skillStatus(selected().name))+(d.hero.job==='碎夢'&&d.duel.name==='碧血丹青'?bloodControls():'')+(hidden||isSoul(d.duel.name)?'':charged(d.duel.name)?field('hero.draw','拔刀段次',[1,2,3]):dreamOptions(d.duel.name,'duel')+params('duel')+'<p>競技係數會依招式分別保存。初始值為通用假設，請依技能說明修正。副本的參照傷害不直接套入競技。</p>')+'</section>'
 }
 function arena(){return '<div class="row"><h2>競技木樁</h2><small>攻方沿用首頁加總　·　'+heroLabel()+'</small></div>'+duelForm()+'<div id="result"></div><section><h3>對手面板</h3><div class="grid">'+field('enemy.job','職業',schools)+field('enemy.stats.氣血上限','氣血上限')+field('enemy.額外減傷','額外減傷 %')+field('enemy.額外元素抗性','額外元素抗性')+field('enemy.額外會心抗性','額外會心抗性')+'</div>'+group('enemy.stats',['外功防禦','內功防禦',...Object.keys(def).slice(1,15),'抵禦'])+'<p>防禦依攻方職業自動選用。格擋與會心抗性請填對應數值。職業供識別，控制抗性和怪物抵禦只作紀錄。</p></section>'+types.slice(0,3).map(t=>loadout('enemy',t)).join('')+settings()}
 function duelReport(){
+ if(d.duel.name===soulNames[1])return '<section><h3>影攝魂·遁</h3><p>影遁不計直接傷害。</p></section>'
  if(charged(d.duel.name)&&d.duel.name==='無盡·閃')return '<section><h3>無盡·閃 · 位移</h3><p>本招沒有直接傷害，減傷與移速效果請見上方。</p></section>'
  if(d.hero.job==='碎夢'&&d.duel.name==='夢隱')return '<section><h3>夢隱 · 解控</h3><p>'+specialOf('碎夢','夢隱').desc+'</p></section>'
  let a=total(),t=total('enemy'),m=d.duel,r=hit(a,t,false,m)
  let gains=['攻擊','破防','會心','命中','元素攻擊','忽視元素抗性','流派克制','技能增強','增傷%'].map(k=>{let b={...a},n=k.endsWith('%')?1:100;add(b,k,n);return [k,n,hit(b,t,false,m).avg]}).sort((x,y)=>y[2]-x[2])
- return '<section class="report"><div class="row"><h2>'+heroLabel()+' → '+esc(d.enemy.job)+'</h2><strong>'+esc(selected().name)+'</strong></div><div class="hero">'+ring('會心',r.c)+'<div class="center"><small>'+(charged(m.name)?'第 '+d.hero.draw+' 次拔刀期望傷害':'整招期望傷害')+'</small><br><b>'+fmt(r.avg)+'</b><p>佔木樁氣血 '+pct(r.avg/t.氣血上限)+'</p></div>'+ring('命中',r.h)+'</div>'+effectReport(r)+sideReport(a,t,false)+arenaBuffs(a,m,r)+bladeReport(a,m,r)+ruinReport(a,t,false,m)+'<div class="four">'+metric('普通單段',fmt(r.normal))+metric('會心單段',fmt(r.crit))+metric('目標'+attackKey(d.hero.job).slice(0,2)+'防禦',fmt(t.防禦))+metric('目標元素抗性',fmt(t.元素抗性))+'</div><p>對手氣血 '+fmt(t.氣血上限)+'　會抗 '+fmt(t.會心抗性)+'　格擋 '+fmt(t.格擋)+'　傷害減免 '+pct(t['傷害減免%']/100)+'</p><h3>單項提升收益</h3>'+gains.map(([k,n,z])=>'<div class="line"><span>'+k+' +'+n+'</span><span>增加 '+fmt(z-r.avg)+'</span><strong>'+gain(z,r.avg)+'</strong></div>').join('')+'<p>以同一招和同一對手試算，每次只加一項。增傷 +1 代表增加一個百分點。</p></section>'
+ return '<section class="report"><div class="row"><h2>'+heroLabel()+' → '+esc(d.enemy.job)+'</h2><strong>'+esc(selected().name)+'</strong></div><div class="hero">'+ring('會心',r.c)+'<div class="center"><small>'+(charged(m.name)?'第 '+d.hero.draw+' 次拔刀期望傷害':'整招期望傷害')+'</small><br><b>'+fmt(r.avg)+'</b><p>佔木樁氣血 '+pct(r.avg/t.氣血上限)+'</p></div>'+ring('命中',r.h)+'</div>'+effectReport(r)+sideReport(a,t,false)+arenaBuffs(a,m,r)+bladeReport(a,m,r)+soulReport(a,t,false,m)+ruinReport(a,t,false,m)+'<div class="four">'+metric('普通單段',fmt(r.normal))+metric('會心單段',fmt(r.crit))+metric('目標'+attackKey(d.hero.job).slice(0,2)+'防禦',fmt(t.防禦))+metric('目標元素抗性',fmt(t.元素抗性))+'</div><p>對手氣血 '+fmt(t.氣血上限)+'　會抗 '+fmt(t.會心抗性)+'　格擋 '+fmt(t.格擋)+'　傷害減免 '+pct(t['傷害減免%']/100)+'</p><h3>單項提升收益</h3>'+gains.map(([k,n,z])=>'<div class="line"><span>'+k+' +'+n+'</span><span>增加 '+fmt(z-r.avg)+'</span><strong>'+gain(z,r.avg)+'</strong></div>').join('')+'<p>以同一招和同一對手試算，每次只加一項。增傷 +1 代表增加一個百分點。</p></section>'
 }
 function gems(){
  return '<div class="row"><h2>內功比較</h2><small>以首頁角色為基準，兩顆分別計算</small></div><section><div class="two">'+field('compare','進攻測試目標',['競技木樁','副本木樁'])+field('replace','替換首頁內功',['額外加入',...array(6,i=>'第 '+(i+1)+' 格')])+'</div><p>1 級有 3 條，每升 5 級新增 1 條，25 級共 8 條。第一條固定氣血上限。降級會保留未啟用數值，但不計入結果。替換只扣除該格已填的加成。</p></section><div id="result"></div><div class="two">'+d.gems.map((g,i)=>{
@@ -2478,7 +2521,7 @@ function update(e){
   const i=+el.dataset.slot,n=el.value,h=d.hero
   if(n.startsWith('@')){
    const j=Number(n.slice(1)),m=h.reserve[j]
-   if(m&&allowRuin(m.name,i)&&permits(h.skills,i,category(m,h.job),h.job)){h.reserve.splice(j,1);swapSkill(i,{...m,off:false})}
+   if(m&&allowSoul(m.name,i)&&allowRuin(m.name,i)&&permits(h.skills,i,category(m,h.job),h.job)){h.reserve.splice(j,1);swapSkill(i,{...m,off:false})}
   }else swapSkill(i,n?{...blankMove(),...move(n,1),...(dreamForm(n)?dreamParams(dreamForm(n)):{})}:blankMove())
   return
  }
@@ -2528,6 +2571,12 @@ document.onclick=e=>{
  if(act==='special'){
   specialIndex=specialIndex===i?-1:i
   $('specialBody').innerHTML=specialBody()
+  return
+ }
+ if(act==='soul'){
+  const m=d.hero.skills[i],name=soulNames[Number(j)]
+  if(!m||!name||!isSoul(m.name)||m.name===name||!allowSoul(name,i))return
+  swapSkill(i,{...m,...move(name,m.count),...dreamParams(dreamForm(name))})
   return
  }
  if(act==='ruin'){
@@ -2602,7 +2651,7 @@ document.onclick=e=>{
  if(act==='customMove'){
   const name=$('customName').value.trim(),k=$('customClass').value
   const m={...blankMove(),...move(name,1),customType:k,customJob:['本家','潛學'].includes(k)?d.hero.job:''}
-  if(!name||name.startsWith('@')||isRuin(name)||isBlade(name)&&(hasOtherBlade(i)||name==='荊軻·影絕'&&!shadowReady())||category(m,d.hero.job)!==k||!permits(d.hero.skills,i,k,d.hero.job)){
+  if(!name||name.startsWith('@')||isSoul(name)||oldSoul(name)||isRuin(name)||isBlade(name)&&(hasOtherBlade(i)||name==='荊軻·影絕'&&!shadowReady())||category(m,d.hero.job)!==k||!permits(d.hero.skills,i,k,d.hero.job)){
    $('skillError').textContent='請填寫名稱並確認技能類別與欄位相符。';return
   }
   const j=d.hero.reserve.findIndex(s=>s.name===name&&!category(s,d.hero.job))
