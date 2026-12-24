@@ -552,6 +552,8 @@ small.tgBadge{color:#ffe0a8;border-color:#7e775b}
 .s38 .s38head{background:linear-gradient(110deg,#0d253c,#08141edb);padding-right:10px;min-height:76px}
 .s38 .s38head>div:nth-child(2){flex:1;min-width:0}
 .s38 .s38head strong{font-size:19px;color:#fff;letter-spacing:.05em}
+.s38 .s38head i.study51{background:#f4f6f9;color:#536575}
+.s38 .range43 .rect51{border-radius:0;height:18px;background:linear-gradient(90deg,#b5d9ee33,#c9e7fb99)}
 .s38 .s38head i.ultimate50{background:linear-gradient(100deg,#ac702d,#ebba6b,#a36525);text-shadow:0 1px 2px #65441b}
 .s38 .s38head i{font:14px serif;padding:2px 10px;color:#fff;margin-left:5px;background:#b65b68;clip-path:polygon(5% 0,95% 0,100% 50%,95% 100%,5% 100%,0 50%)}
 .s38 .s38head small,.s38 small{display:block;color:#abc6d4;font-size:13px}
@@ -1080,6 +1082,38 @@ function ultimateAllowed(n,job){
  const owner=ultimateOwners.get(n?.replace(/\s/g,''))
  return !owner||owner===job
 }
+// 介紹共用，初傳的倍率、冷卻和效果只在跨流派使用。
+const study={鐵衣:'金剛鐵壁 力劈',玄機:'七擒索',血河:'蛟龍震海 丹心飲意',神相:'高山流水 百鳥朝鳳',素問:'清風垂露 驚羽',龍吟:'蔽日',九靈:'攝神追命 刺魂擊',潮光:'飛鯊',滄瀾:'立闕',碎夢:'剎那 流星追月'}
+const studyOwners=new Map(Object.entries(study).flatMap(([job,names])=>names.split(' ').map(n=>[n,job])))
+function borrowed(n,job=d.hero.job){return studyOwners.has(n)&&studyOwners.get(n)!==job}
+const study54={
+ 金剛鐵壁:{motto:'赤壁銅牆，萬軍莫敵',tags:'持續 屏障 反擊',cd:'18',range:'自身',
+ intro:['架裝巨盾替自身承受攻擊，巨盾具有反擊效果，施展其他技能會中斷此狀態。再次按下技能可扔出盾牌，造成傷害和擊退效果。\n滄瀾姿態為鎮海時，可為小隊成員承受攻擊。\n\n霸體攻擊可對屏障造成雙倍傷害。'],
+ rows:[['氣血繼承比例','24%'],['內外功防禦繼承比例','100%'],['流派抵禦繼承比例','100%'],['鐵甲・飛盾',null,298]]},
+ 七擒索:{motto:'天羅地網，無可遁形',tags:'爆發 強控',cd:'18',range:'半徑為14的圓形',
+ intro:['發射飛索對單體目標造成無法格擋的傷害和僵直效果。對倒地、格擋、空中目標造成更強的控制效果。\n\n目標被七擒索施加控制後的一段時間內，無法被其他玩家的七擒索再次施加控制。'],
+ rows:[['造成傷害',null,41],['對空中目標造成傷害',null,230],['僵直效果','1.2秒'],['對倒地、格擋目標僵直','1.8秒'],['對空中目標僵直','2.4秒'],['目標控制冷卻時間','16秒']]},
+ 蛟龍震海:{motto:'風雨動蛟龍',tags:'持續 強控 霸體',cd:'25',range:'半徑為6的圓形',
+ intro:['槍舞牽引並暈眩周圍敵人，最後發動終結一擊，造成傷害並附帶擊倒效果。',['龍體','技能期間為霸體狀態，受到傷害減少。',true],['熾烈','釋放時恢復自身氣血，命中敵人越多恢復越多。',true]],
+ rows:[['持續傷害',null,40,'/0.2秒'],['終結傷害',null,137],['持續時間','1.8秒'],['暈眩時間','1.3秒'],['擊倒時間','約1.5秒'],['傷害減免','25%'],['基礎回復','20%治療倍率']]},
+ 高山流水:{motto:'揮弦一曲幾曾終',tags:'群體 強控',cd:'15',range:'長10寬6的矩形',shape:'rect51',
+ intro:['釋放寒冰真氣，將空氣凝化成雪，對前方直線上敵人造成傷害和冰凍效果（冰凍未生效時，冷卻會縮短）。'],
+ rows:[['傷害',null,104],['冰凍時間','2秒'],['冰凍未生效冷卻時間縮短為','7.5秒']]},
+ 清風垂露:{motto:'憑欄十里芰荷香',tags:'持續 治療 輔助',cd:'30',
+ intro:['立即恢復自身的氣血並施加清風垂露狀態，每3秒恢復少量氣血，效果持續10分鐘。'],
+ rows:[['初始治療','自身85%治療倍率'],['持續治療','31%傷害倍率 /3秒'],['持續時間','10分鐘']]}
+}
+function studyRates(n){return study54[n]?.rows?.filter(row=>row[2])||[]}
+function studyDefaults(n){
+ const rate=studyRates(n)[0]?.[2]||0
+ return {rate,elem:rate,flat:0,hits:1,mode:'手填倍率',ref:0,studyMode:'潛學'}
+}
+function manualKey(n){return 'm:'+(borrowed(n)?'潛學:':'')+n}
+function studyControls(m,p){
+ const rows=studyRates(m.name)
+ if(!rows.length)return '<small>'+(m.name==='清風垂露'?'潛學治療，不計入傷害。':'潛學數值待補，未套用本家倍率。')+'</small>'
+ return '<div class="tabs">'+rows.map(([label,,rate,suffix],i)=>'<button type="button" data-study51="'+i+'" data-move51="'+p+'" aria-pressed="'+(m.rate===rate&&m.elem===rate&&m.hits===1)+'">'+label+' '+rate+'%'+(suffix||'')+'</button>').join('')+'</div><small>潛學初傳 54 級，每次按所選單段估算，攻擊與元素暫用同一倍率。</small>'
+}
 const stages41=new Map([
  ['百裂千擊·連擊','百裂千擊'],
  ['月輪·鎖魂','月輪'],['月輪·漫天','月輪'],['剎那·回斬','剎那'],['剎那·刃反','剎那'],
@@ -1295,6 +1329,10 @@ function select(){
 function sources(s){return '<div class="src"><small>出處</small>'+Array.from(new Set(s)).map(k=>{const [txt,url]=data.ref[k];return url?'<a href="'+e(url)+'" target="_blank" rel="noopener noreferrer">'+e(txt)+'</a>':'<small>'+e(txt)+'</small>'}).join('')+'</div>'}
 function detail(){
  const x=current;if(!x){$('sdetail').innerHTML='<section>沒有符合的技能。可以清除篩選，或改用六位編號查詢。</section>';return}
+ if(x.cat&&borrowed(x.n)){
+  $('sdetail').innerHTML=card38(x.n,-1,x,'',atlasMode38)+actions(x)+'<section><h3>潛學・'+e(x.cat)+'</h3>'+levelPicker(x.n)+'</section>'
+  return
+ }
  let html='<section class="sheadd"><div class="sheadnote">'+e(cls(x.g))+'　／　'+(x.guide?'名稱資料 · 編號待配對':x.k+'　·　'+e(x.state))+'</div><div class="srow"><div class="pcHeading"><h2>'+e(title(x))+'</h2>'+sojPics.atlas(x)+'</div><small>'+(x.guide?'未連結數值':x.n?'候選名稱':'正式名稱待核')+'</small></div><div>'+(x.cat?'':x.tags.filter(z=>z!=='有名稱').map(tag).join(''))+'</div>';
  const full=x.s==='檔'&&!x.t?'檔案摘要':'招式介紹';
  if(x.trait)html+=training.atlas(x);html+=mobile10.skill(x.guide?mobile10.match(x.g,x.n):x.k);
@@ -1424,10 +1462,11 @@ function equip(x){
 function trial(x){
  if(!unlocked(x.n))return
  d.group=sourceGroup(x)
- d.duel={...dbMove(x.n,0,true),...d.manual['m:'+x.n]}
+ d.duel={...dbMove(x.n,0,true),...d.manual[manualKey(x.n)]}
  chooseTab(2);save()
 }
 function optionsFor(x){
+ if(borrowed(x.n))return []
  const out=[]
  for(const item of byName.get(x.n)||[]){
   if(item.cat!==x.cat)continue
@@ -1529,7 +1568,7 @@ const families38=`荊軻現匕 荊軻·影絕
 千機馭器 千機馭器·迅`.split('\n').map(s=>s.split(' '))
 const tags38={'荊軻·影絕':'爆發 重創','荊軻現匕':'爆發 位移','無盡·滅':'爆發 無敵 召喚','無盡·寂滅':'爆發 無敵 召喚','影攝魂':'持續 召喚 重創','影攝魂·遁':'持續 格擋','無盡·絕':'群體 遠程','無盡·閃':'單體 強化 位移','入夢之光':'群體 強化'}
 const gold38=t=>e(t).replace(/範圍傷害|重創|流血|霸體|無敵|[0-9]+(?:\.[0-9]+)?%?/g,v=>'<em>'+v+'</em>')
-const percent39=new Set(['追魂','影攝魂·遁','無盡·絕','無盡·閃','流星追月','影攝魂','荊軻現匕','無盡·滅','無盡·寂滅'])
+const percent39=new Set([...Object.keys(study54),'追魂','影攝魂·遁','無盡·絕','無盡·閃','流星追月','影攝魂','荊軻現匕','無盡·滅','無盡·寂滅'])
 function ruinPage45(second){
  const opening='碎夢衝向選中目標，對目標造成傷害並在其周圍生成3個影，重置百裂千擊的冷卻時間。'
  const intro=second?[opening+'目標為怪物時傷害提升，若為非建築怪物時額外重置荊軻現匕和荊軻・影絕的冷卻時間。',
@@ -1625,7 +1664,7 @@ const pages43={
  }
 }
 function words43(text){
- return e(text).replace(/僵直|極意|影遁|遠程抗性|定身|暈眩|免控|重創|重置|減傷|霸體|荊軻現匕|荊軻・影絕|無盡・滅|傷害加深|封脈|格擋|無敵|反擊|標記|挑飛|浮空|碎盾|強控|控制|200%/g,v=>'<u>'+v+'</u>')
+ return e(text).replace(/冰凍|擊倒|擊退|倒地|空中|無法格擋|屏障|鎮海|僵直|極意|影遁|遠程抗性|定身|暈眩|免控|重創|重置|減傷|霸體|荊軻現匕|荊軻・影絕|無盡・滅|傷害加深|封脈|格擋|無敵|反擊|標記|挑飛|浮空|碎盾|強控|控制|200%/g,v=>'<u>'+v+'</u>')
 }
 function simple43(page){
  return '<div class="skillText body43">'+page.intro.map(v=>typeof v==='string'?words43(v):'<div><em>'+e(v[0])+'</em>'+(v[2]?'　':'<br>')+words43(v[1])+'</div>').join('')+'</div>'+(page.tale?'<p class="body43">'+e(page.tale)+'</p>':'')
@@ -1637,13 +1676,19 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const percent=percent39.has(n)
  const atlas=i===-1,job=x?.cat||d.hero.job,spec=specialsFor(job).find(z=>z.name===n),shadow=n==='荊軻·影絕',r=skillRecords[n]||{},lv=skillLevel(n)
  const icon=(a,y)=>sojPics.skill(y)||art93('技能',a,job)||'<span>'+e(a.split('·').at(-1)[0])+'</span>'
- const family=(baiVersions(n)||families38.find(f=>f.includes(n))||[]).map(a=>lookup(job,a)).filter(y=>y?.cat&&y.cat===job)
- const page43=(job==='碎夢'||ultimateOwners.has(n))&&pages43[n]
+ const isStudy=borrowed(n),shared=study54[n],nativePage=(job==='碎夢'||ultimateOwners.has(n))&&pages43[n]
+ const family=isStudy?[]:(baiVersions(n)||families38.find(f=>f.includes(n))||[]).map(a=>lookup(job,a)).filter(y=>y?.cat&&y.cat===job)
+ const page43=isStudy?{...(shared||{}),study:true,grade:'初傳',refLevel:shared?54:lv,shape:shared?.shape||'circle46',motto:shared?.motto||nativePage?.motto||'',tags:shared?.tags||nativePage?.tags||'',ranks:[],intro:shared?.intro||nativePage?.intro||[x?.profile?.[1]||x?.a||'介紹待補。'],source:shared?'潛學初傳・54級，與本家數值分開。':'潛學數值待補。'}:nativePage
  const cd=page43?page43.cd:n==='入夢之光'?'14.55':shadow?'7.76':({'無盡·絕':'0','無盡·閃':'0.2'}[n]||r.stat?.match(/冷卻\s*([\d.]+)\s*秒/)?.[1]||shots[n]?.[1].match(/^([\d.]+) 秒冷卻/)?.[1])
  const intro=n==='一夢千一'?'觸發千一時提高外功攻擊與元素攻擊。斬滅是強化版的一夢千一，無須另外裝配。':spec?.desc?.split('｜')[1]|| (shadow?'向前方斬擊，造成範圍傷害並附帶重創和流血效果。':x?.profile?.[1]||x?.a||(n==='普通攻擊'?'使用目前流派的基本攻擊。':'尚無技能說明。'))
  const line=(k,v)=>'<div class="s38row"><span>'+e(k)+'</span><span>'+gold38(v)+'</span></div>'
  function figures39(ratio){
  if(page43){
+  if(page43.study){
+   if(!shared)return '<small>尚無潛學倍率，不套用本家數值。</small>'
+   const stats=!ratio&&studyRates(n).length?total():null
+   return shared.rows.map(([label,value,rate,suffix=''])=>line(label,!rate?value:(ratio?rate+'%傷害倍率':fmt(skillParts(stats,{name:n,rate,elem:rate,flat:0}).panel)+'傷害')+suffix)).join('')+(stats?'<small>按目前面板估算，攻擊與元素暫用同一倍率。</small>':'')
+  }
   if(page43.ruin||page43.estimate){
    const stats=!ratio&&d.hero.job==='碎夢'?total():null
    return page43.rows.map(([label,value,rate,wide])=>{
@@ -1682,9 +1727,9 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const figures=num?[false,true].map(v=>'<div data-ratio39="'+v+'" '+(v===percent?'':'hidden')+'>'+figures39(v)+'</div>').join(''):''
  const active47=baiVersions(n)?(d.hero.skills.find(m=>equipped(m)&&samePick(n,m.name))?.name||n):isSoul(n)?(d.hero.skills.find(m=>equipped(m)&&isSoul(m.name)&&unlocked(m.name))?.name||'影攝魂'):n
  const branches=family.length>1?'<div class="s38foot"><b>技能分支</b>'+family.map(y=>'<button type="button" '+(y.n==='影攝魂·遁'&&!soulTalent(2)?'class="lock46" aria-description="武韻未解鎖，僅供預覽" ':'')+'data-var38="'+e(y.n)+'" data-active47="'+(y.n===active47)+'" aria-pressed="'+(y.n===n)+'" title="'+e(y.n)+'" aria-label="'+e(y.n)+'">'+icon(y.n,y)+'</button>').join('')+'</div>':''
- return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(page43?.branchOnly?'':'<b>'+(d.hero.skillLevels[levelKey(n)]??page43?.refLevel??lv)+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(page43?(page43.branchOnly?'':page43.grade?'<i class="ultimate50">'+e(page43.grade)+'</i>':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(slotFor(x)>=0?'<button data-equip="1">'+(d.hero.skills.some(m=>equipped(m)&&m.name===n)?'已裝配':baiVersions(n)&&occupiedElsewhere(d.hero.skills,-1,n)?'切換':'裝配')+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
+ return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(page43?.branchOnly?'':'<b>'+(d.hero.skillLevels[levelKey(n)]??page43?.refLevel??lv)+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(page43?(page43.branchOnly?'':page43.study?'<i class="study51">初傳</i>':page43.grade?'<i class="ultimate50">'+e(page43.grade)+'</i>':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(slotFor(x)>=0?'<button data-equip="1">'+(d.hero.skills.some(m=>equipped(m)&&m.name===n)?'已裝配':baiVersions(n)&&occupiedElsewhere(d.hero.skills,-1,n)?'切換':'裝配')+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
  '<div class="s38bar">'+(cd?'<span>◷ '+cd+'秒</span>':'')+(spec?.desc?.split('｜')[0]||page43?.tags||tags38[n]||'').split(/[ ·]+/).filter(Boolean).map(v=>'<span>'+e(v)+'</span>').join('')+'<div>'+['簡','數'].map((v,j)=>'<button type="button" data-view38="'+j+'" aria-pressed="'+(!!j===num)+'">'+v+'</button>').join('')+'</div></div>'+
- (preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body">'+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+end43:page43?simple43(page43):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
+ (preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body">'+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+end43:page43?simple43(page43):shared?simple43({intro:shared.intro}):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
  (num?'<label class="s38pct">顯示百分比數值<input type="checkbox" data-pct38 '+(percent?'checked':'')+'></label>':'')+'</div>'
 }
 document.addEventListener('change',ev=>{
@@ -1743,6 +1788,7 @@ show.extra38=n=>{const x=lookup(d.hero.job,n);return x?.cat?skillNumbers(x,true)
 
 const basePicker=show.picker;
 show.picker=(m,p)=>{
+ if(borrowed(m.name))return studyControls(m,p)
  if(p.startsWith('hero.skills.'))return basePicker(m,p)
  const x=lookup(d.hero.job,m.name);
  return (x?.profile?'<details class="skillBrief"><summary>'+sojPics.skill(x,'pcMini')+'招式介紹 · '+e(x.profile[0])+'</summary>'+explain(x)+'</details>':'')+basePicker(m,p)
@@ -1753,8 +1799,8 @@ show.applyRow=b=>{
  if(!row)return
  if(row.desc.startsWith('候選')&&!confirm(row.desc+'\n名稱與用途仍待核對。要用這一欄取代目前的攻擊與元素倍率嗎？'))return
  Object.assign(m,{rate:row.p,elem:row.q})
- if(p==='duel')d.manual['m:'+m.name]={...m}
- else if(d.group==='攜帶技能'&&selected()===m&&!d.manual['m:'+m.name])Object.assign(d.duel,{rate:m.rate,elem:m.elem})
+ if(p==='duel')d.manual[manualKey(m.name)]={...m}
+ else if(d.group==='攜帶技能'&&selected()===m&&!d.manual[manualKey(m.name)])Object.assign(d.duel,{rate:m.rate,elem:m.elem})
  render();save()
  if(p!=='duel'){const opt=$('moveOptions'+p.split('.')[2]);if(opt)opt.open=true}
  const box=$('db'+p.replaceAll('.',''))
@@ -1912,7 +1958,7 @@ function innerEdit(p,g,off=false){
 }
 const ref=[['荊軻·影絕',146,474.50],['無盡·絕',83,346.48],['無盡·寂滅',20,319.22],['百裂千擊',146,272.94],['燼海焚蓮',9,197.75],['一夢千一',109,154.01],['碧血丹青',17,141.61],['尺斷驚濤',10,131.53],['內功·灼鋒淨域',117,81.95],['一夢千一·斬滅',415,81.15]]
 ref.push(['其餘傷害',1,+(2560.08-sum(ref.map(r=>r[2]))).toFixed(2)])
-const move=(name='普通攻擊',count=0,total=0)=>({name,count,original:name,baseCount:count,ref:total,mode:total?'圖 5 參照':'手填倍率',rate:total?0:100,flat:0,elem:total?0:100,hits:1,kind:'自身'})
+const move=(name='普通攻擊',count=0,total=0)=>({studyMode:'',name,count,original:name,baseCount:count,ref:total,mode:total?'圖 5 參照':'手填倍率',rate:total?0:100,flat:0,elem:total?0:100,hits:1,kind:'自身'})
 const timing={interval:0,first:0,hpWhen:'停用',hpLimit:30,hpBonus:0}
 const forgeSlots=[6,1,3,4,5,7],socketSlots=[[6,6],[0,4],[2,3],[4,3],[3,6],[7,4],[10,3],[11,3]]
 const enhanceKeys=['防禦 破防','防禦 破防','命中 元素抗性','氣血上限 元素攻擊','格擋 元素抗性 忽視元素抗性','格擋 元素抗性 忽視元素抗性','最小攻擊 最大攻擊 元素攻擊','最小攻擊 最大攻擊 會心抗性','會心 會心抗性','會心 會心抗性','命中 格擋','命中 格擋'].map(s=>split(s))
@@ -2231,6 +2277,7 @@ const skillLinks=[
 
 ]
 function skillStatus(name,job=d.hero.job){
+ if(borrowed(name))return ''
  if(job!=='碎夢'||!name)return ''
  const key=name.replace(/\s/g,'').replace(/[・．]/g,'·').replace('刹那','剎那')
  const p=d.hero.job===job?orbitData():{ranks:{},pools:{},lv:0}
@@ -2604,10 +2651,11 @@ const blankMove=()=>({...timing,mods:[],...move('',1)})
 const lanes=[['百家','群俠'],['百家','群俠'],['絕技'],...array(4,()=>['本家','潛學']),['本家','潛學','百家']]
 const sharedSkills=Object.fromEntries(['百家','群俠','絕技'].map(k=>[k,Object.keys(skillCatalogue[k])]))
 function dbMove(n,count=0,arena=false){
+ if(borrowed(n))return {...move(n,count),...studyDefaults(n)}
  const known=dreamForm(n)
  return {...move(n,count),...(known?dreamParams(known,arena):window.showSuiyuanAtlas.has(d.hero.job,n)?{rate:0,elem:0}:{})}
 }
-const study={碎夢:'剎那 流星追月',鐵衣:'力劈 金剛鐵壁',血河:'蛟龍震海 丹心飲意',神相:'高山流水 百鳥朝鳳',九靈:'刺魂擊 攝神追命',素問:'清風垂露 驚羽'}
+
 const specialsByJob={
  碎夢:[
   {name:'碎影',art:'碎',level:53,desc:'單體 · 資源｜向前連斬三刀再拔刀，命中獲得 1 個無盡刃。連擊直接施展碎影·斬，每使用 3 次碎影·斬觸發破空，傷及沿途敵人。',stats:[['碎影·逆','33% · 15,244'],['碎影·鱗','49% · 22,866'],['碎影·斬','49% · 22,866'],['破空強化','76% · 原斬的 153%'],['範圍','半徑 5 的扇形'],['逐風','技能傷害 +10%'],['化境精通','會心 +40、會心抗性 +70']],note:'傷害值取自截圖。精通全職業免裝配，沿用空裝面板。'},
@@ -2681,6 +2729,11 @@ function arrangeSkills(x){
  }
  h.draw=[1,2,3].includes(h.draw)?h.draw:1
  h.blades=Number.isInteger(h.blades)&&h.blades>=0&&h.blades<=5?h.blades:5
+ for(const m of [...old,...h.reserve,x.duel])if(m&&studyOwners.has(m.name)){
+  const cross=borrowed(m.name,h.job)
+  if(cross&&m.studyMode!=='潛學')Object.assign(m,studyDefaults(m.name),{interval:0})
+  if(!cross&&m.studyMode==='潛學')Object.assign(m,move(m.name,m.count),{rate:0,elem:0,interval:0})
+ }
  const used41=new Set(),usedShared=new Set()
  if(h.job==='碎夢'){
   for(const m of [...h.reserve,...h.procs,x.duel])if(m?.name){
@@ -2937,7 +2990,7 @@ function skillFamily(n){
  return n.replace(/·(連擊|刃反|漫天)$/,'')
 }
 function levelKey(n){return 'lv:'+d.hero.job+':'+skillFamily(n)}
-function skillLevel(n){return d.hero.skillLevels[levelKey(n)]??(n==='追魂'?54:53)}
+function skillLevel(n){return d.hero.skillLevels[levelKey(n)]??(n==='追魂'||borrowed(n)&&study54[n]?54:53)}
 
 function levelPicker(n){
  if(!n)return ''
@@ -2993,6 +3046,7 @@ function fitSettings(){
  '<p>上表固定展示 53 級校正模型。外功 9,901、元素 5,194 時，54 級實測為 52,591。若擴大套用，其他碎夢招式使用各自倍率乘以相同等效基值，屬推估。自訂倍率、非零固定傷害及圖 5 參照沿用原算法。木樁暫將推估基礎傷害歸在攻擊段，元素段另計抗性。</p>'
 }
 function hit(a,t,pve,m=move(),z=d.calc,single=true){
+ if(borrowed(m.name)&&(m.studyMode!=='潛學'||m.name==='清風垂露'))m={...m,...studyDefaults(m.name)}
  const slash=d.hero.job==='碎夢'&&m.name==='無盡·絕'
  if(d.hero.job==='碎夢'&&isSoul(m.name)){
   const rate=m.name===soulNames[0]?150:0
@@ -4333,8 +4387,8 @@ function useDream(act,i,p){
  if(m.name!==v.name)return
  if(act==='dreamCD')m.interval=v.cd
  Object.assign(m,dreamParams(v,p==='duel'))
- if(p==='duel')d.manual['m:'+m.name]={...m}
- else if(d.group==='攜帶技能'&&m===selected()&&!d.manual['m:'+m.name])Object.assign(d.duel,dreamParams(v,true))
+ if(p==='duel')d.manual[manualKey(m.name)]={...m}
+ else if(d.group==='攜帶技能'&&m===selected()&&!d.manual[manualKey(m.name)])Object.assign(d.duel,dreamParams(v,true))
  render();save()
 }
 function raidOptions(){
@@ -4431,7 +4485,7 @@ function skillEditor(raw,i){
  const info=soulBrief(m.name,i)+(isSoul(m.name)&&raw!==m?'<small>遁未解鎖，暫用影攝魂。</small>':'')||chargeBrief(m.name)|| (isRuin(m.name)?ruinChoices(m,i)+(raw!==m?'<small>寂滅尚未解鎖，暫用無盡·滅。點選滅可固定此分支。</small>':''):blade?bladeChoices(m,i)+(raw!==m?'<small>影絕尚未解鎖，暫用現匕試算。點選現匕可固定此分支。</small>':''):v?'<div class="moveBrief">'+v.label+' · '+dreamRate(v,v.rate)+(v.cd?' ／ '+v.cd+' 秒':'')+'</div>':'')
  const advanced=has&&isSoul(m.name)?(m.name===soulNames[0]?field(p+'.count','副本召喚次數')+(raw===m?btn('套用 10 秒間隔','dreamCD:'+dreamForms.indexOf(v)+':'+p):'')+conditions(p,i)+'<small>只計召喚傷害，影模仿另列。</small>':''):has&&charged(m.name)?(m.name==='無盡·絕'?field(p+'.count','副本拔刀總次數')+conditions(p,i)+'<small>每拔刀一次算一次，依序循環。千一與回響增加的次數請一併填入。</small>':'<small>位移不造成直接傷害。</small>')+fold('常駐屬性加成（'+m.mods.length+'）',mods(p+'.mods'),'passive'+i):has&&isRuin(m.name)?field(p+'.count','副本次數')+conditions(p,i)+'<small>依起手倍率試算，施放次數請包含實際冷卻縮減。</small>':has&&raw===m?field(p+'.count','副本次數')+field(p+'.kind','歸類',['自身','輔助'])+(m.ref?field(p+'.mode','計算方式',['圖 5 參照','手填倍率']):'')+dreamOptions(m.name,p)+(m.mode==='圖 5 參照'?'<small>原表 '+m.ref+' 萬，參照次數 '+m.baseCount+'</small>':params(p))+fold('常駐屬性加成（'+m.mods.length+'）',mods(p+'.mods'),'passive'+i)+conditions(p,i):''
  const intro=has?window.showSuiyuanAtlas.equippedIntro(m,i):'<div class="emptyIntro">尚未裝備<small>點選左側技能，這裡會顯示招式介紹。</small></div>'
- return intro+'<div class="compactMove">'+(has?levelPicker(m.name)+window.showSuiyuanAtlas.picker(m,p):'')+(has?fold('技能細節與試算資料',info+window.showSuiyuanAtlas.extra38(m.name)+mobile10.skill(mobile10.match(d.hero.job,m.name))+'<div data-skill-state="'+i+'">'+skillStatus(m.name)+'</div>','skillMore38'+i):'')+fold(has?'進階設定':'自訂技能',advanced+(has?customSkill(i):customSkill(i).replace('<details><summary>自訂技能</summary>','').replace('</details>','')),'moveOptions'+i)+'</div>'
+ return intro+'<div class="compactMove">'+(has?levelPicker(m.name)+window.showSuiyuanAtlas.picker(m,p):'')+(has&&!borrowed(m.name)?fold('技能細節與試算資料',info+window.showSuiyuanAtlas.extra38(m.name)+mobile10.skill(mobile10.match(d.hero.job,m.name))+'<div data-skill-state="'+i+'">'+skillStatus(m.name)+'</div>','skillMore38'+i):'')+fold(has?'進階設定':'自訂技能',advanced+(has?customSkill(i):customSkill(i).replace('<details><summary>自訂技能</summary>','').replace('</details>','')),'moveOptions'+i)+'</div>'
 }
 function params(p){return '<div class="two">'+field(p+'.rate','攻擊倍率 %')+field(p+'.flat','固定傷害')+field(p+'.elem','元素倍率 %')+field(p+'.hits','每次段數')+'</div>'}
 function settings(){return fold('試算公式與可調參數',fitSettings()+'<p>非官方估算。命中率＝100%＋（命中－格擋）÷ 命中常數。會心率＝正會心差 ÷（正會心差＋會心常數）。兩者另加詞條百分點並限制在 0～100%。</p><p>攻擊段使用職業平均攻擊 × 倍率＋固定傷害，扣除破盾後的剩餘氣盾。元素段使用元素攻擊 × 元素倍率。兩段分別乘以常數 ÷（常數＋破防或忽抗後的剩餘防禦或抗性）。</p><p>木樁用首領克制及怪物克制百分比，競技用流派克制與抵禦。點數乘區＝（常數＋克制）÷（常數＋抵禦），技能增強與技能減免點數同理。增傷百分比相加，減傷百分比另行加總，兩者相乘。會心傷害扣除會心防禦後最低 100%。期望＝命中率 ×（普通傷害＋會心率 × 會心額外傷害）× 段數。</p><p>未計入控制、技巧、怪物克制點數、怪物抵禦、技能冷卻衝突和實際觸發時序。五維只計額外配點或詞條，依 215 點實測比例估算。百分比填 5 代表 5%。</p>'+group('calc',[...Object.keys(d.calc).slice(0,6),'競技倍率'])+'<small>競技倍率以百分比輸入，預設 100。</small>','math')}
@@ -4770,6 +4824,7 @@ function refresh(){
  }else if(tab<4)$('result').innerHTML=!valid(a)?'<section>請回首頁確認最小攻擊不高於最大攻擊、氣血大於零、會心傷害至少 100%。</section>':tab===1?raidReport():tab===2?duelReport():comparison()
 }
 function ensureDuel(){
+ if(studyOwners.has(d.duel.name)&&borrowed(d.duel.name)!==(d.duel.studyMode==='潛學'))d.duel=dbMove(d.duel.name,0,true)
  if(!ultimateAllowed(d.duel.name,d.hero.job)){
   const group=d.group==='攜帶技能'?d.hero.job:d.group
   d.duel=dbMove(split(book[group]||book[d.hero.job]).find(n=>ultimateAllowed(n,d.hero.job)),0,true)
@@ -4780,7 +4835,7 @@ function ensureDuel(){
   if(!d.hero.skills.some(equipped)){d.group=d.hero.job;d.duel=move(split(book[d.hero.job])[0])}
  }
  let n=selected().name
- if(d.duel.name!==n){let s=selected();d.duel={...move(n),...(dreamForm(n)?dreamParams(dreamForm(n),true):{}),...(dreamForm(n)?.monster?dreamParams(dreamForm(n),true):s.mode==='手填倍率'?{rate:s.rate,flat:s.flat,elem:s.elem,hits:s.hits}:{}),...(d.manual['m:'+n]||{}),name:n}}
+ if(d.duel.name!==n){let s=selected();d.duel={...move(n),...(borrowed(n)?studyDefaults(n):{}),...(dreamForm(n)?dreamParams(dreamForm(n),true):{}),...(dreamForm(n)?.monster?dreamParams(dreamForm(n),true):s.mode==='手填倍率'?{rate:s.rate,flat:s.flat,elem:s.elem,hits:s.hits}:{}),...(d.manual[manualKey(n)]||{}),name:n}}
 }
 function render(preserve=true){
  const lists=preserve?[...document.querySelectorAll('.choices93')].map(el=>({
@@ -4897,10 +4952,10 @@ function update(e){
  if(p==='hero.job'){specialIndex=-1;talentPreview=-1;arrangeSkills(d);openCell.技能=-1;starSelect=starPanel='';d.hero.stats={...baseFor(value)}}
  if(p==='group'){
  d.choice=0
- if(value!=='攜帶技能'){let n=split(book[value])[0];d.duel={...dbMove(n,0,true),...d.manual['m:'+n]}}
+ if(value!=='攜帶技能'){let n=split(book[value])[0];d.duel={...dbMove(n,0,true),...d.manual[manualKey(n)]}}
  }
- if(p==='duel.name')d.duel={...dbMove(value,0,true),...d.manual['m:'+value]}
- if(p.startsWith('duel.')&&p!=='duel.name')d.manual['m:'+d.duel.name]={...d.duel}
+ if(p==='duel.name')d.duel={...dbMove(value,0,true),...d.manual[manualKey(value)]}
+ if(p.startsWith('duel.')&&p!=='duel.name')d.manual[manualKey(d.duel.name)]={...d.duel}
  if(p.startsWith('hero.skills.')&&d.group==='攜帶技能'&&selected().mode==='手填倍率'&&!d.manual['m:'+selected().name]){let m=selected();Object.assign(d.duel,{rate:m.rate,elem:m.elem,flat:m.flat,hits:m.hits,name:m.name},dreamForm(m.name)?.monster?dreamParams(dreamForm(m.name),true):{})}
  if(p.startsWith('hero.load.')&&p.endsWith('.name')&&e.type==='change'){path(p.slice(0,-5)).off=false;render()}
  else if(el.tagName==='SELECT'||p==='hero.job')render();else refresh()
@@ -4926,6 +4981,15 @@ document.onclick=e=>{
  if(stageAction){
   const {clearStage,oldStage}=stageAction.dataset
   return editStages(Number(clearStage??oldStage),Array(6).fill(0),oldStage!==undefined)
+ }
+ const studyButton=e.target.closest('[data-study51]')
+ if(studyButton){
+  const p=studyButton.dataset.move51,m=path(p),row=studyRates(m.name)[+studyButton.dataset.study51]
+  if(!borrowed(m.name)||!row)return
+  Object.assign(m,studyDefaults(m.name),{rate:row[2],elem:row[2]})
+  if(p==='duel')d.manual[manualKey(m.name)]={...m}
+  else if(d.group==='攜帶技能'&&selected()===m&&!d.manual[manualKey(m.name)])Object.assign(d.duel,{rate:m.rate,elem:m.elem,flat:0,hits:1})
+  render();save();return
  }
  const applyDB=e.target.closest('[data-dbapply]')
  if(applyDB){window.showSuiyuanAtlas.applyRow(applyDB);return}
@@ -5028,7 +5092,7 @@ document.onclick=e=>{
  if(act==='procRemove')d.hero.procs.splice(i,1)
  if(act==='customMove'){
   const name=commonName($('customName').value.trim()),k=$('customClass').value
-  const m={...blankMove(),...move(name,1),customType:k,customJob:['本家','潛學'].includes(k)?d.hero.job:''}
+  const m={...blankMove(),...move(name,1),...(borrowed(name)?studyDefaults(name):{}),customType:k,customJob:['本家','潛學'].includes(k)?d.hero.job:''}
   if(!name||name.startsWith('@')||isSoul(name)||oldSoul(name)||isRuin(name)||isBlade(name)&&(hasOtherBlade(i)||name==='荊軻·影絕'&&!shadowReady())||category(m,d.hero.job)!==k||!permits(d.hero.skills,i,k,d.hero.job)){
    $('skillError').textContent='請填寫名稱並確認技能類別與欄位相符。';return
   }
