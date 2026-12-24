@@ -590,8 +590,7 @@ small.tgBadge{color:#ffe0a8;border-color:#7e775b}
 .cbUp strong{color:var(--pearl)}
 .cbUp>:last-child{color:var(--wheat)}
 .cbUp .cbNeg:last-child{color:#ffb5a3}
-.cbHead,.cbSection{font-size:13px;background:#0b2932;color:#afd0ce;padding:6px 4px;border-radius:5px}
-.cbSection{color:var(--wheat);margin-top:5px}
+.cbHead{font-size:13px;background:#0b2932;color:#afd0ce;padding:6px 4px;border-radius:5px}
 .cbActions{margin:12px 0}
 .cbChips{margin-bottom:7px}
 .cbChips span,.cbMini span{font-size:13px;line-height:1.6;border-radius:5px;background:#0a2a31;color:var(--pearl);padding:2px 7px}
@@ -627,7 +626,41 @@ body:has(#combatDialog[open]){overflow:hidden}
 #battlePanel .cbRow{font-size:15px;padding:9px 10px}
 #battlePanel .cbHead{font-size:14px}
 #battlePanel .cbList{max-height:370px}
-@media(max-width:800px){.overview #battlePanel{grid-row:3;margin-bottom:6px}}
+.stats.fullStats{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.fullStats .stat{margin:0 0 14px;min-width:0}
+.fullStats .line output,.fullStats .line span{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.fullStats .line.hasBonus{background:#174a48;border-left:2px solid #76cbb5}
+.fullStats .line.hasBonus output{color:#c2fff2}
+.attrContext{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin:0 0 14px}
+.attrContext .jobPanel{flex:0 1 235px;min-width:0}
+.attrContext .schoolSwitch{border-radius:7px;background:#193f46}
+.attrContext #battlePanel{flex:1 1 390px;border:1px solid #396469;border-radius:9px;padding:9px 13px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;align-items:center}
+#battlePanel .cbTop{justify-content:flex-start}
+#battlePanel .cbTop button.primary{font-size:14px;padding:7px 10px}
+#battlePanel .cbChips,#battlePanel .cbNone,#battlePanel .cbCompare{grid-column:1/-1;margin:0}
+#battlePanel .cbSummary{margin:0;text-align:right}
+#battlePanel .cbExtras{font-size:13px;color:#f9dda7}
+#battlePanel .cbCompare{padding:0;border:none;border-radius:0;box-shadow:none;background:transparent}
+#battlePanel .cbCompare summary{font-size:14px;color:#b5e9de}
+#battlePanel .cbHead{margin-top:7px}
+@media(max-width:940px){
+ .attrContext .jobPanel{flex-basis:205px}
+ .attrContext #battlePanel{grid-template-columns:1fr}
+ #battlePanel .cbSummary{text-align:left}
+ #battlePanel .cbTop{justify-content:space-between}
+}
+@media(max-width:800px){
+ .stats.fullStats{grid-template-columns:1fr;gap:0}
+ .attrContext{gap:9px}
+ .attrContext .jobPanel{flex:1 1 100%}
+ .attrContext .jobPanel:has(.stance){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .attrContext .stance{margin:0}
+ .attrContext #battlePanel{padding:9px 10px}
+}
+@media(max-width:470px){
+ .attrContext .jobPanel:has(.stance){grid-template-columns:1fr}
+ #battlePanel .cbTop button.primary{font-size:13px;padding:7px}
+}
 @media(max-width:580px){
  #attrBar .tools{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
  #attrBar .tools button{padding:9px 2px;font-size:14px}
@@ -3491,20 +3524,21 @@ const combat=(()=>{
  const modebar=cfg=>'<div class="cbModes"><button data-cb="full" aria-pressed="'+!cfg.opening+'">全觸發</button><button data-cb="start" aria-pressed="'+cfg.opening+'">剛入戰</button></div>'
  const time=x=>x.sec?x.sec+' 秒':x.start?'入戰期間':'依狀態'
  const chips=active=>active.length?'<div class="cbChips">'+unique(active.map(e=>e.n)).map(n=>'<span>'+esc(n)+'</span>').join('')+'</div>':'<p class="cbNone">目前沒有生效中的限時加成，入戰值與常駐值相同。</p>'
- let expanded=false
  function paint(a){
   const box=$('battlePanel')
   if(!box)return
-  const {cfg,active,groups,rows}=snapshot(a)
+  const {cfg,active,groups,rows,b}=snapshot(a)
+  paintAttributes(b,a)
   const changed=rows.filter(r=>r.changed)
-  const keys=['攻擊','會心','會心傷害%','破防','元素攻擊',healing()?'治療強度':'命中','氣血上限','外功防禦','內功防禦','傷害減免%']
-  const focus=[...changed,...keys.map(k=>rows.find(r=>r.k===k)).filter(r=>!r.changed)].slice(0,Math.max(9,changed.length))
+  const extra=changed.filter(({k})=>!['攻擊','最小攻擊','最大攻擊'].includes(k)&&!document.querySelector('.fullStats [data-stat="'+k+'"]')&&!(k.endsWith('%')&&statPairs.includes(k.slice(0,-1))))
+  const wasOpen=box.querySelector('.cbCompare')?.open
   const top=box.querySelector('.cbList')?.scrollTop||0
-  box.innerHTML='<div class="cbTop"><h2>入戰屬性</h2>'+modebar(cfg)+'</div><div class="cbSummary" aria-live="polite">'+(cfg.elapsed?'觸發後 '+cfg.elapsed+' 秒':'當下數值')+'　·　'+active.length+' 項生效　·　'+changed.length+' 項變動'+(expanded||changed.length>9?'　↕ 滑動查看':'')+'</div>'+head+
-   '<div class="cbList" tabindex="0" aria-label="入戰屬性對照">'+(expanded?statGroups.map(([label,keys],i)=>'<div class="cbSection">'+label+'</div>'+(i===1?stripRow(rows[0]):'')+keys.map(k=>stripRow(rows.find(r=>r.k===k))).join('')).join(''):focus.map(stripRow).join(''))+'</div>'+
-   '<div class="cbActions"><button data-cb="expand" aria-expanded="'+expanded+'">'+(expanded?'重點屬性':'全部屬性')+'</button><button data-cb="edit" class="primary">增益設定 · '+groups.length+'</button></div>'+
-   chips(active)+'<small>依已攜帶配置試算，未確認數值不自動加入。</small>'
-  box.querySelector('.cbList').scrollTop=top
+  const summary=(cfg.elapsed?'觸發後 '+cfg.elapsed+' 秒':'當下數值')+'　·　'+active.length+' 項生效'
+  box.innerHTML='<div class="cbTop">'+modebar(cfg)+'<button data-cb="edit" class="primary">增益設定 · '+groups.length+'</button></div>'+
+   '<div class="cbSummary" aria-live="polite">'+summary+'</div>'+chips(active)+
+   (extra.length?'<div class="cbChips cbExtras">額外效果'+extra.map(r=>'<span>'+stat(r.k)+' '+nice(r.end,r.k)+'</span>').join('')+'</div>':'')+
+   (changed.length?'<details class="cbCompare" id="cbCompare"'+(wasOpen?' open':'')+'><summary>常駐與入戰對照 · '+changed.length+' 項變動</summary>'+head+'<div class="cbList" tabindex="0" aria-label="入戰屬性對照">'+changed.map(stripRow).join('')+'</div></details>':'')
+  if(changed.length)box.querySelector('.cbList').scrollTop=top
  }
  const modal=$('combatDialog')
  modal.onclose=()=>{if(!modal.open)modal.replaceChildren()}
@@ -3577,7 +3611,6 @@ const combat=(()=>{
  }
  function action(b){
   const cmd=b.dataset.cb
-  if(cmd==='expand'){expanded=!expanded;paint(total());return}
   if(cmd==='edit'){editor();modal.showModal();modal.scrollTop=0;return}
   if(cmd==='close'){modal.close();return}
   if(cmd==='supply'||cmd==='addView'){
@@ -3612,14 +3645,23 @@ function stancePicker(){
  if(d.hero.job!=='鐵衣')return ''
  return '<div class="stance" role="group" aria-label="鐵衣姿態">'+['御','破'].map(k=>'<button data-act="stance:'+k+'" aria-pressed="'+(d.hero.stance===k)+'">'+k+(k==='御'?' · 防禦':' · 攻擊')+'</button>').join('')+'</div>'
 }
-function home(){
- const battle=mode==='入戰屬性',detail=mode==='詳細屬性',basicKeys=Object.keys(base)
+function detailedStats(){
+ const basicKeys=Object.keys(base)
  const iron=d.hero.job==='鐵衣',guard=iron&&d.hero.stance==='御'
  if(iron)basicKeys.splice(1,0,'怒氣')
  if(healing())basicKeys[basicKeys.indexOf('副本進攻能力')]='副本治療能力'
  if(guard)basicKeys[basicKeys.indexOf('副本進攻能力')]='防守能力'
  if(d.hero.job==='血河')basicKeys.splice(1,0,'不屈')
- return '<div class="row" id="attrBar"><h2>角色面板</h2><div class="tools" role="group" aria-label="屬性顯示方式">'+['主要屬性','入戰屬性','詳細屬性'].map(n=>'<button type="button" class="'+(n===mode?'active':'')+'" data-act="view:'+n+'" aria-pressed="'+(n===mode)+'">'+n+'</button>').join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+(battle?'　｜　比較常駐與入戰數值。可在「增益設定」調整觸發條件與時間。':'　｜　下方配置自動加總，金字顯示加成。詳細屬性可展開攻擊與怪物克制。斜線分隔點數與百分比，未提供的攻擊區間顯示「—」。')+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位選擇裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',['攻擊區間',...(healing()?['治療強度']:[]),...split('命中 會心 會心率% 會心傷害% 流派技能傷害% 流派技能冷卻縮減% 治療效果% 受到治療% 破盾 元素攻擊 控制增強 流派克制 怪物克制 技巧克制 忽視元素抗性 破防 技能增強 增傷%')])+statPanel('♢　防禦',split('防禦 格擋 會心抗性 會心防禦% 氣盾 元素抗性 控制抗性 流派抵禦 怪物抵禦 首領抵禦 傷害減免% 技能減免 技能傷害減免%')):battle?'<section id="battlePanel" aria-label="入戰屬性試算"></section>':overview())+'</div>'+baiView(d.hero.load.裝備)+bondView(d.hero.load.裝備)+'<p>總評包含強化套裝、周天與已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職後不相容的技能會移到未裝備清單，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p><small>空裝已含化境精通的氣血上限 +1,600、攻擊 +30，無須另加。</small></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.filter(equipped).length+' 項',rotation(),'moves')+specialPanel()+fold('武韻 · 星樞羅盤',starMap(),'wuyun')+practice()+settings()
+ return statPanel('◇　基礎',[...basicKeys,'氣血回復'])+
+  statPanel('⚔　攻擊',['攻擊區間',...(healing()?['治療強度']:[]),...split('命中 會心 會心率% 會心傷害% 流派技能傷害% 流派技能冷卻縮減% 治療效果% 受到治療% 破盾 元素攻擊 控制增強 流派克制 怪物克制 技巧克制 忽視元素抗性 破防 技能增強 增傷%')])+
+  statPanel('♢　防禦',split('防禦 格擋 會心抗性 會心防禦% 氣盾 元素抗性 控制抗性 流派抵禦 怪物抵禦 首領抵禦 傷害減免% 技能減免 技能傷害減免%'))
+}
+function home(){
+ const battle=mode==='入戰屬性',main=mode==='主要屬性'
+ const job='<div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div>'
+ const grid=main?'<div class="stats overview"><section class="armory">'+job+'<div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位選擇裝備</p></section>'+overview()+'</div>':
+  '<div class="attrContext">'+job+(battle?'<div id="battlePanel" role="region" aria-label="入戰屬性試算"></div>':'')+'</div><div class="stats fullStats'+(battle?' inBattle':'')+'">'+detailedStats()+'</div>'
+ return '<div class="row" id="attrBar"><h2>角色面板</h2><div class="tools" role="group" aria-label="屬性顯示方式">'+['主要屬性','入戰屬性','詳細屬性'].map(n=>'<button type="button" class="'+(n===mode?'active':'')+'" data-act="view:'+n+'" aria-pressed="'+(n===mode)+'">'+n+'</button>').join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+(battle?'　｜　顯示套用增益後的數值，金字為相較常駐的增減。點選箭頭可展開細項。':'　｜　下方配置自動加總，金字顯示加成。詳細屬性可展開攻擊與怪物克制。斜線分隔點數與百分比，未提供的攻擊區間顯示「—」。')+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p>' +grid+baiView(d.hero.load.裝備)+bondView(d.hero.load.裝備)+'<p>總評包含強化套裝、周天與已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職後不相容的技能會移到未裝備清單，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p><small>空裝已含化境精通的氣血上限 +1,600、攻擊 +30，無須另加。</small></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.filter(equipped).length+' 項',rotation(),'moves')+specialPanel()+fold('武韻 · 星樞羅盤',starMap(),'wuyun')+practice()+settings()
 }
 const dreamForms=[
  {name:'百裂千擊',label:'一般',rate:609,damage:281155,time:2.15,cd:5.82},
@@ -4074,6 +4116,28 @@ const training=(()=>{
 })()
 
 const tabs=['角色面板','副本木樁','競技木樁','內功比較','舊版與圖鑑','技能圖鑑','特質與內功','圖示庫','手機版資料庫']
+function paintAttributes(a,origin){
+ const value=(o,k)=>k===attackKey(d.hero.job)?(o.最小攻擊+o.最大攻擊)/2:mode!=='主要屬性'?panelValue(o,k):o[k]||0
+ const detail=mode!=='主要屬性'
+ const number=(x,k='')=>detail?(Number.isFinite(x)?x.toFixed(1)+(k.endsWith('%')?'%':''):'—'):k.endsWith('%')?percent(x):fmt(x)
+ document.querySelectorAll('[data-stat]').forEach(el=>{
+  let k=el.dataset.stat,v=value(a,k),diff=v-value(origin,k)
+  el.textContent=k==='氣血上限'&&mode==='主要屬性'?number(v,k)+' / '+number(v,k):number(v,k)
+  if(['滄瀾','潮光'].includes(d.hero.job)&&['武蘊等級','武蘊階段'].includes(k))el.textContent='待補'
+  if(k==='怒氣')el.textContent=number(v)+'/'+number(a.怒氣上限)
+  if(detail&&!['武蘊等級','武蘊階段','怒氣'].includes(k))el.textContent=displayStat(a,k)
+  if(k==='不屈')el.textContent=number(v)+'/'+number(a.不屈上限)
+  const deltaLabel=(n,pct=false)=>Math.abs(n)<.05?'':(n>0?'+':'')+Number(n.toFixed(1))+(pct?'%':'')
+  let net=detail?deltaLabel(diff,k.endsWith('%')):(Math.trunc(diff)||diff&&k.endsWith('%'))?(diff>0?'+':'')+number(diff,k):''
+  if(detail&&statPairs.includes(k))net=[net,deltaLabel(value(a,k+'%')-value(origin,k+'%'),true)].filter(Boolean).join(' / ')
+  if(detail&&(k==='攻擊區間'||k===attackKey(d.hero.job)+'區間')){
+   const lo=deltaLabel(a.最小攻擊-origin.最小攻擊),hi=deltaLabel(a.最大攻擊-origin.最大攻擊)
+   net=lo||hi?(lo||'0')+'～'+(hi||'0'):''
+  }
+  el.previousElementSibling.querySelector('em').textContent=net
+  if(mode==='入戰屬性')el.closest('.line').classList.toggle('hasBonus',!!net)
+ })
+}
 function refresh(){
  let a=total()
  if(tab===0){
@@ -4084,32 +4148,13 @@ function refresh(){
   const html=skillStatus(el.dataset.special||liveBranch(d.hero.skills[el.dataset.skillState]).name)
   if(el.innerHTML!==html)el.innerHTML=html
  })
- combat.paint(a)
- $('rating').textContent=fmt(a.總評)
+ if(mode==='入戰屬性')combat.paint(a)
+ else paintAttributes(a,baseFor(d.hero.job))
+ if($('rating'))$('rating').textContent=fmt(a.總評)
  for(const key of Object.keys(observed)){
   const n=d.hero.points[key]
   $('bonus'+key).textContent=key===unused(d.hero.job)?'本職不生效':n?n+' 點　'+gainText(key,n):'尚未配點'
  }
- const value=(o,k)=>k===attackKey(d.hero.job)?(o.最小攻擊+o.最大攻擊)/2:mode==='詳細屬性'?panelValue(o,k):o[k]||0
- const detail=mode==='詳細屬性'
- const number=(x,k='')=>detail?(Number.isFinite(x)?x.toFixed(1)+(k.endsWith('%')?'%':''):'—'):k.endsWith('%')?percent(x):fmt(x)
- document.querySelectorAll('[data-stat]').forEach(el=>{
-  let k=el.dataset.stat,v=value(a,k),diff=v-value(baseFor(d.hero.job),k)
-  el.textContent=k==='氣血上限'&&mode==='主要屬性'?number(v,k)+' / '+number(v,k):number(v,k)
-  if(['滄瀾','潮光'].includes(d.hero.job)&&['武蘊等級','武蘊階段'].includes(k))el.textContent='待補'
-  if(k==='怒氣')el.textContent=number(v)+'/'+number(a.怒氣上限)
-  if(detail&&!['武蘊等級','武蘊階段','怒氣'].includes(k))el.textContent=displayStat(a,k)
-  if(k==='不屈')el.textContent=number(v)+'/'+number(a.不屈上限)
-  const deltaLabel=(n,pct=false)=>Math.abs(n)<.05?'':(n>0?'+':'')+Number(n.toFixed(1))+(pct?'%':'')
-  const origin=baseFor(d.hero.job)
-  let net=detail?deltaLabel(diff,k.endsWith('%')):(Math.trunc(diff)||diff&&k.endsWith('%'))?(diff>0?'+':'')+number(diff,k):''
-  if(detail&&statPairs.includes(k))net=[net,deltaLabel(value(a,k+'%')-value(origin,k+'%'),true)].filter(Boolean).join(' / ')
-  if(detail&&(k==='攻擊區間'||k===attackKey(d.hero.job)+'區間')){
-   const lo=deltaLabel(a.最小攻擊-origin.最小攻擊),hi=deltaLabel(a.最大攻擊-origin.最大攻擊)
-   net=lo||hi?(lo||'0')+'～'+(hi||'0'):''
-  }
-  el.previousElementSibling.querySelector('em').textContent=net
- })
  }else if(tab<4)$('result').innerHTML=!valid(a)?'<section>請回首頁確認最小攻擊不高於最大攻擊、氣血大於零、會心傷害至少 100%。</section>':tab===1?raidReport():tab===2?duelReport():comparison()
 }
 function ensureDuel(){
