@@ -547,7 +547,7 @@ small.tgBadge{color:#ffe0a8;border-color:#7e775b}
 .none93:not([hidden]){display:block;padding:20px 0;text-align:center}
 @container(max-width:420px){.cards93{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.cards93 b{font-size:13px}.loadEditor>.row strong{font-size:14px}}
  .andBox{margin:10px 0;background:#102f38;color:#d9efeb;min-width:0;max-width:100%;border:1px solid #42706e;border-radius:10px;padding:10px}.andBox summary{color:#ffdb91;font-size:15px;line-height:1.5;padding:3px;cursor:pointer}.andBox p{font-size:14px;color:#c0dbda}.andGrid{overflow:auto;max-height:305px;margin:9px 0}.andGrid table{width:100%;font-size:14px;border-collapse:collapse}.andGrid :is(th,td){text-align:left;padding:7px;border-bottom:1px solid #36555c;white-space:nowrap}.andGrid td:last-child{white-space:normal;overflow-wrap:anywhere;min-width:105px}.andGrid th{color:#9ee1cf;background:#154149;position:sticky;top:0}.andLink{display:inline-block;color:#a3ebd6;text-decoration:underline;text-underline-offset:4px;padding:7px 10px 7px 0;font-size:14px}.andTop{margin:0 0 10px}#andFrame{display:block;width:100%;height:78vh;height:78dvh;background:#f4f1e8}
-</style>
+.aff35{padding:12px;background:#397f7810;border:1px solid #659c993d;border-radius:12px;margin:10px 0}.aff35 b{color:var(--accent,inherit)}.line35{display:grid;grid-template-columns:16px minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:6px;margin:7px 0}.line35 select,.line35 input{width:100%;min-width:0;min-height:38px;padding:5px;font-size:14px}</style>
 <style>
 .twMeta,.twTabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .twTabs button{font-size:13px;padding:6px 6px}
@@ -1468,7 +1468,24 @@ const baseFor=(job,stance=d.hero.stance,suMode=d.hero.suMode)=>job==='素問'&&s
 const equipped=x=>!!x.name.trim()&&!x.off
 const slots=split('頭盔 護腕 手套 衣服 腰帶 鞋子 武器 項鍊 飾品一 飾品二 戒指一 戒指二'),types=split('裝備 特質 內功 武蘊'),aff=['攻擊','外功攻擊','內功攻擊',...Object.keys(def).slice(15),...Object.keys(atk),...Object.keys(def).slice(0,15),'氣血上限','氣血回復','力量','氣海','身法','根骨','耐力','總評','副本進攻能力','防守能力','治療強度','副本治療能力','移動速度','幸運','輕功','抵禦','全元素抗性','會心率%','命中率%','首領克制%','建築克制','建築克制%','首領抵禦','首領抵禦%','攻擊速度','攻擊範圍'],listOf=t=>db.filter(a=>a[0]===t).map(a=>a[1]),array=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)),mod=(key='攻擊')=>({key,val:0}),item=(name='')=>({name,mods:[]})
 const gear=()=>Object.fromEntries(types.map((t,i)=>[t,array([12,6,6,4][i],()=>item())]))
-const gem=name=>({...item(name),lv:25,lines:split('氣血上限 攻擊 會心 破防 元素攻擊 防禦 格擋 會心抗性').map(mod)})
+const innerKeys=split('未選擇 靈韻 力量/氣海 身法 破防 攻擊 元素攻擊 會心 命中 破盾 根骨 耐力 氣血上限 防禦 內功防禦 外功防禦 氣盾 內功氣盾 外功氣盾 格擋 內功格擋 外功格擋 元素抗性 內功元素抗性 外功元素抗性 會心抗性 抗內會心 抗外會心 首領克制 內功克制 外功克制 內功抵禦 外功抵禦')
+const gem=name=>({...item(name),lv:25,lines:[{key:'氣血上限',val:24491},...array(7,()=>mod('未選擇'))]})
+function innerApply(s,g,job){
+ add(s,'氣血上限',24491)
+ if(!g)return
+ for(let {key,val} of g.lines.slice(1,active(g))){
+  if(key==='未選擇'||key==='靈韻')continue
+  if(key==='力量/氣海')key=attackKey(job)==='外功攻擊'?'力量':'氣海'
+  add(s,key,val)
+ }
+}
+function innerEdit(p,g,off=false){
+ const names={氣血上限:'氣血',會心抗性:'抗會心',抗內會心:'內功抗會心',抗外會心:'外功抗會心','力量/氣海':'力量／氣海（'+(unused(d.hero.job)==='力量'?'氣海':'力量')+'）'}
+ return '<div class="aff35"><div class="pickLine"><strong>內功詞條</strong><b>'+(off?'未套用 · ':'')+'氣血上限 +24491</b></div>'+g.lines.slice(1).map(({key,val},i)=>{
+ const j=i+1,path=p+'.lines.'+j,disabled=j>=active(g)?' disabled':''
+ return '<div class="line35"><small>'+j+'</small><select aria-label="詞條 '+j+'" data-inner35="'+path+'"'+disabled+'>'+unique([...innerKeys,key]).map(k=>'<option value="'+esc(k)+'"'+(k===key?' selected':'')+'>'+esc(names[k]||k)+'</option>').join('')+'</select>'+(key==='未選擇'||key==='靈韻'?'<small>'+(disabled?'未開放':key==='靈韻'?'靈韻已選':'—')+'</small>':'<input type="number" min="0" step="any" aria-label="詞條 '+j+' 數值" data-path="'+path+'.val" placeholder="數值" value="'+(val||'')+'"'+disabled+'>')+'</div>'
+ }).join('')+'<small>通用防禦類詞條同時加到內、外功。靈韻無須填值。</small></div>'
+}
 const ref=[['荊軻·影絕',146,474.50],['無盡·絕',83,346.48],['無盡·寂滅',20,319.22],['百裂千擊',146,272.94],['燼海焚蓮',9,197.75],['一夢千一',109,154.01],['碧血丹青',17,141.61],['尺斷驚濤',10,131.53],['內功·灼鋒淨域',117,81.95],['一夢千一·斬滅',415,81.15]]
 ref.push(['其餘傷害',1,+(2560.08-sum(ref.map(r=>r[2]))).toFixed(2)])
 const move=(name='普通攻擊',count=0,total=0)=>({name,count,original:name,baseCount:count,ref:total,mode:total?'圖 5 參照':'手填倍率',rate:total?0:100,flat:0,elem:total?0:100,hits:1,kind:'自身'})
@@ -2332,7 +2349,7 @@ function practice(){
 function total(who='hero',g=null){
  let a=d[who],origin=who==='hero'?baseFor(a.job):a.stats,s={...origin}
  if(who==='hero')for(const skill of a.skills.concat(a.procs.filter(m=>specialOf(a.job,m.name))))if(skill.name.trim())apply(s,skill.mods)
- for(let [t,items] of Object.entries(a.load))if(t!=='武蘊'||who!=='hero')items.forEach((x,i)=>{if(t==='裝備'){if(who==='hero'?equipped(x):!x.off)apply(s,equipmentMods(x,i).map(m=>m.key==='攻擊'?{...m,key:attackKey(a.job)}:m));return}if(who==='hero'&&!equipped(x))return;if(g&&t==='內功'&&d.replace==='第 '+(i+1)+' 格')return;apply(s,x.mods);if(x.gem)apply(s,x.gem.lines.slice(0,active(x.gem)))})
+ for(let [t,items] of Object.entries(a.load))if(t!=='武蘊'||who!=='hero')items.forEach((x,i)=>{if(t==='裝備'){if(who==='hero'?equipped(x):!x.off)apply(s,equipmentMods(x,i).map(m=>m.key==='攻擊'?{...m,key:attackKey(a.job)}:m));return}if(who==='hero'&&!equipped(x))return;if(g&&t==='內功'&&d.replace==='第 '+(i+1)+' 格')return;apply(s,x.mods);if(t==='內功'&&equipped(x))innerApply(s,x.gem,a.job)})
 
  if(who==='hero'){
   applyWorkshop(s,a.workshop);addOrbitStats(s)
@@ -2359,7 +2376,7 @@ function total(who='hero',g=null){
  }
  const resistance=umbrellaBonus(a.load.裝備)
  if(resistance)s['首領抵禦%']=resistance
- if(g){apply(s,g.mods);apply(s,g.lines.slice(0,active(g)))}
+ if(g&&g.name.trim()){apply(s,g.mods);innerApply(s,g,a.job)}
  if(a.points)for(let k in a.points)add(s,k,a.points[k])
  const delta=k=>(s[k]||0)-(origin[k]||0)
  const attack=attackKey(a.job)
@@ -2401,6 +2418,7 @@ function total(who='hero',g=null){
   s.喝彩=true
   if(Number.isFinite(s.移動速度))s.移動速度*=1.3
  }
+ for(const k of ['氣盾','元素抗性'])for(const side of ['內功','外功'])s[side+k]=(s[side+k]||0)+(s[k]||0)
  return s
 }
 function target(){return d.target==='自訂木樁'?d.custom:d.raid}
@@ -2495,7 +2513,7 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  const parts=skillParts(a,m,z)
  let phys=Math.max(0,parts.physical-Math.max(0,f(t,'氣盾')-a.破盾))*shield(t.防禦-a.破防-pierce,'防禦常數')
  let elem=Math.max(0,parts.elemental)*shield(t.元素抗性-a.忽視元素抗性-ignore,'抗性常數')
- let ctrl=pve?a.首領克制:a.流派克制,res=f(t,'抵禦')+(pve?0:f(t,'流派抵禦'))
+ let ctrl=pve?a.首領克制:a.流派克制+f(a,attackKey(d.enemy.job).slice(0,2)+'克制'),res=f(t,'抵禦')+(pve?0:f(t,'流派抵禦'))
  let adj=(K('克制常數')+Math.max(0,ctrl))/(K('克制常數')+Math.max(0,res))
  const cyclePct=pve?f(a,'首領克制%'):0
  let up=Math.max(0,1+(cyclePct+a['增傷%']+a['技能增強%']+(pve?a['怪物克制%']:a['流派克制%']))/100)
@@ -3330,7 +3348,7 @@ function pieceEditor(t,i){
  const q='hero.load.'+t+'.'+i,x=path(q)
  const title=x.name.trim()?'<div class="pickLine"><strong>'+esc(x.name)+'</strong>'+btn(x.off?'重新套用':'卸下','toggle:'+q)+'</div>':''
  const intro=title?'<div class="skillBrief" role="region" aria-label="'+t+'介紹">'+title+training.slot(t,x.name,i)+'</div>':'<div class="emptyIntro">尚未裝備<small>選擇'+t+'後即可查看效果。</small>'+training.slot(t,x.name,i)+'</div>'
- return intro+'<div class="compactMove"><div class="row">'+training.shortcut(t,i,x.name)+((t==='內功'||t==='特質')&&training.named(t,x.name)?sojPics.header(t,training.named(t,x.name).n):'')+'</div>'+fold('手動輸入'+t,field(q+'.name',t+'名稱',t+'庫','placeholder="自訂名稱"'),'name93'+t+i)+(x.gem?'<p>'+x.gem.lv+' 級 · '+active(x.gem)+' 條副詞條</p>'+btn('解除副詞條','detach:'+q):'')+fold('屬性變化（'+x.mods.length+'）',mods(q+'.mods'),'mod'+q)+'</div>'
+ return intro+(t==='內功'&&x.name.trim()?innerEdit(q+'.gem',x.gem||gem(x.name),x.off):'')+'<div class="compactMove"><div class="row">'+training.shortcut(t,i,x.name)+((t==='內功'||t==='特質')&&training.named(t,x.name)?sojPics.header(t,training.named(t,x.name).n):'')+'</div>'+fold('手動輸入'+t,field(q+'.name',t+'名稱',t+'庫','placeholder="自訂名稱"'),'name93'+t+i)+(x.gem?'<p>'+x.gem.lv+' 級 · '+(active(x.gem)-1)+' 格可用</p>'+btn('解除副詞條','detach:'+q):'')+(t==='內功'&&!x.mods.length?'':fold('屬性變化（'+x.mods.length+'）',mods(q+'.mods'),'mod'+q))+'</div>'
 }
 function loadout(w,t){
  if(w==='hero'&&['特質','內功'].includes(t))return fold(t+'　·　'+path('hero.load.'+t).filter(equipped).length+' / '+d.hero.load[t].length,cellGrid(t),'hero'+t)
@@ -3348,6 +3366,7 @@ function statPanel(title,keys){
   if(k==='攻擊區間')return group(k,'攻擊',row('外功攻擊區間','外功攻擊')+row('內功攻擊區間','內功攻擊')+row('攻擊速度')+row('攻擊範圍'))
   if(k==='怪物克制')return group(k,k,row('首領克制')+row('建築克制'))
   if(k==='防禦')return group(k,k,row('外功防禦')+row('內功防禦'))
+  if(['氣盾','元素抗性'].includes(k))return group(k,k,row('外功'+k)+row('內功'+k))
   if(k==='格擋')return group(k,k,row('外功格擋')+row('內功格擋'))
   if(k==='會心抗性')return group(k,k,row('抗外會心','抗外功會心')+row('抗內會心','抗內功會心'))
   return row(k)
@@ -3398,8 +3417,8 @@ const combat=(()=>{
  const statGroups=[
  ['基礎','氣血上限 氣血回復 力量 氣海 根骨 身法 耐力 移動速度 輕功 輕功回復速度%'],
  ['攻擊','最小攻擊 最大攻擊 攻擊速度 攻擊範圍 命中 會心 會心率% 會心傷害% 破防 破盾 元素攻擊 忽視元素抗性 忽視防禦% 忽視全元素抗性% 忽視減傷% 增傷% 流派技能傷害% 流派技能冷卻縮減% 技能增強 技能增強% 控制增強 技巧克制 治療強度 治療效果% 受到治療%'],
- ['克制','首領克制 首領克制% 建築克制 建築克制% 流派克制 流派克制%'],
- ['防禦','外功防禦 內功防禦 外功格擋 內功格擋 格擋比例% 抗外會心 抗內會心 會心防禦% 氣盾 護盾 元素抗性 遠程抗性% 控制抗性 技能減免 技能減免% 技能傷害減免% 傷害減免% 內外功減傷%'],
+ ['克制','首領克制 首領克制% 建築克制 建築克制% 流派克制 流派克制% 內功克制 外功克制'],
+ ['防禦','外功防禦 內功防禦 外功格擋 內功格擋 格擋比例% 抗外會心 抗內會心 會心防禦% 內功抵禦 外功抵禦 內功氣盾 外功氣盾 內功元素抗性 外功元素抗性 氣盾 護盾 元素抗性 遠程抗性% 控制抗性 技能減免 技能減免% 技能傷害減免% 傷害減免% 內外功減傷%'],
  ['抵禦','流派抵禦 流派抵禦% 首領抵禦 首領抵禦% 怪物抵禦 怪物抵禦%']
  ].map(([name,s])=>[name,split(s)])
  const flat=['攻擊','防禦','格擋','會心抗性',...statGroups.flatMap(r=>r[1])]
@@ -3417,7 +3436,7 @@ const combat=(()=>{
  }
  function collect(a){
   const cfg=read(d.combat),groups=[],sources=new Map(),h=d.hero
-  function source(t,n,detail=''){
+  function source(t,n,detail='',spirit=false){
    const key=t+'|'+n
    if(!n||sources.has(key))return
    const entry={key,t,n,detail}
@@ -3425,7 +3444,13 @@ const combat=(()=>{
    function effect(label,trigger,sec,mods,opts={}){
     const ways=Array.isArray(mods)?mods:[['',mods]]
     const id=key+'|'+label
-    const chosen=cfg.picks[id]??(opts.ref?-1:0)
+    let chosen=cfg.picks[id]??(opts.ref?-1:0)
+    if(spirit&&chosen>=0&&!ways[chosen]?.[0].startsWith('靈韻')){
+     const j=ways.findIndex(w=>w[0].startsWith('靈韻')&&w[0].split(' · ')[1]===ways[chosen]?.[0].split(' · ')[1])
+     const first=ways.findIndex(w=>w[0].startsWith('靈韻'))
+     if(j>=0)chosen=j
+     else if(first>=0&&ways[chosen]?.[0].startsWith('一般'))chosen=first
+    }
     const pick=chosen<ways.length?chosen:0
     groups.push({...entry,...opts,id,label,trigger,sec:opts.durations?.[Math.max(0,pick)]??sec,ways,pick,mods:ways[Math.max(0,pick)][1]})
    }
@@ -3518,7 +3543,7 @@ const combat=(()=>{
   for(const raw of h.skills.filter(equipped))source('技能',commonName(liveBranch(raw).name.trim()))
   for(const t of ['內功','特質'])for(const raw of h.load[t].filter(equipped)){
    const info=training.named(t,raw.name)
-   source(t,info?.n||raw.name.trim(),info?.a)
+   source(t,info?.n||raw.name.trim(),info?.a,raw.gem?.lines.slice(1,active(raw.gem)).some(m=>m.key==='靈韻'))
   }
   for(const s of specialsFor(h.job))source('技能',s.name,s.desc)
   for(const k of elements)if(d.zhou[k]>=2)source('周天',k+'周天 · '+d.zhou[k]+' 階',zhouText(k,d.zhou[k]).slice(1).join(''))
@@ -3704,8 +3729,8 @@ function detailedStats(){
  if(guard)basicKeys[basicKeys.indexOf('副本進攻能力')]='防守能力'
  if(d.hero.job==='血河')basicKeys.splice(1,0,'不屈')
  return statPanel('◇　基礎',[...basicKeys,'氣血回復'])+
-  statPanel('⚔　攻擊',['攻擊區間',...(healing()?['治療強度']:[]),...split('命中 會心 會心率% 會心傷害% 流派技能傷害% 流派技能冷卻縮減% 治療效果% 受到治療% 破盾 元素攻擊 控制增強 流派克制 怪物克制 技巧克制 忽視元素抗性 破防 技能增強 增傷%')])+
-  statPanel('♢　防禦',split('防禦 格擋 會心抗性 會心防禦% 氣盾 元素抗性 控制抗性 流派抵禦 怪物抵禦 首領抵禦 傷害減免% 技能減免 技能傷害減免%'))
+  statPanel('⚔　攻擊',['攻擊區間',...(healing()?['治療強度']:[]),...split('命中 會心 會心率% 會心傷害% 流派技能傷害% 流派技能冷卻縮減% 治療效果% 受到治療% 破盾 元素攻擊 控制增強 流派克制 內功克制 外功克制 怪物克制 技巧克制 忽視元素抗性 破防 技能增強 增傷%')])+
+  statPanel('♢　防禦',split('防禦 格擋 會心抗性 會心防禦% 氣盾 元素抗性 控制抗性 流派抵禦 內功抵禦 外功抵禦 怪物抵禦 首領抵禦 傷害減免% 技能減免 技能傷害減免%'))
 }
 function battleOverview(){
  const main=overview()
@@ -3950,16 +3975,17 @@ function duelReport(){
  return '<section class="report"><div class="row"><h2>'+heroLabel()+' → '+esc(d.enemy.job)+'</h2><strong>'+esc(selected().name)+'</strong></div><div class="hero">'+ring('會心',r.c)+'<div class="center"><small>'+(charged(m.name)?'第 '+d.hero.draw+' 次拔刀期望傷害':'整招期望傷害')+'</small><br><b>'+fmt(r.avg)+'</b><p>佔木樁氣血 '+pct(r.avg/t.氣血上限)+'</p></div>'+ring('命中',r.h)+'</div>'+panelLine(a,m,r.parts)+effectReport(r)+sideReport(a,t,false)+arenaBuffs(a,m,r)+bladeReport(a,m,r)+soulReport(a,t,false,m)+ruinReport(a,t,false,m)+'<div class="four">'+metric('普通單段',fmt(r.normal))+metric('會心單段',fmt(r.crit))+metric('目標'+attackKey(d.hero.job).slice(0,2)+'防禦',fmt(t.防禦))+metric('目標元素抗性',fmt(t.元素抗性))+'</div><p>對手氣血 '+fmt(t.氣血上限)+'　會抗 '+fmt(t.會心抗性)+'　格擋 '+fmt(t.格擋)+'　傷害減免 '+pct(t['傷害減免%']/100)+'</p><h3>單項提升收益</h3>'+gains.map(([k,n,z])=>'<div class="line"><span>'+k+' +'+n+'</span><span>增加 '+fmt(z-r.avg)+'</span><strong>'+gain(z,r.avg)+'</strong></div>').join('')+'<p>以同一招和同一對手試算，每次只加一項。增傷 +1 代表增加一個百分點。</p></section>'
 }
 function gems(){
- return '<div class="row"><h2>內功比較</h2><small>以首頁角色為基準，兩顆分別計算</small></div><section><div class="two">'+field('compare','進攻測試目標',['競技木樁','副本木樁'])+field('replace','替換首頁內功',['額外加入',...array(6,i=>'第 '+(i+1)+' 格')])+'</div><p>1 級有 3 條，每升 5 級新增 1 條，25 級共 8 條。第一條固定氣血上限。降級會保留未啟用數值，但不計入結果。替換只扣除該格已填的加成。</p></section><div id="result"></div><div class="two">'+d.gems.map((g,i)=>{
+ return '<div class="row"><h2>內功比較</h2><small>以首頁角色為基準，兩顆分別計算，克制與承傷抵禦依對手職業的內外功判定</small></div><section><div class="two">'+field('compare','進攻測試目標',['競技木樁','副本木樁'])+field('replace','替換首頁內功',['額外加入',...array(6,i=>'第 '+(i+1)+' 格')])+'</div><p>固定氣血 +24491。1 級有 2 條可選詞條，每升 5 級新增 1 條，25 級共 7 條。降級會保留未啟用數值，但不計入結果。替換只扣除該格已填的加成。</p></section><div id="result"></div><div class="two">'+d.gems.map((g,i)=>{
  let p='gems.'+i
- return '<section><h3>內功 '+('AB'[i])+'　·　'+active(g)+' / 8 條</h3><div class="two">'+field(p+'.name','內功名稱','內功庫')+field(p+'.lv','強化等級',array(25,i=>i+1))+'</div><div id="note'+i+'"></div>'+g.lines.map((l,j)=>'<div class="mod '+(j>=active(g)?'dim':'')+'"><span>'+((j<3)?'初始 '+(j+1):'Lv. '+((j-2)*5))+'　'+(j===0?'氣血上限':'')+(j?field(p+'.lines.'+j+'.key','',aff,j>=active(g)?'disabled':''):'')+'</span>'+field(p+'.lines.'+j+'.val','','',j>=active(g)?'disabled':'')+'<small>'+(j>=active(g)?'未開':'✓')+'</small></div>').join('')+fold('內功特性與其他額外加成',mods(p+'.mods'),'gift'+i)+btn('套用到所選首頁欄位','equip:'+i)+'</section>'
- }).join('')+'</div><p>止水訣、楚狂歌、御千山的常駐特性會自動計入，同一內功的同屬性非零手填值優先。其他常駐特性請填入額外加成。五維詞條依職業自動換算。</p>'+settings()
+ return '<section><h3>內功 '+('AB'[i])+'　·　'+(active(g)-1)+' / 7 條</h3><div class="two">'+field(p+'.name','內功名稱','內功庫')+field(p+'.lv','強化等級',array(25,i=>i+1))+'</div><div id="note'+i+'"></div>'+innerEdit(p,g)+(g.mods.length?fold('既有額外加成',mods(p+'.mods'),'gift'+i):'')+btn('套用到所選首頁欄位','equip:'+i)+'</section>'
+ }).join('')+'</div><p>止水訣、楚狂歌、御千山的常駐特性會自動計入，同一內功的同屬性非零手填值優先。五維詞條依職業自動換算。</p>'+settings()
 }
 function comparison(){
  let isRaid=d.compare==='副本木樁',a=total(),t=total('enemy'),incoming={...sample},m=d.duel
  function values(x){
  let out=isRaid?raid(x).total/240:hit(x,t,false,m).avg
- let received=hit(incoming,{...x,防禦:x[attackKey(d.enemy.job)==='外功攻擊'?'外功防禦':'內功防禦']},false,move()).avg
+ const side=attackKey(d.enemy.job).slice(0,2)
+ let received=hit(incoming,{...x,防禦:x[side+'防禦'],格擋:x[side+'格擋'],會心抗性:x[side==='外功'?'抗外會心':'抗內會心'],氣盾:x[side+'氣盾'],元素抗性:x[side+'元素抗性'],流派抵禦:(x.流派抵禦||0)+(x[side+'抵禦']||0)},false,move()).avg
  return {out,def:received?x.氣血上限/received:Infinity,hp:x.氣血上限,received,c:hit(x,isRaid?target():t,isRaid).c}
  }
  let orig=values(a),[x,y]=d.gems.map(g=>values(total('hero',g)))
@@ -4262,6 +4288,12 @@ function chooseTab(i){tab=i;render(false);scrollTo(0,0)}
 function resetChoice(){d.choice=Math.max(0,d.hero.skills.findIndex(equipped));d.group=d.hero.skills.some(equipped)?'攜帶技能':d.hero.job;if(!d.hero.skills.some(equipped))d.duel=move(split(book[d.hero.job])[0]);ensureDuel()}
 function update(e){
  let el=e.target,p=el.dataset.path
+ if(el.dataset.inner35){
+  if(e.type!=='change'||!innerKeys.includes(el.value))return
+  const q=el.dataset.inner35
+  if(q.includes('.gem.')){const x=path(q.split('.gem.')[0]);x.gem??=gem(x.name)}
+  put(q,mod(el.value));render();save();return
+ }
  if(el.closest('.choices93'))return filter93(el)
  if(el.closest('#trainingPage,#pcPage'))return
  const levelBox=el.closest?.('[data-level-name]')
@@ -4513,7 +4545,7 @@ function safe(x,model){
  if(model.mods&&x.saved)out.saved={name:safe(x.saved.name,''),mods:safe(x.saved.mods,[mod()])}
  if(model.mods&&x.off===true)out.off=true
  if(model.mods&&x.gem)out.gem=safe(x.gem,gem(''))
- if('key' in model&&!(model.key==='空孔'?stoneKeys:aff).includes(out.key))throw Error()
+ if('key' in model&&!(model.key==='空孔'?stoneKeys:[...aff,...innerKeys]).includes(out.key))throw Error()
  if('lines' in model&&(out.lines.length!==8||out.lines[0].key!=='氣血上限'||!Number.isInteger(out.lv)||out.lv<1||out.lv>25))throw Error()
  return out
 }
