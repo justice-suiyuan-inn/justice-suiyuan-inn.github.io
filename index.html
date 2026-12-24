@@ -622,18 +622,18 @@ body:has(#combatDialog[open]){overflow:hidden}
 .cbMissing{font-size:14px;padding:10px 0;border-top:1px solid var(--edge)}
 .cbMissing button{float:right;margin-left:8px}
 .cbMissing small{display:block}
-@media(min-width:1020px){
- .stats.overview{max-width:none;grid-template-columns:minmax(185px,.65fr) minmax(370px,1.31fr) minmax(336px,1.12fr);gap:12px}
- .stats.overview .briefGrid{gap:3px 6%;padding:8px 4%}
- .stats.overview .briefBlock{grid-template-columns:minmax(0,1fr) 32px}
- .stats.overview .briefGrid .line span,.stats.overview .briefGrid output{font-size:clamp(14px,1.24vw,17px)}
- .stats.overview .briefGrid .line{flex-wrap:wrap}
- .overview .armory .gear{margin:25px auto}
- .overview .score b{font-size:24px}
- .overview .schoolSwitch select{min-width:0}
+#attrBar{scroll-margin-top:72px}
+#attrBar .tools{flex-wrap:nowrap}
+#battlePanel .cbRow{font-size:15px;padding:9px 10px}
+#battlePanel .cbHead{font-size:14px}
+#battlePanel .cbList{max-height:370px}
+@media(max-width:800px){.overview #battlePanel{grid-row:3;margin-bottom:6px}}
+@media(max-width:580px){
+ #attrBar .tools{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #attrBar .tools button{padding:9px 2px;font-size:14px}
+ #battlePanel .cbRow{font-size:clamp(12px,3.5vw,14px);padding:8px 4px}
+ #battlePanel .cbList{max-height:325px}
 }
-@media(max-width:1019px){.overview #battlePanel{grid-column:1/-1}}
-@media(max-width:800px){.overview #battlePanel{grid-row:4;margin-bottom:6px}}
 @media(max-width:580px){
  #battlePanel{padding:12px}
  #combatDialog{padding:0 12px 14px}
@@ -3577,10 +3577,6 @@ const combat=(()=>{
  }
  function action(b){
   const cmd=b.dataset.cb
-  if(cmd==='jump'){
-   if(tab!==0||mode!=='主要屬性'){mode='主要屬性';chooseTab(0)}
-   $('battlePanel').scrollIntoView({block:'start'});$('battlePanel').focus({preventScroll:true});return
-  }
   if(cmd==='expand'){expanded=!expanded;paint(total());return}
   if(cmd==='edit'){editor();modal.showModal();modal.scrollTop=0;return}
   if(cmd==='close'){modal.close();return}
@@ -3617,13 +3613,13 @@ function stancePicker(){
  return '<div class="stance" role="group" aria-label="鐵衣姿態">'+['御','破'].map(k=>'<button data-act="stance:'+k+'" aria-pressed="'+(d.hero.stance===k)+'">'+k+(k==='御'?' · 防禦':' · 攻擊')+'</button>').join('')+'</div>'
 }
 function home(){
- let detail=mode==='詳細屬性',basicKeys=Object.keys(base)
+ const battle=mode==='入戰屬性',detail=mode==='詳細屬性',basicKeys=Object.keys(base)
  const iron=d.hero.job==='鐵衣',guard=iron&&d.hero.stance==='御'
  if(iron)basicKeys.splice(1,0,'怒氣')
  if(healing())basicKeys[basicKeys.indexOf('副本進攻能力')]='副本治療能力'
  if(guard)basicKeys[basicKeys.indexOf('副本進攻能力')]='防守能力'
  if(d.hero.job==='血河')basicKeys.splice(1,0,'不屈')
- return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。詳細屬性可展開攻擊與怪物克制。斜線分隔點數與百分比，未提供的攻擊區間顯示「—」。'+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位選擇裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',['攻擊區間',...(healing()?['治療強度']:[]),...split('命中 會心 會心率% 會心傷害% 流派技能傷害% 流派技能冷卻縮減% 治療效果% 受到治療% 破盾 元素攻擊 控制增強 流派克制 怪物克制 技巧克制 忽視元素抗性 破防 技能增強 增傷%')])+statPanel('♢　防禦',split('防禦 格擋 會心抗性 會心防禦% 氣盾 元素抗性 控制抗性 流派抵禦 怪物抵禦 首領抵禦 傷害減免% 技能減免 技能傷害減免%')):overview()+'<section id="battlePanel" tabindex="-1" aria-label="入戰屬性試算"></section>')+'</div>'+baiView(d.hero.load.裝備)+bondView(d.hero.load.裝備)+'<p>總評包含強化套裝、周天與已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職後不相容的技能會移到未裝備清單，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p><small>空裝已含化境精通的氣血上限 +1,600、攻擊 +30，無須另加。</small></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.filter(equipped).length+' 項',rotation(),'moves')+specialPanel()+fold('武韻 · 星樞羅盤',starMap(),'wuyun')+practice()+settings()
+ return '<div class="row" id="attrBar"><h2>角色面板</h2><div class="tools" role="group" aria-label="屬性顯示方式">'+['主要屬性','入戰屬性','詳細屬性'].map(n=>'<button type="button" class="'+(n===mode?'active':'')+'" data-act="view:'+n+'" aria-pressed="'+(n===mode)+'">'+n+'</button>').join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+(battle?'　｜　比較常駐與入戰數值。可在「增益設定」調整觸發條件與時間。':'　｜　下方配置自動加總，金字顯示加成。詳細屬性可展開攻擊與怪物克制。斜線分隔點數與百分比，未提供的攻擊區間顯示「—」。')+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位選擇裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',['攻擊區間',...(healing()?['治療強度']:[]),...split('命中 會心 會心率% 會心傷害% 流派技能傷害% 流派技能冷卻縮減% 治療效果% 受到治療% 破盾 元素攻擊 控制增強 流派克制 怪物克制 技巧克制 忽視元素抗性 破防 技能增強 增傷%')])+statPanel('♢　防禦',split('防禦 格擋 會心抗性 會心防禦% 氣盾 元素抗性 控制抗性 流派抵禦 怪物抵禦 首領抵禦 傷害減免% 技能減免 技能傷害減免%')):battle?'<section id="battlePanel" aria-label="入戰屬性試算"></section>':overview())+'</div>'+baiView(d.hero.load.裝備)+bondView(d.hero.load.裝備)+'<p>總評包含強化套裝、周天與已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職後不相容的技能會移到未裝備清單，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p><small>空裝已含化境精通的氣血上限 +1,600、攻擊 +30，無須另加。</small></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.filter(equipped).length+' 項',rotation(),'moves')+specialPanel()+fold('武韻 · 星樞羅盤',starMap(),'wuyun')+practice()+settings()
 }
 const dreamForms=[
  {name:'百裂千擊',label:'一般',rate:609,damage:281155,time:2.15,cd:5.82},
@@ -4132,7 +4128,7 @@ function render(preserve=true){
  })):[]
  let opened=preserve?[...document.querySelectorAll('details[open]')].map(x=>x.id):[]
  ensureDuel()
- $('nav').innerHTML=[0,5,6,8,7,1,2,3,4].map(i=>btn(tabs[i],'tab:'+i,tab===i?'active':'')+(i===0?'<button data-cb="jump">入戰屬性</button>':'')).join('')
+ $('nav').innerHTML=[0,5,6,8,7,1,2,3,4].map(i=>btn(tabs[i],'tab:'+i,tab===i?'active':'')).join('')
  if(tab===8){$('page').innerHTML=mobile10.page();return}
  if(tab===7){$('page').innerHTML='<div id="pcPage"></div>';sojPics.mount($('pcPage'));return}
  if(tab===6){training.open();return}
@@ -4322,7 +4318,12 @@ document.onclick=e=>{
  if(act==='jadeDrop')d.hero.workshop.records.splice(i,1)
  if(act==='star'||act==='stars')return starAction(act,k)
  if(act==='tab')return chooseTab(i)
- if(act==='view')mode=k
+ if(act==='view'){
+  mode=k
+  render()
+  $('attrBar').querySelector('button[aria-pressed=true]').focus({preventScroll:true})
+  return
+ }
  if(act==='suMode'&&d.hero.job==='素問'&&['天問','素心'].includes(k)){
   d.hero.suMode=k;d.hero.stats={...baseFor('素問')}
  }
@@ -4434,7 +4435,7 @@ $('file').onchange=async e=>{
  }catch{d=prev;chooseTab(0);alert('無法讀取，請使用本頁匯出的角色配置 JSON。')}
 }
 render()
-function openDataTab(){if(location.hash==='#combat')combat.action({dataset:{cb:'jump'}});else if(location.hash==='#android')chooseTab(8);else if(location.hash==='#icons')chooseTab(7)}
+function openDataTab(){if(location.hash==='#combat'){mode='入戰屬性';chooseTab(0);$('attrBar').scrollIntoView({block:'start'})}else if(location.hash==='#android')chooseTab(8);else if(location.hash==='#icons')chooseTab(7)}
 openDataTab();window.addEventListener('hashchange',openDataTab)
 function focusCompass(){
  if(typeof location==='undefined'||location.hash!=='#wuyun')return
