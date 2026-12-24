@@ -567,7 +567,86 @@ small.tgBadge{color:#ffe0a8;border-color:#7e775b}
  #twStrip .twLock{display:grid;place-content:center;height:38px;color:#91afb4}
  .twTabs{gap:4px}.twTabs button{padding:6px 7px}
 }
-</style><header><svg viewBox="0 0 740 240" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+</style><style>
+#battlePanel,#combatDialog{--pearl:#aff4e3;--wheat:#ffdc98;--mute:#a4c7c7;--edge:#365960;--ink:#0c2730}
+#battlePanel{background:linear-gradient(145deg,#173e43,#102f39 65%);border-color:#50817b;padding:15px;scroll-margin-top:74px;min-width:0}
+#battlePanel:focus{outline:1px solid #619e91;outline-offset:1px}
+.cbTop,.cbActions,.cbBottom,.cbModes,.cbCheck,.cbTime,.cbChips,.cbMini{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.cbTop,.cbActions,.cbBottom{justify-content:space-between}
+.cbTop h2{font:600 21px/1.45 system-ui;margin:0;color:var(--wheat)}
+.cbModes{padding:3px;gap:2px;background:#09242b;border-radius:9px}
+.cbModes button,.cbActions button,.cbBottom button{font-size:14px;line-height:1.5;padding:6px 10px}
+.cbModes button{border:0;color:var(--mute);background:none}
+.cbModes button[aria-pressed=true]{background:#285e58;color:#edfff9;box-shadow:inset 0 0 0 1px #66ab99}
+.cbSummary,.cbNone,#battlePanel small,#combatDialog small{font-size:13px;line-height:1.6;color:var(--mute)}
+.cbSummary{margin:8px 0}
+.cbList{max-height:325px;overflow:auto;scrollbar-width:thin;scrollbar-color:#538780 transparent;overscroll-behavior:contain}
+.cbRow{display:grid;grid-template-columns:1.36fr 1fr 1.06fr .96fr;gap:3px;align-items:center;font-size:14px;line-height:1.34;padding:8px 4px;color:#b8d9db;text-align:right;overflow-wrap:anywhere}
+.cbRow+.cbRow{border-top:1px solid #48757850}
+.cbRow>:first-child{text-align:left}
+.cbRow strong{font-weight:600;color:#e9f4f5}
+.cbRow>:last-child{color:#779998}
+.cbUp{background:#184c4b80;color:#d5f1ef}
+.cbUp strong{color:var(--pearl)}
+.cbUp>:last-child{color:var(--wheat)}
+.cbUp .cbNeg:last-child{color:#ffb5a3}
+.cbHead,.cbSection{font-size:13px;background:#0b2932;color:#afd0ce;padding:6px 4px;border-radius:5px}
+.cbSection{color:var(--wheat);margin-top:5px}
+.cbActions{margin:12px 0}
+.cbChips{margin-bottom:7px}
+.cbChips span,.cbMini span{font-size:13px;line-height:1.6;border-radius:5px;background:#0a2a31;color:var(--pearl);padding:2px 7px}
+#combatDialog{width:min(740px,96vw);max-width:96vw;max-height:90dvh;background:#102e37;color:#e1f5f2;border:1px solid #61998c;border-radius:15px;padding:0 20px 20px;overscroll-behavior:contain}
+#combatDialog::backdrop{background:#031820bb}
+body:has(#combatDialog[open]){overflow:hidden}
+.cbSticky{position:sticky;top:0;z-index:1;background:#102e37;border-bottom:1px solid var(--edge);padding:12px 0}
+#combatDialog p{font-size:14px;color:#c0dddd;line-height:1.6}
+#combatDialog .cbTime,#combatDialog .cbCheck{display:flex;flex-direction:row;color:inherit;margin:0}
+#cbTime{width:82px}
+.cbMini{background:#1b4548;border-radius:9px;padding:10px;margin:10px 0}
+.cbMini strong,#combatDialog h3{font-size:16px;color:var(--wheat)}
+.cbCards,#cbForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.cbCard{padding:12px;border:1px solid var(--edge);border-radius:10px;background:#10262f;overflow-wrap:anywhere}
+.cbCard.cbOn{border-color:#5a9487;background:#163b40}
+.cbCheck{cursor:pointer;font-weight:600;font-size:15px}
+#combatDialog .cbCheck input{width:19px;height:19px;accent-color:#73d5b5;margin:0}
+.cbCheck .sojImage{width:28px;height:28px;border-radius:50%}
+.cbMeta{font-size:13px;color:var(--mute);margin:6px 0}
+.cbValue{font-size:14px;color:var(--mute)}
+.cbOn .cbValue{color:var(--pearl)}
+.cbBottom{margin-top:6px}
+.cbBottom select{width:auto;font-size:14px;height:38px}
+#combatDialog .cbOn .cbBottom small{color:var(--wheat)}
+#combatDialog details{background:#0d2730;margin:12px 0;padding:14px}
+#cbForm label{min-width:0}
+#cbForm select,#cbForm input{width:100%}
+.cbMissing{font-size:14px;padding:10px 0;border-top:1px solid var(--edge)}
+.cbMissing button{float:right;margin-left:8px}
+.cbMissing small{display:block}
+@media(min-width:1020px){
+ .stats.overview{max-width:none;grid-template-columns:minmax(185px,.65fr) minmax(370px,1.31fr) minmax(336px,1.12fr);gap:12px}
+ .stats.overview .briefGrid{gap:3px 6%;padding:8px 4%}
+ .stats.overview .briefBlock{grid-template-columns:minmax(0,1fr) 32px}
+ .stats.overview .briefGrid .line span,.stats.overview .briefGrid output{font-size:clamp(14px,1.24vw,17px)}
+ .stats.overview .briefGrid .line{flex-wrap:wrap}
+ .overview .armory .gear{margin:25px auto}
+ .overview .score b{font-size:24px}
+ .overview .schoolSwitch select{min-width:0}
+}
+@media(max-width:1019px){.overview #battlePanel{grid-column:1/-1}}
+@media(max-width:800px){.overview #battlePanel{grid-row:4;margin-bottom:6px}}
+@media(max-width:580px){
+ #battlePanel{padding:12px}
+ #combatDialog{padding:0 12px 14px}
+ .cbCards{grid-template-columns:1fr}
+ .cbTop h2{font-size:19px}
+ .cbRow{font-size:clamp(12px,3.5vw,14px)}
+ .cbModes button,.cbActions button{font-size:13px;padding:7px 8px}
+ #combatDialog .cbActions{justify-content:flex-start}
+ .cbTime input{padding:5px}
+ #cbForm{grid-template-columns:1fr}
+}
+</style>
+<header><svg viewBox="0 0 740 240" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
 <defs><linearGradient id="mist"><stop stop-color="#103637"/><stop offset="1" stop-color="#103637" stop-opacity="0"/></linearGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#245355"/><stop offset="1" stop-color="#98b7a3"/></linearGradient></defs>
 <path fill="url(#sky)" d="M0 0H740V240H0Z"/><circle cx="495" cy="96" r="54" fill="#f6d49a"/>
 <path fill="#537e77" d="M0 180L205 60 220 75 240 67 300 122 387 89 420 120 445 115 488 144 548 109 575 118 670 25 740 80V240H0Z"/>
@@ -577,6 +656,7 @@ small.tgBadge{color:#ffe0a8;border-color:#7e775b}
 <path fill="none" stroke="#173e3c" stroke-width="2" d="M376 70q10 0 14 6q4-7 13-8M409 53q6 0 9 4q3-5 10-6M441 73q6 0 9 4q3-5 10-6"/><path fill="url(#mist)" d="M0 0H480V240H0Z"/></svg><div class="head"><h1><span class="seal">緣</span> 隨緣客棧</h1><small>逆水寒手遊　／　台服 3.1.1　·　技能圖鑑與角色試算</small></div></header>
 <nav id="nav"></nav><main><noscript><div id="sy23"><section><h2>技能圖鑑 · 閱讀版</h2><p>用瀏覽器開啟可切換流派、比較階數和自訂鐵衣防禦。此處可直接展開逐級表。首級沒有前級差值。名稱為候選，公告與攻略摘要分開標示。</p></section><details><summary>碎夢 · 等級與效果</summary><p>荊軻現匕候選　53 級 52367 → 54 級 52591，面板 +224。只有這一組對照。</p><h3>911521　元素傷害　／　12 級封頂</h3><p>min(0.005 × L, 0.06)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>0.5%</td><td>—</td></tr><tr><td>2</td><td>1%</td><td>+0.5</td></tr><tr><td>3</td><td>1.5%</td><td>+0.5</td></tr><tr><td>4</td><td>2%</td><td>+0.5</td></tr><tr><td>5</td><td>2.5%</td><td>+0.5</td></tr><tr><td>6</td><td>3%</td><td>+0.5</td></tr><tr><td>7</td><td>3.5%</td><td>+0.5</td></tr><tr><td>8</td><td>4%</td><td>+0.5</td></tr><tr><td>9</td><td>4.5%</td><td>+0.5</td></tr><tr><td>10</td><td>5%</td><td>+0.5</td></tr><tr><td>11</td><td>5.5%</td><td>+0.5</td></tr><tr><td>12</td><td>6%</td><td>+0.5</td></tr></tbody></table></div><h3>911524　會心　／　15 級封頂</h3><p>min(0.045 ＋ 0.001 × L, 0.06)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>4.6%</td><td>—</td></tr><tr><td>2</td><td>4.7%</td><td>+0.1</td></tr><tr><td>3</td><td>4.8%</td><td>+0.1</td></tr><tr><td>4</td><td>4.9%</td><td>+0.1</td></tr><tr><td>5</td><td>5%</td><td>+0.1</td></tr><tr><td>6</td><td>5.1%</td><td>+0.1</td></tr><tr><td>7</td><td>5.2%</td><td>+0.1</td></tr><tr><td>8</td><td>5.3%</td><td>+0.1</td></tr><tr><td>9</td><td>5.4%</td><td>+0.1</td></tr><tr><td>10</td><td>5.5%</td><td>+0.1</td></tr><tr><td>11</td><td>5.6%</td><td>+0.1</td></tr><tr><td>12</td><td>5.7%</td><td>+0.1</td></tr><tr><td>13</td><td>5.8%</td><td>+0.1</td></tr><tr><td>14</td><td>5.9%</td><td>+0.1</td></tr><tr><td>15</td><td>6%</td><td>+0.1</td></tr></tbody></table></div><p>固定項另查 C1_017，原值待補。</p><h3>911528　元素傷害　／　12 級封頂</h3><p>min(0.005 × L, 0.06)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>0.5%</td><td>—</td></tr><tr><td>2</td><td>1%</td><td>+0.5</td></tr><tr><td>3</td><td>1.5%</td><td>+0.5</td></tr><tr><td>4</td><td>2%</td><td>+0.5</td></tr><tr><td>5</td><td>2.5%</td><td>+0.5</td></tr><tr><td>6</td><td>3%</td><td>+0.5</td></tr><tr><td>7</td><td>3.5%</td><td>+0.5</td></tr><tr><td>8</td><td>4%</td><td>+0.5</td></tr><tr><td>9</td><td>4.5%</td><td>+0.5</td></tr><tr><td>10</td><td>5%</td><td>+0.5</td></tr><tr><td>11</td><td>5.5%</td><td>+0.5</td></tr><tr><td>12</td><td>6%</td><td>+0.5</td></tr></tbody></table></div><p><strong>碎影　911000</strong><br>近身連斬，命中累積無盡刃。可接碎影·斬，重複斬擊後會觸發破空。 53 級紀錄的三段為 33%、49%、49%，強化斬顯示 76%。<br><small>原站招式筆記與截圖紀錄</small></p><p><strong>百裂千擊　911040,911045</strong><br>持續近身連擊並帶有輕度控制。一般與連擊有不同動作時間。 舊站記錄一般 2.15 秒、連擊 1.26 秒，共用 5.82 秒冷卻。兩個編號尚無法區分。<br><small>碎夢入門攻略、原站招式筆記與截圖紀錄、台服 3.1.1 更新公告</small></p><p><strong>荊軻現匕　911060</strong><br>突進斬擊，命中獲得 1 個無盡刃並結算鎖魂。連擊加快出招，影攝魂可開啟三連斬。 舊站 60 級一般和連擊皆顯示 274%，共用 5.82 秒冷卻。主動中斷另有短暫冷卻。<br><small>原站招式筆記與截圖紀錄、台服 3.1.1 更新公告</small></p><p><strong>荊軻三現　911063</strong><br>影攝魂後的連續斬擊，無盡·滅召出的影子無法模仿。 舊站單段 135%，共三段。此編號讀取 911060 的階數，與其第 3 欄同為 135.3%。<br><small>原站招式筆記與截圖紀錄</small></p><p><strong>月輪　911100</strong><br>月起挑飛並留下 3 層鎖魂，漫天追擊再加 2 層。 舊站 53 級兩段為 86%、331%。3.1.1 刀光命中後，目標受傷提高 5%，維持 6 秒。<br><small>原站招式筆記與截圖紀錄、台服 3.1.1 更新公告</small></p><p><strong>無盡·滅　911120</strong><br>召出影子協攻，可和百裂千擊銜接。 舊站記錄影子倍率 276%，無盡·寂滅也有同倍率，不能僅由這一項分辨。<br><small>碎夢入門攻略、原站招式筆記與截圖紀錄、台服 3.1.1 更新公告</small></p><p><strong>夢隱　911200</strong><br>解除負面狀態後隱身，立刻取得 1 個無盡刃。受擊可能提前現身。 舊站 53 級曾記錄隱身 4 秒、霸體 1.7 秒、減傷 40%。3.1.1 已調整持續時間與移速，舊值僅供比對。<br><small>原站招式筆記與截圖紀錄、台服 3.1.1 更新公告</small></p><p><strong>碧血丹青　911240</strong><br>敵方氣血低於 30% 或累積 5 個無盡刃時可施展。連斬後接終結，附帶重創和定身。 舊站記錄六次斬擊，合計約 673%。消耗全部無盡刃，命中回復 1 個。<br><small>原站招式筆記與截圖紀錄</small></p><p><strong>剎那　-</strong><br>利用位移打出範圍攻擊並限制敵人移動，可用於反擊。 舊站一般 180%，刃反 360%。多個編號含相近的百分比，暫不指定編號。<br><small>碎夢入門攻略、原站招式筆記與截圖紀錄</small></p><p><strong>影攝魂　-</strong><br>召喚影子，能和荊軻現匕配合。 台服 3.1.1 影子維持 22 秒，繼承傷害係數與無盡刃數量脫鉤。<br><small>台服 3.1.1 更新公告、碎夢入門攻略</small></p><p><strong>無盡·絕　-</strong><br>遠距離攻擊多名敵人，可儲存施放次數。 千一可縮短充能時間。<br><small>碎夢入門攻略</small></p><p><strong>無盡·閃　-</strong><br>位移接單體攻擊，可搭配無盡·絕。 施展後暫時減傷，使用後續技能會解除這個效果。<br><small>碎夢入門攻略、台服 3.1.1 更新公告</small></p><p><strong>入夢之光　-</strong><br>化境後讓命中的目標受到持續傷害。 公告標示持續 5 秒。<br><small>台服 3.1.1 更新公告</small></p><p><strong>一夢千一　-</strong><br>觸發千一時同時強化外功和元素攻擊。 屬觸發型效果，常駐面板不重複加算。<br><small>台服 3.1.1 更新公告</small></p></details><details><summary>鐵衣 · 等級與效果</summary><h3>912198 · 固定點數情境</h3><p>代入舊站滿裝範例，內防 32577、外防 30295，非鐵衣實測。</p><div class="stab"><table><thead><tr><th>等級</th><th>總值</th><th>比前級增加</th></tr></thead><tbody><tr><td>1</td><td>0</td><td>—</td></tr><tr><td>2</td><td>0</td><td>0</td></tr><tr><td>3</td><td>100</td><td>100</td></tr><tr><td>4</td><td>100</td><td>0</td></tr><tr><td>5</td><td>200</td><td>100</td></tr><tr><td>6</td><td>200</td><td>0</td></tr><tr><td>7</td><td>200</td><td>0</td></tr><tr><td>8</td><td>300</td><td>100</td></tr><tr><td>9</td><td>300</td><td>0</td></tr><tr><td>10</td><td>400</td><td>100</td></tr><tr><td>11</td><td>400</td><td>0</td></tr><tr><td>12</td><td>400</td><td>0</td></tr><tr><td>13</td><td>500</td><td>100</td></tr><tr><td>14</td><td>500</td><td>0</td></tr><tr><td>15</td><td>600</td><td>100</td></tr><tr><td>16</td><td>600</td><td>0</td></tr><tr><td>17</td><td>600</td><td>0</td></tr><tr><td>18</td><td>700</td><td>100</td></tr><tr><td>19</td><td>700</td><td>0</td></tr><tr><td>20</td><td>800</td><td>100</td></tr><tr><td>21</td><td>800</td><td>0</td></tr><tr><td>22</td><td>800</td><td>0</td></tr><tr><td>23</td><td>900</td><td>100</td></tr><tr><td>24</td><td>900</td><td>0</td></tr><tr><td>25</td><td>1000</td><td>100</td></tr><tr><td>26</td><td>1000</td><td>0</td></tr><tr><td>27</td><td>1000</td><td>0</td></tr><tr><td>28</td><td>1100</td><td>100</td></tr><tr><td>29</td><td>1100</td><td>0</td></tr><tr><td>30</td><td>1200</td><td>100</td></tr><tr><td>31</td><td>1200</td><td>0</td></tr><tr><td>32</td><td>1200</td><td>0</td></tr><tr><td>33</td><td>1300</td><td>100</td></tr><tr><td>34</td><td>1300</td><td>0</td></tr><tr><td>35</td><td>1400</td><td>100</td></tr><tr><td>36</td><td>1400</td><td>0</td></tr><tr><td>37</td><td>1400</td><td>0</td></tr><tr><td>38</td><td>1500</td><td>100</td></tr></tbody></table></div><h3>912765　防禦　／　15 級封頂</h3><p>min(0.045 ＋ 0.001 × L, 0.06)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>4.6%</td><td>—</td></tr><tr><td>2</td><td>4.7%</td><td>+0.1</td></tr><tr><td>3</td><td>4.8%</td><td>+0.1</td></tr><tr><td>4</td><td>4.9%</td><td>+0.1</td></tr><tr><td>5</td><td>5%</td><td>+0.1</td></tr><tr><td>6</td><td>5.1%</td><td>+0.1</td></tr><tr><td>7</td><td>5.2%</td><td>+0.1</td></tr><tr><td>8</td><td>5.3%</td><td>+0.1</td></tr><tr><td>9</td><td>5.4%</td><td>+0.1</td></tr><tr><td>10</td><td>5.5%</td><td>+0.1</td></tr><tr><td>11</td><td>5.6%</td><td>+0.1</td></tr><tr><td>12</td><td>5.7%</td><td>+0.1</td></tr><tr><td>13</td><td>5.8%</td><td>+0.1</td></tr><tr><td>14</td><td>5.9%</td><td>+0.1</td></tr><tr><td>15</td><td>6%</td><td>+0.1</td></tr></tbody></table></div><p>固定項另查 C2_033，原值待補。</p><h3>912767　承受 M7 傷害修正　／　15 級封頂</h3><p>−min(0.03 ＋ 0.002 × L, 0.06)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>-3.2%</td><td>—</td></tr><tr><td>2</td><td>-3.4%</td><td>-0.2</td></tr><tr><td>3</td><td>-3.6%</td><td>-0.2</td></tr><tr><td>4</td><td>-3.8%</td><td>-0.2</td></tr><tr><td>5</td><td>-4%</td><td>-0.2</td></tr><tr><td>6</td><td>-4.2%</td><td>-0.2</td></tr><tr><td>7</td><td>-4.4%</td><td>-0.2</td></tr><tr><td>8</td><td>-4.6%</td><td>-0.2</td></tr><tr><td>9</td><td>-4.8%</td><td>-0.2</td></tr><tr><td>10</td><td>-5%</td><td>-0.2</td></tr><tr><td>11</td><td>-5.2%</td><td>-0.2</td></tr><tr><td>12</td><td>-5.4%</td><td>-0.2</td></tr><tr><td>13</td><td>-5.6%</td><td>-0.2</td></tr><tr><td>14</td><td>-5.8%</td><td>-0.2</td></tr><tr><td>15</td><td>-6%</td><td>-0.2</td></tr></tbody></table></div><p>固定項另查 C2_033，原值待補。</p><h3>912772　防禦　／　15 級封頂</h3><p>min(0.045 ＋ 0.001 × L, 0.06)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>4.6%</td><td>—</td></tr><tr><td>2</td><td>4.7%</td><td>+0.1</td></tr><tr><td>3</td><td>4.8%</td><td>+0.1</td></tr><tr><td>4</td><td>4.9%</td><td>+0.1</td></tr><tr><td>5</td><td>5%</td><td>+0.1</td></tr><tr><td>6</td><td>5.1%</td><td>+0.1</td></tr><tr><td>7</td><td>5.2%</td><td>+0.1</td></tr><tr><td>8</td><td>5.3%</td><td>+0.1</td></tr><tr><td>9</td><td>5.4%</td><td>+0.1</td></tr><tr><td>10</td><td>5.5%</td><td>+0.1</td></tr><tr><td>11</td><td>5.6%</td><td>+0.1</td></tr><tr><td>12</td><td>5.7%</td><td>+0.1</td></tr><tr><td>13</td><td>5.8%</td><td>+0.1</td></tr><tr><td>14</td><td>5.9%</td><td>+0.1</td></tr><tr><td>15</td><td>6%</td><td>+0.1</td></tr></tbody></table></div><p>固定項另查 C2_033，原值待補。</p><p><strong>旋風腿　912120</strong><br>前段踢退周圍敵人並壓低受療，後段能將人擊飛。 「掃境」分支追擊距離單式最多 19 丈，附加碎盾。分支效果須另外判定。<br><small>鐵衣入門攻略、台服 3.1.1 更新公告</small></p><p><strong>無影拳　912150</strong><br>近身拳擊輸出，可累積怒氣。 巨靈神助戰時可觸發協攻，須滿足對應條件。<br><small>鐵衣入門攻略、台服 3.1.1 更新公告</small></p><p><strong>力劈　912190</strong><br>以霸體強行出手，兼有短暫控制。 控制時間與免控判定仍待台服技能文字核對。<br><small>鐵衣入門攻略</small></p><p><strong>開山拳／一以貫之　912260</strong><br>同號音效對應兩招。開山拳可對怪物突進，一以貫之在御和破姿態有不同作用。 一以貫之落空時可退還冷卻與怒氣。此頁暫不把某一個公式欄指定給其中一招。<br><small>鐵衣入門攻略、台服 3.1.1 更新公告</small></p><p><strong>遊龍盤打　912270</strong><br>向目標突擊，適合拉近距離後追擊。 舊版招式名稱，台服當前顯示名待核。<br><small>鐵衣招式說明</small></p><p><strong>獅吼　912310</strong><br>吸引周圍怪物仇恨，集中敵人並壓低其輸出。 3.1.1 公告提到破姿態也能觸發伏戈。<br><small>鐵衣招式說明、台服 3.1.1 更新公告</small></p><p><strong>擒龍　-</strong><br>近距離控場，可保護後排或干擾敵方陣形。 延伸效果依分支而異。<br><small>鐵衣入門攻略</small></p><p><strong>一以貫之　-</strong><br>御姿態側重護盾，破姿態強化輸出。 若未命中任何目標，可返還冷卻和怒氣。<br><small>鐵衣入門攻略、台服 3.1.1 更新公告</small></p><p><strong>旋風腿·掃境　-</strong><br>強化追擊和碎盾，降低遠距離追擊的傷害衰減。 每式總追擊距離上限為 19 丈。<br><small>台服 3.1.1 更新公告</small></p></details><details><summary>玄機 · 等級與效果</summary><h3>913962　命中　／　10 級封頂</h3><p>min(0.03 ＋ 0.001 × L, 0.04)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>3.1%</td><td>—</td></tr><tr><td>2</td><td>3.2%</td><td>+0.1</td></tr><tr><td>3</td><td>3.3%</td><td>+0.1</td></tr><tr><td>4</td><td>3.4%</td><td>+0.1</td></tr><tr><td>5</td><td>3.5%</td><td>+0.1</td></tr><tr><td>6</td><td>3.6%</td><td>+0.1</td></tr><tr><td>7</td><td>3.7%</td><td>+0.1</td></tr><tr><td>8</td><td>3.8%</td><td>+0.1</td></tr><tr><td>9</td><td>3.9%</td><td>+0.1</td></tr><tr><td>10</td><td>4%</td><td>+0.1</td></tr></tbody></table></div><p>固定項另查 C3_001，原值待補。</p><h3>913963　命中　／　10 級封頂</h3><p>min(0.03 ＋ 0.001 × L, 0.04)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>3.1%</td><td>—</td></tr><tr><td>2</td><td>3.2%</td><td>+0.1</td></tr><tr><td>3</td><td>3.3%</td><td>+0.1</td></tr><tr><td>4</td><td>3.4%</td><td>+0.1</td></tr><tr><td>5</td><td>3.5%</td><td>+0.1</td></tr><tr><td>6</td><td>3.6%</td><td>+0.1</td></tr><tr><td>7</td><td>3.7%</td><td>+0.1</td></tr><tr><td>8</td><td>3.8%</td><td>+0.1</td></tr><tr><td>9</td><td>3.9%</td><td>+0.1</td></tr><tr><td>10</td><td>4%</td><td>+0.1</td></tr></tbody></table></div><p>固定項另查 C3_001，原值待補。</p><p><strong>鷹掠　913010</strong><br>連續位移後可銜接強化普攻。 摧羽天賦可在空中進一步施放疾羽擊飛目標。<br><small>玄機技能介紹、台服 2.1.1 更新公告</small></p><p><strong>萬象玄樞　913120</strong><br>千機點累積後可打出連續攻擊。 可與歸燕聯動。編號來自秘境音效，主技能對應仍待核對。<br><small>玄機技能介紹、台服 3.1.1 更新公告</small></p><p><strong>歸燕　913210</strong><br>展開浮葉後瞬移至敵人身旁擊飛，回收浮葉再造成多次傷害。 3.1.1 部分原本屬於天賦的發射連攜已併入技能。<br><small>玄機技能介紹、台服 3.1.1 更新公告</small></p><p><strong>九宮八卦　913320</strong><br>支援附近隊友，提供命中與攻擊方面的增益。 說明中有多個獨立查表欄，實際數值待補。<br><small>玄機技能介紹</small></p><p><strong>赤壁金烏　913400</strong><br>用帶引線的爆炸物傷害敵人並造成定身。 原音效也含其他名稱，可能是共用效果。<br><small>玄機技能介紹</small></p><p><strong>傘·無懈　913410</strong><br>遇到控制時可自動解控，現可處理僵直。 3.1.1 移除既有免控，自動解控時冷卻略增。名稱只靠傘的動作推測。<br><small>台服 3.1.1 更新公告</small></p><p><strong>星河落瀑　913600</strong><br>騰空蓄力，調整瞄準方向後遠距離打擊一片區域。 有範圍與蓄力條件，單一倍率無法代表整招。<br><small>玄機技能介紹</small></p><p><strong>七擒索　-</strong><br>束縛目標，可搭配浮空控制。 對閃避目標額外延長控制 1.2～1.8 秒。<br><small>台服 3.1.1 更新公告、玄機技能介紹</small></p><p><strong>伏龍箭　-</strong><br>展翼蓄力後射出重箭，命中可造成重創。 蓄力與瞄準影響命中。<br><small>玄機技能介紹</small></p></details><details><summary>血河 · 等級與效果</summary><h3>914967　氣血上限　／　15 級封頂</h3><p>min(0.025 ＋ 0.001 × L, 0.04)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>2.6%</td><td>—</td></tr><tr><td>2</td><td>2.7%</td><td>+0.1</td></tr><tr><td>3</td><td>2.8%</td><td>+0.1</td></tr><tr><td>4</td><td>2.9%</td><td>+0.1</td></tr><tr><td>5</td><td>3%</td><td>+0.1</td></tr><tr><td>6</td><td>3.1%</td><td>+0.1</td></tr><tr><td>7</td><td>3.2%</td><td>+0.1</td></tr><tr><td>8</td><td>3.3%</td><td>+0.1</td></tr><tr><td>9</td><td>3.4%</td><td>+0.1</td></tr><tr><td>10</td><td>3.5%</td><td>+0.1</td></tr><tr><td>11</td><td>3.6%</td><td>+0.1</td></tr><tr><td>12</td><td>3.7%</td><td>+0.1</td></tr><tr><td>13</td><td>3.8%</td><td>+0.1</td></tr><tr><td>14</td><td>3.9%</td><td>+0.1</td></tr><tr><td>15</td><td>4%</td><td>+0.1</td></tr></tbody></table></div><p>固定項另查 C4_013，原值待補。</p><p><strong>刺　-</strong><br>以槍向前刺擊，能與挑組成不同連招。 與挑交替可銜接爆發。<br><small>血河入門攻略</small></p><p><strong>挑　-</strong><br>以挑槍動作串起近距離連招。 可接刺，兩招的出手順序會影響連段。<br><small>血河入門攻略</small></p><p><strong>掃六合　-</strong><br>連續大範圍掃擊，終段擊倒。 施展過程提供減傷和抗控。<br><small>血河入門攻略</small></p><p><strong>丹心飲意　-</strong><br>持續傷害附近敵人並減速，兼顧自身續航。 可回復自身氣血並影響對方輕功。<br><small>血河入門攻略</small></p><p><strong>鐵畫銀鉤　-</strong><br>集中輸出的一擊，適合接在刺挑連段後。 效果受前置連招影響。<br><small>血河入門攻略</small></p><p><strong>追　-</strong><br>以位移切入或離開戰圈，沿途攻擊多個目標。 可附加封脈和重創。<br><small>血河入門攻略</small></p><p><strong>蛟龍震海　-</strong><br>在敵群中控場，命中可回復氣血。 施展期間有霸體，回復量和命中人數有關。<br><small>血河入門攻略</small></p><p><strong>凌雲躍　-</strong><br>跳向單一目標，兼具傷害、控制和位移。 可用於追擊或切入。<br><small>血河入門攻略</small></p><p><strong>鐵騎　-</strong><br>機動作戰兼顧防護，可對多名敵人造成傷害。 具控場能力。<br><small>血河入門攻略</small></p><p><strong>定魂　-</strong><br>解除控制，給自己短時間的防護。 有霸體和減傷。<br><small>血河入門攻略</small></p><p><strong>碧血旗　-</strong><br>以旗幟支援範圍內的隊友。 提高附近隊友的防禦能力。<br><small>血河入門攻略</small></p><p><strong>烈焰槍　-</strong><br>強化槍法與出手速度。 刺挑連招可附加火傷害。<br><small>血河入門攻略</small></p></details><details><summary>神相 · 等級與效果</summary><h3>915673　元素攻擊　／　15 級封頂</h3><p>min(0.025 ＋ 0.001 × L, 0.04)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>2.6%</td><td>—</td></tr><tr><td>2</td><td>2.7%</td><td>+0.1</td></tr><tr><td>3</td><td>2.8%</td><td>+0.1</td></tr><tr><td>4</td><td>2.9%</td><td>+0.1</td></tr><tr><td>5</td><td>3%</td><td>+0.1</td></tr><tr><td>6</td><td>3.1%</td><td>+0.1</td></tr><tr><td>7</td><td>3.2%</td><td>+0.1</td></tr><tr><td>8</td><td>3.3%</td><td>+0.1</td></tr><tr><td>9</td><td>3.4%</td><td>+0.1</td></tr><tr><td>10</td><td>3.5%</td><td>+0.1</td></tr><tr><td>11</td><td>3.6%</td><td>+0.1</td></tr><tr><td>12</td><td>3.7%</td><td>+0.1</td></tr><tr><td>13</td><td>3.8%</td><td>+0.1</td></tr><tr><td>14</td><td>3.9%</td><td>+0.1</td></tr><tr><td>15</td><td>4%</td><td>+0.1</td></tr></tbody></table></div><p>固定項另查 C5_014，原值待補。</p><h3>915681　元素攻擊　／　15 級封頂</h3><p>min(0.025 ＋ 0.001 × L, 0.04)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>2.6%</td><td>—</td></tr><tr><td>2</td><td>2.7%</td><td>+0.1</td></tr><tr><td>3</td><td>2.8%</td><td>+0.1</td></tr><tr><td>4</td><td>2.9%</td><td>+0.1</td></tr><tr><td>5</td><td>3%</td><td>+0.1</td></tr><tr><td>6</td><td>3.1%</td><td>+0.1</td></tr><tr><td>7</td><td>3.2%</td><td>+0.1</td></tr><tr><td>8</td><td>3.3%</td><td>+0.1</td></tr><tr><td>9</td><td>3.4%</td><td>+0.1</td></tr><tr><td>10</td><td>3.5%</td><td>+0.1</td></tr><tr><td>11</td><td>3.6%</td><td>+0.1</td></tr><tr><td>12</td><td>3.7%</td><td>+0.1</td></tr><tr><td>13</td><td>3.8%</td><td>+0.1</td></tr><tr><td>14</td><td>3.9%</td><td>+0.1</td></tr><tr><td>15</td><td>4%</td><td>+0.1</td></tr></tbody></table></div><p>固定項另查 C5_014，原值待補。</p><p><strong>百鳥朝鳳　-</strong><br>向前放出火鳳，攻擊前方區域。 可造成持續火傷害。<br><small>神相入門攻略</small></p><p><strong>急曲　-</strong><br>用風屬性攻擊壓制對手。 具有擊退效果。<br><small>神相入門攻略</small></p><p><strong>凌波微步　-</strong><br>位移並解除控制。 搭配無塵天賦後有短暫免控及 3 秒遠端抗性。<br><small>台服 3.1.1 更新公告</small></p><p><strong>御風　-</strong><br>可在鳳凰展翅後銜接的風系攻擊。 兩招可形成火暴風。<br><small>神相搭配攻略</small></p><p><strong>廣陵散·必聞　-</strong><br>透過樂曲取得音符與增益。 主動廣陵散後有 15 秒首領克制增益。<br><small>台服 3.1.1 更新公告</small></p><p><strong>丹焰凝冰　-</strong><br>依狀態取得攻擊或防護增益。 熾熱提升攻擊與全元素攻擊各 8%。極寒提供 12% 內外功減傷及羽碎增傷 40%，持續 25 秒。<br><small>台服 3.1.1 更新公告</small></p><p><strong>冰焰鳴決　-</strong><br>熾熱與極寒對應不同增益。 效果持續時間調整為 25 秒，兩種狀態分開判定。<br><small>台服 3.1.1 更新公告</small></p></details><details><summary>素問 · 等級與效果</summary><h3>916500　格擋　／　15 級封頂</h3><p>min(0.045 ＋ 0.001 × L, 0.06)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>4.6%</td><td>—</td></tr><tr><td>2</td><td>4.7%</td><td>+0.1</td></tr><tr><td>3</td><td>4.8%</td><td>+0.1</td></tr><tr><td>4</td><td>4.9%</td><td>+0.1</td></tr><tr><td>5</td><td>5%</td><td>+0.1</td></tr><tr><td>6</td><td>5.1%</td><td>+0.1</td></tr><tr><td>7</td><td>5.2%</td><td>+0.1</td></tr><tr><td>8</td><td>5.3%</td><td>+0.1</td></tr><tr><td>9</td><td>5.4%</td><td>+0.1</td></tr><tr><td>10</td><td>5.5%</td><td>+0.1</td></tr><tr><td>11</td><td>5.6%</td><td>+0.1</td></tr><tr><td>12</td><td>5.7%</td><td>+0.1</td></tr><tr><td>13</td><td>5.8%</td><td>+0.1</td></tr><tr><td>14</td><td>5.9%</td><td>+0.1</td></tr><tr><td>15</td><td>6%</td><td>+0.1</td></tr></tbody></table></div><p>固定項另查 C6_017，原值待補。</p><p><strong>風搖箏　916070</strong><br>以絲帶連住隊友，靠近並浮空，期間持續治療目標。 浮空期間施法受限。比武大會與幫會聯賽另有冷卻規則。<br><small>素問技能介紹、台服 3.1.1 更新公告</small></p><p><strong>清風垂露　-</strong><br>為隊友提供持續的氣血回復。 也能補充氣盾。<br><small>素問治療攻略</small></p><p><strong>落霞　-</strong><br>標記需要保護的隊友，減少其承受傷害。 霞光標記可提高目標受療。<br><small>素問治療攻略</small></p><p><strong>初綻　-</strong><br>立即對單一隊友提供較大的治療量。 低氣血時可額外增強治療。<br><small>素問治療攻略</small></p><p><strong>彩翼　-</strong><br>用於維持隊友的氣血。 持續回復。<br><small>素問治療攻略</small></p><p><strong>化羽　-</strong><br>協助倒下的隊友重新參戰。 冷卻依當前版本規則判定。<br><small>素問技能介紹、台服 3.1.1 更新公告</small></p><p><strong>聖心天沐　-</strong><br>自身氣血維持在健康範圍時生效。 同時增加全技能增強與抵禦。<br><small>台服 3.1.1 更新公告</small></p><p><strong>素心　-</strong><br>偏重生存與治療的分支。 台服 3.1.1 強化防禦和氣盾。<br><small>台服 3.1.1 更新公告</small></p><p><strong>天問　-</strong><br>偏重輸出的分支。 增加對怪物的克制並增強流派技能傷害。<br><small>台服 3.1.1 更新公告</small></p></details><details><summary>龍吟 · 等級與效果</summary><h3>917853　攻擊　／　15 級封頂</h3><p>min(0.015 ＋ 0.001 × L, 0.03)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>1.6%</td><td>—</td></tr><tr><td>2</td><td>1.7%</td><td>+0.1</td></tr><tr><td>3</td><td>1.8%</td><td>+0.1</td></tr><tr><td>4</td><td>1.9%</td><td>+0.1</td></tr><tr><td>5</td><td>2%</td><td>+0.1</td></tr><tr><td>6</td><td>2.1%</td><td>+0.1</td></tr><tr><td>7</td><td>2.2%</td><td>+0.1</td></tr><tr><td>8</td><td>2.3%</td><td>+0.1</td></tr><tr><td>9</td><td>2.4%</td><td>+0.1</td></tr><tr><td>10</td><td>2.5%</td><td>+0.1</td></tr><tr><td>11</td><td>2.6%</td><td>+0.1</td></tr><tr><td>12</td><td>2.7%</td><td>+0.1</td></tr><tr><td>13</td><td>2.8%</td><td>+0.1</td></tr><tr><td>14</td><td>2.9%</td><td>+0.1</td></tr><tr><td>15</td><td>3%</td><td>+0.1</td></tr></tbody></table></div><p>固定項另查 C7_013，原值待補。</p><h3>917856　攻擊　／　15 級封頂</h3><p>min(0.015 ＋ 0.001 × L, 0.03)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>1.6%</td><td>—</td></tr><tr><td>2</td><td>1.7%</td><td>+0.1</td></tr><tr><td>3</td><td>1.8%</td><td>+0.1</td></tr><tr><td>4</td><td>1.9%</td><td>+0.1</td></tr><tr><td>5</td><td>2%</td><td>+0.1</td></tr><tr><td>6</td><td>2.1%</td><td>+0.1</td></tr><tr><td>7</td><td>2.2%</td><td>+0.1</td></tr><tr><td>8</td><td>2.3%</td><td>+0.1</td></tr><tr><td>9</td><td>2.4%</td><td>+0.1</td></tr><tr><td>10</td><td>2.5%</td><td>+0.1</td></tr><tr><td>11</td><td>2.6%</td><td>+0.1</td></tr><tr><td>12</td><td>2.7%</td><td>+0.1</td></tr><tr><td>13</td><td>2.8%</td><td>+0.1</td></tr><tr><td>14</td><td>2.9%</td><td>+0.1</td></tr><tr><td>15</td><td>3%</td><td>+0.1</td></tr></tbody></table></div><p>固定項另查 C7_013，原值待補。</p><p><strong>龍泉鳴　917855</strong><br>在增益期間穿透目標的部分防禦和元素抗性。 台服公告的兩項忽視皆為 8%，效果維持 15 秒。<br><small>台服 3.1.1 更新公告</small></p><p><strong>劍蕩八荒　-</strong><br>重劍連續出招，最後一斬擊飛敵人。 以劍意追擊可提前切進後段。<br><small>龍吟技能介紹</small></p><p><strong>破空　-</strong><br>蓄力後攻擊並擊倒目標。 吸收氣劍有助於縮短蓄力。<br><small>龍吟技能介紹</small></p><p><strong>蔽日　-</strong><br>舉劍防守，再向前旋斬。 可以抵擋控制，觸發後有冷卻。<br><small>龍吟技能介紹</small></p><p><strong>驚雷　-</strong><br>快速穿行並攻擊路徑上的敵人。 靠近或穿過氣劍可刷新冷卻。<br><small>龍吟技能介紹</small></p><p><strong>吟風　-</strong><br>發出劍氣進行遠距離攻擊。 末段劍氣經過氣劍可獲強化。<br><small>龍吟技能介紹</small></p><p><strong>龍飛九天　-</strong><br>第一段突近上挑，接續空中追擊。 後續可將敵人擊落。<br><small>龍吟技能介紹</small></p><p><strong>雷龍天翔　-</strong><br>突刺後騰空下砸，形成氣劍。 劍意追擊可引爆氣劍。<br><small>龍吟技能介紹</small></p><p><strong>誅邪　-</strong><br>召回氣劍強化自己，再放出護身小劍。 後段可封脈或延長浮空。<br><small>龍吟技能介紹</small></p><p><strong>白虹　-</strong><br>布下氣劍形成雷陣。 對陣內目標造成持續傷害。<br><small>龍吟技能介紹</small></p><p><strong>逐星陣　-</strong><br>為戰鬥提供增益。 龍吟可取得破防提升。<br><small>龍吟技能介紹</small></p><p><strong>龍泉聽濤　-</strong><br>切換重劍與長劍時強化自身。 增加全技能增強，並帶有 5% 減傷忽視。<br><small>台服 3.1.1 更新公告</small></p></details><details><summary>九靈 · 等級與效果</summary><h3>918700　對 M6 傷害修正　／　11 級封頂</h3><p>min(0.025 ＋ 0.005 × L, 0.08)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>3%</td><td>—</td></tr><tr><td>2</td><td>3.5%</td><td>+0.5</td></tr><tr><td>3</td><td>4%</td><td>+0.5</td></tr><tr><td>4</td><td>4.5%</td><td>+0.5</td></tr><tr><td>5</td><td>5%</td><td>+0.5</td></tr><tr><td>6</td><td>5.5%</td><td>+0.5</td></tr><tr><td>7</td><td>6%</td><td>+0.5</td></tr><tr><td>8</td><td>6.5%</td><td>+0.5</td></tr><tr><td>9</td><td>7%</td><td>+0.5</td></tr><tr><td>10</td><td>7.5%</td><td>+0.5</td></tr><tr><td>11</td><td>8%</td><td>+0.5</td></tr></tbody></table></div><p>固定項另查 C6_017，原值待補。</p><h3>918701　會心傷害修正　／　11 級封頂</h3><p>min(0.025 ＋ 0.005 × L, 0.08)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>3%</td><td>—</td></tr><tr><td>2</td><td>3.5%</td><td>+0.5</td></tr><tr><td>3</td><td>4%</td><td>+0.5</td></tr><tr><td>4</td><td>4.5%</td><td>+0.5</td></tr><tr><td>5</td><td>5%</td><td>+0.5</td></tr><tr><td>6</td><td>5.5%</td><td>+0.5</td></tr><tr><td>7</td><td>6%</td><td>+0.5</td></tr><tr><td>8</td><td>6.5%</td><td>+0.5</td></tr><tr><td>9</td><td>7%</td><td>+0.5</td></tr><tr><td>10</td><td>7.5%</td><td>+0.5</td></tr><tr><td>11</td><td>8%</td><td>+0.5</td></tr></tbody></table></div><h3>918705　對 M6 傷害修正　／　11 級封頂</h3><p>min(0.025 ＋ 0.005 × L, 0.08)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>3%</td><td>—</td></tr><tr><td>2</td><td>3.5%</td><td>+0.5</td></tr><tr><td>3</td><td>4%</td><td>+0.5</td></tr><tr><td>4</td><td>4.5%</td><td>+0.5</td></tr><tr><td>5</td><td>5%</td><td>+0.5</td></tr><tr><td>6</td><td>5.5%</td><td>+0.5</td></tr><tr><td>7</td><td>6%</td><td>+0.5</td></tr><tr><td>8</td><td>6.5%</td><td>+0.5</td></tr><tr><td>9</td><td>7%</td><td>+0.5</td></tr><tr><td>10</td><td>7.5%</td><td>+0.5</td></tr><tr><td>11</td><td>8%</td><td>+0.5</td></tr></tbody></table></div><p>固定項另查 C6_017，原值待補。</p><p><strong>蝕骨銷魂　918000</strong><br>九靈的普通攻擊，可銜接其他輸出。 編號資源有普通攻擊和爆蠱線索，可能包含多個動作。<br><small>九靈入門攻略、九靈流派技能一覽（日服）</small></p><p><strong>刺魂擊　918050</strong><br>以攻擊將目標擊飛，兼顧累積蠱靈。 控制效果仍受目標霸體等狀態影響。<br><small>九靈入門攻略</small></p><p><strong>靈犀三現　918100</strong><br>九靈的連段輸出手段，可配合環靈訣使用。 有週期傷害與藥人相關參數。拼音只有部分相符。<br><small>九靈搭配攻略、台服 3.1.1 更新公告</small></p><p><strong>長風散魂　918150</strong><br>位移過程可用來規避攻擊，並施加群體控制。 非爆靈階段也能用於積累資源，音效末字拼音與舊站不同。<br><small>九靈入門攻略</small></p><p><strong>破夢　918200</strong><br>在目標區域快速打出爆發傷害。 另有藥人參與的輸出欄，計算時應分開檢查。<br><small>九靈入門攻略</small></p><p><strong>環靈訣　918250</strong><br>可與靈犀三現搭配輸出。 試劍天下的青燈焚骨另有冷卻與復活相關限制。<br><small>九靈搭配攻略、台服 3.1.1 更新公告</small></p><p><strong>引靈陣　918300</strong><br>開陣提供隊伍增益。 各版本與場景的增益可能不同，依對應說明欄判定。<br><small>九靈入門攻略</small></p><p><strong>攝神追命　918330</strong><br>利用藥人接近單一敵人並抓取控制。 對目標另有削弱作用。<br><small>九靈入門攻略、九靈搭配攻略</small></p><p><strong>逐影同塵　918360</strong><br>脫離控制後迅速位移，適合用來保命。 台服 3.1.1 減傷為 30%。<br><small>九靈入門攻略、台服 3.1.1 更新公告</small></p><p><strong>蠱身祭命　918400</strong><br>開啟護盾保護自己，可銜接其他輸出。 另有與冷卻、藥人相關的效果。<br><small>九靈入門攻略、九靈搭配攻略</small></p><p><strong>如夢令　918450</strong><br>利用召喚與位移機制進攻，施放時自身獲得蠱身護盾。 附近敵人至少 5 名時，可額外提升遠端抗性。<br><small>九靈入門攻略、台服 3.1.1 更新公告</small></p><p><strong>碧落凝珠　918500</strong><br>九靈可選的輸出招式，檔案以木元素和內功攻擊為輸入。 可讀到多個攻擊欄位，命中段數與附帶狀態仍待核對。<br><small>九靈技能選擇</small></p><p><strong>聚蠱　-</strong><br>迅速切入爆靈狀態。 搭配破夢等技能安排爆發。<br><small>九靈入門攻略</small></p></details><details><summary>鴻音 · 等級與效果</summary><p><strong>鹿鳴　919090</strong><br>遠距離爆發並降低目標速度，接續強化普攻。 可藉攻擊積累飛天所需資源。<br><small>鴻音雙形態技能</small></p><p><strong>掠浮光　919120</strong><br>近身打出數次衝擊。 末段威力較高，施展時可免控。<br><small>鴻音雙形態技能</small></p><p><strong>霸王卸甲　919150</strong><br>攻擊敵人並使其更容易受傷。 隊友也能受惠於易傷效果。<br><small>鴻音雙形態技能</small></p><p><strong>珠音碎玉　919190</strong><br>遠程施放，附加重創。 施法時有短暫免控，對怪物另有加成。<br><small>鴻音雙形態技能</small></p><p><strong>溯清影　919210</strong><br>移動並留下影子。 以影子配合輸出。<br><small>鴻音雙形態技能</small></p><p><strong>九霄落影　919240</strong><br>繞行敵方目標，末段將其擊飛。 繞行期間能規避傷害。<br><small>鴻音雙形態技能</small></p><p><strong>比翼連枝　919270,919540</strong><br>連結指定隊友持續治療。 兩個編號都含治療欄位，可能是不同形態或分支，無法直接相加。<br><small>鴻音雙形態技能</small></p><p><strong>塞上曲　919330,919340</strong><br>持續為目標增加護盾，達上限後可轉為回復氣血。 兩個編號分別有氣血和攻擊線索，實際分支待對照。<br><small>鴻音雙形態技能</small></p><p><strong>春霖　919390</strong><br>為隊友加上持續回復的標記。 目標受創時可能觸發額外回復。<br><small>鴻音雙形態技能</small></p><p><strong>飛泉　919450</strong><br>在多名隊友間彈跳治療。 每次彈跳的回復量會遞減。<br><small>鴻音雙形態技能</small></p><p><strong>大音希聲　919480</strong><br>包含防護及治療的絕技。 可見氣血、治療和攻擊欄位，保留分支差異。<br><small>鴻音雙形態技能</small></p><p><strong>祈願　919510</strong><br>調整隊伍的氣血分布，並加上護盾。 可和其他治療效果聯動。<br><small>鴻音雙形態技能</small></p><p><strong>水月吟　-</strong><br>同時回復多名隊友的氣血。 隊伍人數符合條件時另加護盾。<br><small>鴻音雙形態技能</small></p><p><strong>飛天踏月　-</strong><br>飛天狀態下解鎖的攻擊。 擊中後能將敵人擊飛。<br><small>鴻音雙形態技能</small></p></details><details><summary>潮光 · 等級與效果</summary><h3>922295　元素抗性　／　20 級封頂</h3><p>min(0.03 ＋ 0.0015 × L, 0.06)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>3.15%</td><td>—</td></tr><tr><td>2</td><td>3.3%</td><td>+0.15</td></tr><tr><td>3</td><td>3.45%</td><td>+0.15</td></tr><tr><td>4</td><td>3.6%</td><td>+0.15</td></tr><tr><td>5</td><td>3.75%</td><td>+0.15</td></tr><tr><td>6</td><td>3.9%</td><td>+0.15</td></tr><tr><td>7</td><td>4.05%</td><td>+0.15</td></tr><tr><td>8</td><td>4.2%</td><td>+0.15</td></tr><tr><td>9</td><td>4.35%</td><td>+0.15</td></tr><tr><td>10</td><td>4.5%</td><td>+0.15</td></tr><tr><td>11</td><td>4.65%</td><td>+0.15</td></tr><tr><td>12</td><td>4.8%</td><td>+0.15</td></tr><tr><td>13</td><td>4.95%</td><td>+0.15</td></tr><tr><td>14</td><td>5.1%</td><td>+0.15</td></tr><tr><td>15</td><td>5.25%</td><td>+0.15</td></tr><tr><td>16</td><td>5.4%</td><td>+0.15</td></tr><tr><td>17</td><td>5.55%</td><td>+0.15</td></tr><tr><td>18</td><td>5.7%</td><td>+0.15</td></tr><tr><td>19</td><td>5.85%</td><td>+0.15</td></tr><tr><td>20</td><td>6%</td><td>+0.15</td></tr></tbody></table></div><p>固定項另查 C12_001，原值待補。</p><p><strong>飛花濺淚　922080</strong><br>持劍快速穿過敵群。 在位移過程中免受傷害。<br><small>潮光技能展示</small></p><p><strong>汐海遙歌　922140</strong><br>用於抵擋高額傷害，也能削弱敵方。 台服 3.1.1 敵方減益 9 秒，期間自身減傷 15%，周圍敵方玩家超過 2 人才獲得霸體。<br><small>台服潮光流派介紹、台服 3.1.1 更新公告</small></p><p><strong>浮生泡影　922150</strong><br>召出水母護住自己並解除控制。 期間可持續刷新護盾。<br><small>潮光技能展示</small></p><p><strong>碧海靈佑　922220</strong><br>把清泉原本對單一夥伴的增益擴散給小隊。 屬於支援型連攜技能，須區分觸發條件。<br><small>台服潮光流派介紹</small></p><p><strong>特質　922295</strong><br>按等級提高元素抗性比例。 固定元素抗性由 C12_001 另行查表。<br><small>遊戲檔案 .117 與 .135</small></p><p><strong>瀚海流深　922297</strong><br>提高流派技能的傷害。 台服 3.1.1 公告列為 8%，另有劍鋒或沐澤狀態效果。兩者不能直接相加。<br><small>台服 3.1.1 更新公告</small></p><p><strong>驚濤　-</strong><br>以海浪擊退或擊飛目標，能推動傾河水球。 台服 3.1.1 封脈為 2 秒。<br><small>潮光技能展示、台服 3.1.1 更新公告</small></p><p><strong>珠雨　-</strong><br>連續發射水珠打擊敵人。 可追擊被驚濤打到空中的敵人。<br><small>潮光技能展示</small></p><p><strong>傾河　-</strong><br>先放出追蹤水球，再引爆水球造成範圍攻擊。 能和水刃互動。<br><small>潮光技能展示</small></p><p><strong>水刃　-</strong><br>以水鞭連續打擊。 可引導並強化傾河水球。<br><small>潮光技能展示</small></p><p><strong>飛鯊　-</strong><br>召出飛鯊追蹤指定目標。 終段命中附帶擊飛。<br><small>潮光技能展示</small></p><p><strong>清泉　-</strong><br>提高自己和受護隊友的輸出。 在危急時能保護隊友，可搭配碧海靈佑。<br><small>台服潮光流派介紹</small></p></details><details><summary>滄瀾 · 等級與效果</summary><h3>923813　抗會心　／　20 級封頂</h3><p>min(0.02 ＋ 0.0015 × L, 0.05)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>2.15%</td><td>—</td></tr><tr><td>2</td><td>2.3%</td><td>+0.15</td></tr><tr><td>3</td><td>2.45%</td><td>+0.15</td></tr><tr><td>4</td><td>2.6%</td><td>+0.15</td></tr><tr><td>5</td><td>2.75%</td><td>+0.15</td></tr><tr><td>6</td><td>2.9%</td><td>+0.15</td></tr><tr><td>7</td><td>3.05%</td><td>+0.15</td></tr><tr><td>8</td><td>3.2%</td><td>+0.15</td></tr><tr><td>9</td><td>3.35%</td><td>+0.15</td></tr><tr><td>10</td><td>3.5%</td><td>+0.15</td></tr><tr><td>11</td><td>3.65%</td><td>+0.15</td></tr><tr><td>12</td><td>3.8%</td><td>+0.15</td></tr><tr><td>13</td><td>3.95%</td><td>+0.15</td></tr><tr><td>14</td><td>4.1%</td><td>+0.15</td></tr><tr><td>15</td><td>4.25%</td><td>+0.15</td></tr><tr><td>16</td><td>4.4%</td><td>+0.15</td></tr><tr><td>17</td><td>4.55%</td><td>+0.15</td></tr><tr><td>18</td><td>4.7%</td><td>+0.15</td></tr><tr><td>19</td><td>4.85%</td><td>+0.15</td></tr><tr><td>20</td><td>5%</td><td>+0.15</td></tr></tbody></table></div><p>固定項另查 C13_001，原值待補。</p><h3>923816　抗會心　／　20 級封頂</h3><p>min(0.02 ＋ 0.0015 × L, 0.05)</p><div class="stab"><table><thead><tr><th>等級</th><th>比例</th><th>比前級增加（百分點）</th></tr></thead><tbody><tr><td>1</td><td>2.15%</td><td>—</td></tr><tr><td>2</td><td>2.3%</td><td>+0.15</td></tr><tr><td>3</td><td>2.45%</td><td>+0.15</td></tr><tr><td>4</td><td>2.6%</td><td>+0.15</td></tr><tr><td>5</td><td>2.75%</td><td>+0.15</td></tr><tr><td>6</td><td>2.9%</td><td>+0.15</td></tr><tr><td>7</td><td>3.05%</td><td>+0.15</td></tr><tr><td>8</td><td>3.2%</td><td>+0.15</td></tr><tr><td>9</td><td>3.35%</td><td>+0.15</td></tr><tr><td>10</td><td>3.5%</td><td>+0.15</td></tr><tr><td>11</td><td>3.65%</td><td>+0.15</td></tr><tr><td>12</td><td>3.8%</td><td>+0.15</td></tr><tr><td>13</td><td>3.95%</td><td>+0.15</td></tr><tr><td>14</td><td>4.1%</td><td>+0.15</td></tr><tr><td>15</td><td>4.25%</td><td>+0.15</td></tr><tr><td>16</td><td>4.4%</td><td>+0.15</td></tr><tr><td>17</td><td>4.55%</td><td>+0.15</td></tr><tr><td>18</td><td>4.7%</td><td>+0.15</td></tr><tr><td>19</td><td>4.85%</td><td>+0.15</td></tr><tr><td>20</td><td>5%</td><td>+0.15</td></tr></tbody></table></div><p>固定項另查 C13_001，原值待補。</p><p><strong>劈波　923004</strong><br>透過其他招式銜接的強化普攻。 命中後短時間強化輸出。<br><small>滄瀾技能介紹</small></p><p><strong>狂濤　923150</strong><br>蓄力後朝前躍斬，攻擊扇形範圍。 可接強化普攻直接出招。拼音對應有出入。<br><small>滄瀾技能介紹</small></p><p><strong>斷滄浪　923200</strong><br>放出波浪，把多名敵人拉回並擊飛。 具重創和施放時的防護效果。<br><small>滄瀾技能介紹</small></p><p><strong>雪浪麟風　923250</strong><br>朝前衝刺，攻擊沿途目標。 銜接其他技能可能重置一次冷卻。<br><small>滄瀾技能介紹</small></p><p><strong>嘯海　923350</strong><br>嘲諷並將附近怪物聚攏。 可增加仇恨，適合需要聚怪時使用。<br><small>滄瀾技能介紹</small></p><p><strong>麟甲　923450</strong><br>技能說明同時用到氣血上限和數值池。 百分比與純數值分欄查表。護盾與其他用途仍缺正式技能文案。<br><small>遊戲檔案 .117 與 .135</small></p><p><strong>立闕　923500</strong><br>限制目標離開指定範圍。 適合與延遲生效的攻擊銜接。<br><small>滄瀾技能介紹</small></p><p><strong>蕩狂瀾　-</strong><br>化麟·狂瀾狀態的強化普攻。 用途偏向進攻。<br><small>台服滄瀾流派介紹</small></p><p><strong>鎮四海　-</strong><br>化麟·鎮海狀態的強化普攻。 能為敵人施加負面效果。<br><small>台服滄瀾流派介紹</small></p></details><details><summary>江湖與群俠</summary><p><strong>烈火燎原　960001</strong><br>向前方放火，可點燃草木並用於探索。有火攻擊分支。外服的冷卻及傷害未帶入台服。</p><p><strong>蛟龍得水　960002</strong><br>運用水元素處理與水相關的機關。戰鬥用說明含水攻擊欄位。</p><p><strong>電閃雷鳴　960003</strong><br>可讀到雷元素攻擊和內外功分支。另有環境互動與控制效果的可能，細節待正式文字。</p><p><strong>寒冰神掌　960004</strong><br>可將水面凍成臨時通路。戰鬥分支依冰攻擊和內外功計算。</p><p><strong>風起雲湧　960005</strong><br>用風力驅動探索機關，例如小風車。戰鬥分支依風攻擊和內外功計算。</p><p><strong>吸星攬月　973010</strong><br>移動可互動的指定物件。可協助破解機關，暫無可讀的傷害欄。</p><p><strong>碧雲問笛　-</strong><br>葉問舟的支援招式。週期性回復自己及附近隊友的氣血。</p></details></div></noscript><div class="row"><small id="toast">本機自動儲存</small><div class="tools"><button id="backup">匯出配置</button><button id="restore">匯入配置</button><input type="file" hidden id="file" accept=".json"></div></div><div id="page"></div>
 <footer>隨緣客棧　／　非官方試算 · 結果供配裝比較，請以遊戲實測為準。資料只存於目前的瀏覽器。</footer></main><dialog id="picker" aria-labelledby="pickTitle"></dialog>
+<dialog id="combatDialog" aria-labelledby="cbTitle"></dialog>
 <dialog id="pcDialog" aria-label="選擇圖示"></dialog>
 <script>const sojPics=(()=>{
 function loadExtra12(){
@@ -3238,6 +3318,290 @@ function diamonds(){
   return '<button data-act="slot:'+i+'" style="--x:'+x*100/6+'%;--y:'+y*10+'%" title="'+esc(label)+'" aria-label="'+esc(label)+'" class="'+(i===6?'weapon ':'')+(equipped(item)?'on':'')+'">'+(icon||'<svg aria-hidden="true" viewBox="0 0 48 48"><path fill-rule="evenodd" fill="currentColor" d="'+shape+'"/></svg>')+'</button>'
  }).join('')+'</div>'
 }
+// 此處只讀取角色結算。各來源的限時加成和情境選項不回寫 total() 或木樁。
+const combat=(()=>{
+ const statGroups=[
+ ['基礎','氣血上限 氣血回復 力量 氣海 根骨 身法 耐力 移動速度 輕功 輕功回復速度%'],
+ ['攻擊','最小攻擊 最大攻擊 攻擊速度 攻擊範圍 命中 會心 會心率% 會心傷害% 破防 破盾 元素攻擊 忽視元素抗性 忽視防禦% 忽視全元素抗性% 忽視減傷% 增傷% 流派技能傷害% 流派技能冷卻縮減% 技能增強 技能增強% 控制增強 技巧克制 治療強度 治療效果% 受到治療%'],
+ ['克制','首領克制 首領克制% 建築克制 建築克制% 流派克制 流派克制%'],
+ ['防禦','外功防禦 內功防禦 外功格擋 內功格擋 格擋比例% 抗外會心 抗內會心 會心防禦% 氣盾 護盾 元素抗性 遠程抗性% 控制抗性 技能減免 技能減免% 技能傷害減免% 傷害減免% 內外功減傷%'],
+ ['抵禦','流派抵禦 流派抵禦% 首領抵禦 首領抵禦% 怪物抵禦 怪物抵禦%']
+ ].map(([name,s])=>[name,split(s)])
+ const flat=['攻擊','防禦','格擋','會心抗性',...statGroups.flatMap(r=>r[1])]
+ const scale=split('攻擊 元素攻擊 會心 命中 破防 破盾 防禦 格擋 會心抗性 氣血上限 移動速度 攻擊速度 治療強度 力量 氣海 根骨 身法 耐力').map(k=>'×'+k)
+ const allowed=new Set([...flat,...scale])
+ const stat=k=>k==='攻擊'?attackKey(d.hero.job):k[0]==='×'?stat(k.slice(1))+'增幅':k.replace(/%$/,'')
+ const plus=v=>v>0?'+':v<0?'−':''
+ const fmtN=v=>Number(v.toFixed(1)).toString()
+ const describe=m=>Object.entries(m).map(([k,v])=>stat(k)+' '+plus(v)+Math.abs(v)+(k[0]==='×'||k.endsWith('%')?'%':'')).join('、')
+ function read(raw){
+  const picks=Object.create(null)
+  for(const [k,v] of Object.entries(raw?.picks||{}).slice(0,800))if(k.length<240&&Number.isInteger(v)&&v>=-1&&v<50)picks[k]=v
+  const custom=(Array.isArray(raw?.custom)?raw.custom:[]).filter(x=>typeof x?.src==='string'&&x.src.length<200&&allowed.has(x.k)&&Number.isFinite(x.val)&&Math.abs(x.val)<=1e7&&x.val!==0&&Number.isFinite(x.sec)&&x.sec>=0&&x.sec<=3600).slice(0,180).map(({src,k,val,sec,start,off})=>({src,k,val,sec,start:!!start,off:!!off}))
+  return {picks,custom,opening:!!raw?.opening,elapsed:Number.isFinite(raw?.elapsed)?Math.min(3600,Math.max(0,raw.elapsed)):0}
+ }
+ function collect(a){
+  const cfg=read(d.combat),groups=[],sources=new Map(),h=d.hero
+  function source(t,n,detail=''){
+   const key=t+'|'+n
+   if(!n||sources.has(key))return
+   const entry={key,t,n,detail}
+   sources.set(key,entry)
+   function effect(label,trigger,sec,mods,opts={}){
+    const ways=Array.isArray(mods)?mods:[['',mods]]
+    const id=key+'|'+label
+    const chosen=cfg.picks[id]??(opts.ref?-1:0)
+    const pick=chosen<ways.length?chosen:0
+    groups.push({...entry,...opts,id,label,trigger,sec,ways,pick,mods:ways[Math.max(0,pick)][1]})
+   }
+   const S=n.replace(/[．・]/g,'·')
+   const cast={mutex:'施放中'}
+   const count=(max,f)=>Array.from({length:max},(_,i)=>[max-i+' 層',f(max-i)])
+   if(t==='技能'){
+    if(d.buff.增傷&&[S,S+'·悟'].includes(d.buff.名稱.replace(/（.*?）/g,'').trim()))effect('木樁自訂增益','沿用自訂增傷，不套用平均覆蓋率',0,{'增傷%':d.buff.增傷})
+    else if(S==='清泉'||S==='清泉·悟')effect('清泉·悟','副本設定的 53 級參考值',0,{'增傷%':1.2},{ref:true})
+    switch(S){
+     case '無盡·滅':case '無盡·寂滅':effect('護身','施放後',S==='無盡·滅'?3:2,{'傷害減免%':30});break
+     case '無盡·閃':
+      effect('逐夢','位移後',5,{'×移動速度':35})
+      effect('疾風減傷','出招後提前解除',5,{'傷害減免%':20})
+      if(a.競技天賦?.[1])effect('疾風·戰','下次施放技能',8,{'流派技能傷害%':4},{mutex:'疾風或掠影'})
+      break
+     case '逐影同塵':effect('解控','施放後',0,{'傷害減免%':30});break
+     case '汐海遙歌':effect('護身','技能生效期間',0,{'傷害減免%':15});break
+     case '月輪':case '月輪·漫天':effect('月佑','施放漫天時',0,{格擋:305},cast);break
+     case '百裂千擊':case '百裂千擊·連擊':
+      effect('極意','極意期間施放',S.includes('連擊')?1.26:2.15,{格擋:350,...(a.副本天賦?.[3]?{'首領克制%':15,'首領抵禦%':20}:{})},cast);break
+     case '碧血丹青':effect('亂舞','亂舞期間',0,{格擋:1220},cast);break
+     case '夢隱':
+      effect('隱身','53 級舊紀錄，現版時間與移速待核',4,{'傷害減免%':40,'×移動速度':70},{ref:true});break
+     case '影攝魂·遁':
+      effect('影遁','對玩家，出招時解除',15,{'格擋比例%':50,'輕功回復速度%':100},cast)
+      effect('餘勢','對玩家，最長影遁加解除後 2 秒',17,{'流派抵禦%':45,'遠程抗性%':40});break
+     case '入夢之光':case '入夢·掠影步':
+      if(a.競技天賦?.[0]||S==='入夢·掠影步'){
+       effect('掠影','每驅散 1 個效果增加 1%',8,count(4,l=>({'增傷%':l})),{mutex:'疾風或掠影'})
+       effect('掠影步','施放後',5,{'輕功回復速度%':30})
+      }break
+     case '碎影':case '碎影·斬':if(a.競技天賦?.[2])effect('霜魄','翻滾期間',0,[['一般',{'傷害減免%':15}],['擋下強控',{'傷害減免%':30}]],cast);break
+     case '影攝魂':if(a.通用進階?.[3])effect('反照','架刀彈反怪物，減傷量上限為氣血 40%',0,{'傷害減免%':30},cast);break
+    }
+   }else if(t==='內功'){
+    switch(n){
+     case '逢虛':effect('入戰','滿級參考',0,healing()?{攻擊:1000,治療強度:2995.2}:{攻擊:1000,元素攻擊:640},{start:true,ref:healing()});break
+     case '汲川':effect('會傷','進入戰鬥',0,{'會心傷害%':7.2},{start:true});break
+     case '破戟':effect('攻勢','攻擊時擇一，按常駐值的 3.5%',0,[['攻擊上限 1400',{攻擊:+Math.min((a.最小攻擊+a.最大攻擊)*.0175,1400).toFixed(6)}],['元素上限 875',{元素攻擊:+Math.min(a.元素攻擊*.035,875).toFixed(6)}]]);break
+     case '破霄摧星':effect('破霄','施放技能時機率觸發',0,{會心:1800});break
+     case '嘯淩雲':effect('怪物克制','觸發後，冷卻 12 秒',12,{'首領克制%':5.5,'建築克制%':5.5});break
+     case '日月兩儀':effect('副本增傷','舊版副本效果',0,[['一般',{'增傷%':5}],['靈韻',{'增傷%':7.5}]],{ref:true});break
+     case '暗棘':effect('背擊','初始峰值，3 秒內衰減，曲線待核',3,{'×攻擊':12},{ref:true,peak:true});break
+     case '束魂':effect('擊敗','擊敗玩家，不疊加',5,{'增傷%':4},{ref:true});break
+     case '殘陽引':effect('殘血','依氣血擇一',0,[['低於 60%',{'×攻擊':3}],['低於 20%',{'×攻擊':10}]],{ref:true});break
+     case '止水訣':effect('殘血','僅計額外層數',0,count(3,l=>({'傷害減免%':l*2})),{ref:true});break
+     case '楚狂歌':effect('群戰','每名附近敵對玩家 1 層，常駐另計',0,count(4,l=>({'增傷%':l})),{ref:true});break
+    }
+   }else if(t==='特質'){
+    switch(n){
+     case '龍泉鳴':effect('破抗','觸發後',15,{'忽視防禦%':8,'忽視全元素抗性%':8});break
+     case '龍泉聽濤':effect('換劍','切換長劍或重劍，技能增強量待核',0,{'忽視減傷%':5});break
+     case '丹焰凝冰':case '冰焰鳴決':
+      if(h.job==='神相'||n==='冰焰鳴決'){
+       effect('琴意','本門兩種狀態擇一',25,[['熾熱',{'×攻擊':8,'×元素攻擊':8}],['極寒',{'內外功減傷%':12}]],{mutex:'琴意'})
+      }else{
+       effect('潛學','攻擊分支觸發',8,{'×攻擊':6,'×元素攻擊':6},{mutex:'丹焰分支'})
+       effect('條件減傷','檔案 915677 的防禦分支，條件待核',0,{'傷害減免%':10},{mutex:'丹焰分支',ref:true})
+      }
+      break
+     case '穿雲滅':effect('命中優勢','命中高於敵方格擋，分組待核',0,[['輸出 2 或 3',{'×會心':3,'技能增強%':2}],['輸出 1',{'×會心':6,'技能增強%':4}]],{ref:true});break
+     case '麟佑':effect('護盾','護盾存在時，檔案 923815 配對待核',0,[['一般',{'增傷%':5}],['狀態 641112',{'傷害減免%':8}]],{ref:true});break
+     case '金鼓博徒':effect('擊敗','擊敗玩家，分數與階數擇一',0,[2.55,3.75,2.805,4.125].map((v,i)=>[(i>1?'任一 > 28':'皆 ≤ 28')+(i%2?' · 進階':' · 0 階'),{'流派克制%':v,'流派抵禦%':v}]),{ref:true});break
+     case '混元一氣':effect('反擊','攬雀尾反擊成功，分支待核',0,[6,7].flatMap(p=>[0,30].map(v=>[(p===7?'門派 4':'其他門派')+(v?' · 進階':' · 0 階'),{'×攻擊':p,攻擊:v}])),{ref:true});break
+    }
+   }else if(t==='周天'){
+    const z=d.zhou[n[0]],high=z===3
+    if(n[0]==='金'){
+     effect('會傷','攻擊觸發，冷卻 20 秒',8,{'會心傷害%':high?27:20})
+    }else if(n[0]==='火'&&high)effect('疊層','每 5 秒增加 1 層',0,count(5,l=>({'增傷%':l,'治療效果%':l})))
+    else if(n[0]==='水'){
+     effect('受控',high?'被控制時':'被強控時',0,{'傷害減免%':high?15:12})
+     if(high)effect('五維','施放技能觸發，冷卻 15 秒',9,Object.fromEntries(Object.keys(observed).flatMap(k=>[[k,20],['×'+k,10]])))
+    }else if(n[0]==='土'){
+     effect('土盾','每 12 秒獲得，未扣除吸收量',0,{護盾:+(a.氣血上限*(high?.06:.04)).toFixed(4)})
+     if(high)effect('反守','受擊觸發，冷卻 20 秒',12,{'×防禦':15,'×破防':10,'×破盾':10})
+    }
+   }
+  }
+  for(const raw of h.skills.filter(equipped))source('技能',commonName(liveBranch(raw).name.trim()))
+  for(const t of ['內功','特質'])for(const raw of h.load[t].filter(equipped)){
+   const info=training.named(t,raw.name)
+   source(t,info?.n||raw.name.trim(),info?.a)
+  }
+  for(const s of specialsFor(h.job))source('技能',s.name,s.desc)
+  for(const k of elements)if(d.zhou[k]>=2)source('周天',k+'周天 · '+d.zhou[k]+' 階',zhouText(k,d.zhou[k]).slice(1).join(''))
+  if(a.極影協襲){
+   const entry=[...sources.values()].find(x=>x.t==='技能'&&isRuin(x.n))||sources.get('技能|影攝魂')
+   if(entry)groups.push({...entry,id:entry.key+'|極影',label:'極影協襲',trigger:'殘影同步期間，僅計一次',sec:0,mods:{'增傷%':5,'傷害減免%':20},ways:[['',{'增傷%':5,'傷害減免%':20}]],pick:cfg.picks[entry.key+'|極影']===-1?-1:0})
+  }
+  cfg.custom.forEach((x,i)=>{
+   const entry=sources.get(x.src)
+   if(!entry)return
+   const mods={[x.k]:x.val}
+   groups.push({...entry,id:'manual'+i,manual:i,label:'自訂',trigger:x.start?'入戰即生效':'條件觸發',sec:x.sec,mods,ways:[['',mods]],pick:x.off?-1:0,start:x.start})
+  })
+  // 先確定互斥選項，再判斷秒數。某一招到期時，不會自動施放另一招。
+  const selected=new Map()
+  for(const e of groups)if(e.mutex&&e.pick>=0&&(!selected.has(e.mutex)||cfg.picks[e.id]>=0))selected.set(e.mutex,e)
+  for(const e of groups){
+   const blocked=e.mutex&&selected.has(e.mutex)&&selected.get(e.mutex)!==e
+   if(blocked)e.pick=-1
+   e.reason=blocked?'互斥':e.pick<0?'未勾選':cfg.opening&&!e.start?'尚未觸發':e.sec&&cfg.elapsed>=e.sec?'已結束':e.peak&&cfg.elapsed>0?'衰減待核':''
+  }
+  return {cfg,groups,sources:[...sources.values()]}
+ }
+ function calculate(a,groups){
+  const b={...a},fixed={},pct={}
+  function inc(k,v,rate=false){
+   if(k==='攻擊'){inc('最小攻擊',v,rate);inc('最大攻擊',v,rate);return}
+   const pair=pairs.find(r=>r[0]===k)
+   if(pair){for(const key of pair.slice(1))inc(key,v,rate);return}
+   const bucket=rate?pct:fixed
+   bucket[k]=(bucket[k]||0)+v
+  }
+  for(const e of groups)if(!e.reason)for(const [k,v] of Object.entries(e.mods))inc(k.replace(/^×/,''),v,k.startsWith('×'))
+  const delta=k=>(fixed[k]||0)+(a[k]||0)*(pct[k]||0)/100
+  for(const k of Object.keys(observed))if(k!==unused(d.hero.job)&&delta(k))for(const [key,v] of gains(k,delta(k)))inc(key,v)
+  for(const k of new Set([...Object.keys(fixed),...Object.keys(pct)]))b[k]=(a[k]||0)+delta(k)
+  for(const [key,x,y]of pairs)b[key]=(b[x]+b[y])/2
+  return b
+ }
+ function snapshot(a=total()){
+  const data=collect(a)
+  const b=calculate(a,data.groups)
+  const active=data.groups.filter(x=>!x.reason)
+  const value=(o,k)=>k==='攻擊'?(o.最小攻擊+o.最大攻擊)/2:o[k]||0
+  const rows=['攻擊',...statGroups.flatMap(r=>r[1])].map(k=>{
+   const start=value(a,k),end=value(b,k)
+   return {k,start,end,delta:end-start,changed:Math.abs(end-start)>1e-8}
+  })
+  return {...data,a,b,active,rows}
+ }
+ const nice=(v,k)=>fmtN(v)+(k.endsWith('%')?'%':'')
+ const stripRow=({k,start,end,delta,changed})=>'<div class="cbRow'+(changed?' cbUp':'')+'" data-combat-key="'+k+'"><span>'+stat(k)+'</span><span>'+nice(start,k)+'</span><strong>'+nice(end,k)+'</strong><span class="'+(delta<0?'cbNeg':'')+'">'+(changed?plus(delta)+(Math.abs(delta)<.05?'＜0.1':nice(Math.abs(delta),k)):'—')+'</span></div>'
+ const head='<div class="cbRow cbHead"><span>屬性</span><span>常駐</span><span>入戰</span><span>增減</span></div>'
+ const modebar=cfg=>'<div class="cbModes"><button data-cb="full" aria-pressed="'+!cfg.opening+'">全觸發</button><button data-cb="start" aria-pressed="'+cfg.opening+'">剛入戰</button></div>'
+ const time=x=>x.sec?x.sec+' 秒':x.start?'入戰期間':'依狀態'
+ const chips=active=>active.length?'<div class="cbChips">'+unique(active.map(e=>e.n)).map(n=>'<span>'+esc(n)+'</span>').join('')+'</div>':'<p class="cbNone">目前沒有生效中的限時加成，入戰值與常駐值相同。</p>'
+ let expanded=false
+ function paint(a){
+  const box=$('battlePanel')
+  if(!box)return
+  const {cfg,active,groups,rows}=snapshot(a)
+  const changed=rows.filter(r=>r.changed)
+  const keys=['攻擊','會心','會心傷害%','破防','元素攻擊',healing()?'治療強度':'命中','氣血上限','外功防禦','內功防禦','傷害減免%']
+  const focus=[...changed,...keys.map(k=>rows.find(r=>r.k===k)).filter(r=>!r.changed)].slice(0,Math.max(9,changed.length))
+  const top=box.querySelector('.cbList')?.scrollTop||0
+  box.innerHTML='<div class="cbTop"><h2>入戰屬性</h2>'+modebar(cfg)+'</div><div class="cbSummary" aria-live="polite">'+(cfg.elapsed?'觸發後 '+cfg.elapsed+' 秒':'當下數值')+'　·　'+active.length+' 項生效　·　'+changed.length+' 項變動'+(expanded||changed.length>9?'　↕ 滑動查看':'')+'</div>'+head+
+   '<div class="cbList" tabindex="0" aria-label="入戰屬性對照">'+(expanded?statGroups.map(([label,keys],i)=>'<div class="cbSection">'+label+'</div>'+(i===1?stripRow(rows[0]):'')+keys.map(k=>stripRow(rows.find(r=>r.k===k))).join('')).join(''):focus.map(stripRow).join(''))+'</div>'+
+   '<div class="cbActions"><button data-cb="expand" aria-expanded="'+expanded+'">'+(expanded?'重點屬性':'全部屬性')+'</button><button data-cb="edit" class="primary">增益設定 · '+groups.length+'</button></div>'+
+   chips(active)+'<small>依已攜帶配置試算，未確認數值不自動加入。</small>'
+  box.querySelector('.cbList').scrollTop=top
+ }
+ const modal=$('combatDialog')
+ modal.onclose=()=>{if(!modal.open)modal.replaceChildren()}
+ const help='全觸發假設已滿足勾選的條件，互斥效果只選一項。剛入戰只算入戰即生效的增益。參考值預設關閉。'
+ function editor(keep=false){
+  const {cfg,sources,groups,active,rows}=snapshot()
+  const scroll=keep?modal.scrollTop:0,prev=keep?modal.querySelector('#cbSource')?.value:''
+  const details=keep?[...modal.querySelectorAll('details[open]')].map(x=>x.id):[]
+  const miss=sources.filter(s=>!groups.some(x=>x.key===s.key))
+  const card=(e,i)=>{
+   const on=!e.reason,opt=e.ways[Math.max(e.pick,0)]
+   const icon=sojPics.get(e.t,e.n,d.hero.job)
+   return '<div class="cbCard'+(on?' cbOn':'')+'"><label class="cbCheck"><input type="checkbox" data-effect="'+i+'" aria-label="'+esc(e.n+' '+e.label)+'" '+(e.pick>=0?'checked':'')+'>'+icon+'<span>'+esc(e.n)+' · '+esc(e.label)+'</span></label>'+
+   '<div class="cbMeta">'+esc([e.trigger,time(e),e.ref?'參考值':'',e.mutex?'互斥 · '+e.mutex:''].filter(Boolean).join('　／　'))+'</div>'+
+   '<div class="cbValue">'+esc(describe(e.mods))+'</div><div class="cbBottom">'+(e.ways.length>1?'<select aria-label="'+esc(e.n+' 分支')+'" data-branch="'+i+'">'+e.ways.map((w,j)=>'<option value="'+j+'" '+(w===opt?'selected':'')+'>'+esc(w[0])+'</option>').join('')+'</select>':'')+
+   '<small>'+(on?'生效中':e.reason)+'</small>'+(e.manual!=null?'<button data-cb="remove" data-index="'+e.manual+'">移除</button>':'')+'</div></div>'
+  }
+  modal.innerHTML='<div class="cbTop cbSticky"><h2 id="cbTitle">入戰增益</h2><button data-cb="close">完成</button></div>'+
+   '<p>'+help+'</p><div class="cbTop">'+modebar(cfg)+'<label class="cbTime">觸發後 <input type="number" id="cbTime" min="0" max="3600" step="0.1" value="'+cfg.elapsed+'"> 秒</label></div>'+
+   '<small>假設同時觸發一次。到期即移除，不自動刷新。未標秒數的效果由勾選控制。</small>'+
+   '<div class="cbMini" aria-live="polite"><strong>'+active.length+' 項生效</strong>'+rows.filter(r=>r.changed).map(r=>'<span>'+stat(r.k)+' '+nice(r.end,r.k)+'</span>').join('')+'</div>'+
+   '<div class="cbActions"><button data-cb="all">套用已知效果</button><button data-cb="clear">全部關閉</button><button data-cb="addView">＋ 自訂增益</button></div>'+
+   ['技能','內功','特質','周天'].map(t=>{
+    const set=groups.filter(e=>e.t===t)
+    return set.length?'<h3>'+t+'　'+set.filter(e=>!e.reason).length+' / '+set.length+'</h3><div class="cbCards">'+set.map(e=>card(e,groups.indexOf(e))).join('')+'</div>':''
+   }).join('')+
+   (miss.length?'<details id="cbMissing"><summary>未套用限時數值 · '+miss.length+' 個來源</summary><p>常駐詞條、單招倍率、對敵減益和未核實的加成不列入。可依遊戲提示補上限時數值。</p>'+miss.map(e=>'<div class="cbMissing"><button data-cb="supply" data-src="'+esc(e.key)+'">補值</button>'+esc(e.t+' · '+e.n)+'<small>'+esc(e.detail||'沒有已核對的自身限時屬性。')+'</small></div>').join('')+'</details>':'')+
+   '<details id="cbCustom"><summary>自訂限時增益</summary><p>只填尚未計入的數值。若要取代現有增益，請先取消勾選原效果。來源卸下後停止套用，重新裝備時恢復。</p>'+
+   '<form id="cbForm"><label>來源<select id="cbSource" required>'+sources.map(e=>'<option value="'+esc(e.key)+'" '+(e.key===prev?'selected':'')+'>'+esc(e.t+' · '+e.n)+'</option>').join('')+'</select></label>'+
+   '<label>屬性<select id="cbKey">'+[flat,scale].map((keys,i)=>'<optgroup label="'+(i?'按常駐值提高百分比':'增加點數或百分點')+'">'+keys.map(k=>'<option value="'+k+'">'+stat(k)+(k.startsWith('×')?'（%）':k.endsWith('%')?'（百分點）':'（點）')+'</option>').join('')+'</optgroup>').join('')+'</select></label>'+
+   '<label>增減量<input id="cbVal" required type="number" min="-10000000" max="10000000" step="any" placeholder="例 5 或 -5"></label><label>持續秒數<input id="cbSec" type="number" min="0" max="3600" step="any" placeholder="空白為依狀態"></label><label class="cbCheck"><input id="cbStart" type="checkbox">入戰即生效</label><button class="primary" '+(sources.length?'':'disabled')+'>加入增益</button></form><small id="cbError" role="alert"></small></details>'+
+   '<small>常駐值取自角色面板。相同屬性的百分比增幅相加後乘以常駐值，再加固定點數。會傷、減傷等比例按百分點加總，僅供比較，不等於最終傷害。此處不更動木樁、裝備或常駐面板。</small>'
+  details.forEach(id=>{if($(id))$(id).open=true})
+  modal.scrollTop=scroll
+ }
+ function commit(cfg){
+  d.combat=read(cfg)
+  save();paint(total())
+  if(modal.open)editor(true)
+ }
+ function setChoice(groups,cfg,e,i){
+  if(e.manual!=null)cfg.custom[e.manual].off=i<0
+  else cfg.picks[e.id]=i
+  if(e.mutex)for(const other of groups)if(other!==e&&other.mutex===e.mutex)cfg.picks[other.id]=-1
+ }
+ modal.onchange=ev=>{
+  const el=ev.target,{groups,cfg}=snapshot()
+  if(el.id==='cbTime'){
+   cfg.elapsed=Math.max(0,Math.min(3600,el.valueAsNumber||0))
+   commit(cfg);return
+  }
+  const idx=el.dataset.effect??el.dataset.branch
+  if(idx==null)return
+  const e=groups[idx]
+  const i=el.tagName==='SELECT'?+el.value:el.checked?+(el.closest('.cbCard').querySelector('select')?.value||0):-1
+  setChoice(groups,cfg,e,i)
+  if(i>=0&&!e.start)cfg.opening=false
+  commit(cfg)
+  modal.querySelector('[data-'+(el.tagName==='SELECT'?'branch':'effect')+'="'+idx+'"]')?.focus({preventScroll:true})
+ }
+ modal.onsubmit=ev=>{
+  ev.preventDefault()
+  const {cfg,sources}=snapshot(),val=$('cbVal').valueAsNumber,src=$('cbSource').value,k=$('cbKey').value
+  if(!val||cfg.custom.length>=180||!sources.some(r=>r.key===src)){$('cbError').textContent=!val?'請輸入非零的增減量。':'請先移除不使用的增益。';return}
+  const start=$('cbStart').checked,sec=+$('cbSec').value
+  cfg.custom.push({src,k,val,sec,start});if(!start)cfg.opening=false
+  if(sec&&cfg.elapsed>=sec)cfg.elapsed=0
+  commit(cfg)
+  modal.querySelector('[data-index="'+(cfg.custom.length-1)+'"]')?.closest('.cbCard').scrollIntoView({block:'center'})
+ }
+ function action(b){
+  const cmd=b.dataset.cb
+  if(cmd==='jump'){
+   if(tab!==0||mode!=='主要屬性'){mode='主要屬性';chooseTab(0)}
+   $('battlePanel').scrollIntoView({block:'start'});$('battlePanel').focus({preventScroll:true});return
+  }
+  if(cmd==='expand'){expanded=!expanded;paint(total());return}
+  if(cmd==='edit'){editor();modal.showModal();modal.scrollTop=0;return}
+  if(cmd==='close'){modal.close();return}
+  if(cmd==='supply'||cmd==='addView'){
+   $('cbCustom').open=true
+   if(cmd==='supply')$('cbSource').value=b.dataset.src
+   $('cbCustom').scrollIntoView({block:'center'});$('cbSource').focus({preventScroll:true});return
+  }
+  const {groups,cfg}=snapshot()
+  if(cmd==='remove')cfg.custom.splice(+b.dataset.index,1)
+  if(cmd==='clear')for(const e of groups)setChoice(groups,cfg,e,-1)
+  if(cmd==='all'){
+   cfg.opening=false;cfg.elapsed=0
+   for(const e of groups)if(e.manual==null)delete cfg.picks[e.id];else cfg.custom[e.manual].off=false
+  }
+  if(cmd==='start'||cmd==='full'){cfg.opening=cmd==='start';cfg.elapsed=0}
+  commit(cfg)
+ }
+ return {read,action,snapshot,paint}
+})()
+
 function overview(){
  const attack=attackKey(d.hero.job)
  function block(title,keys){
@@ -3259,7 +3623,7 @@ function home(){
  if(healing())basicKeys[basicKeys.indexOf('副本進攻能力')]='副本治療能力'
  if(guard)basicKeys[basicKeys.indexOf('副本進攻能力')]='防守能力'
  if(d.hero.job==='血河')basicKeys.splice(1,0,'不屈')
- return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。詳細屬性可展開攻擊與怪物克制。斜線分隔點數與百分比，未提供的攻擊區間顯示「—」。'+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位選擇裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',['攻擊區間',...(healing()?['治療強度']:[]),...split('命中 會心 會心率% 會心傷害% 流派技能傷害% 流派技能冷卻縮減% 治療效果% 受到治療% 破盾 元素攻擊 控制增強 流派克制 怪物克制 技巧克制 忽視元素抗性 破防 技能增強 增傷%')])+statPanel('♢　防禦',split('防禦 格擋 會心抗性 會心防禦% 氣盾 元素抗性 控制抗性 流派抵禦 怪物抵禦 首領抵禦 傷害減免% 技能減免 技能傷害減免%')):overview())+'</div>'+baiView(d.hero.load.裝備)+bondView(d.hero.load.裝備)+'<p>總評包含強化套裝、周天與已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職後不相容的技能會移到未裝備清單，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p><small>空裝已含化境精通的氣血上限 +1,600、攻擊 +30，無須另加。</small></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.filter(equipped).length+' 項',rotation(),'moves')+specialPanel()+fold('武韻 · 星樞羅盤',starMap(),'wuyun')+practice()+settings()
+ return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。詳細屬性可展開攻擊與怪物克制。斜線分隔點數與百分比，未提供的攻擊區間顯示「—」。'+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位選擇裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',['攻擊區間',...(healing()?['治療強度']:[]),...split('命中 會心 會心率% 會心傷害% 流派技能傷害% 流派技能冷卻縮減% 治療效果% 受到治療% 破盾 元素攻擊 控制增強 流派克制 怪物克制 技巧克制 忽視元素抗性 破防 技能增強 增傷%')])+statPanel('♢　防禦',split('防禦 格擋 會心抗性 會心防禦% 氣盾 元素抗性 控制抗性 流派抵禦 怪物抵禦 首領抵禦 傷害減免% 技能減免 技能傷害減免%')):overview()+'<section id="battlePanel" tabindex="-1" aria-label="入戰屬性試算"></section>')+'</div>'+baiView(d.hero.load.裝備)+bondView(d.hero.load.裝備)+'<p>總評包含強化套裝、周天與已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職後不相容的技能會移到未裝備清單，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p><small>空裝已含化境精通的氣血上限 +1,600、攻擊 +30，無須另加。</small></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.filter(equipped).length+' 項',rotation(),'moves')+specialPanel()+fold('武韻 · 星樞羅盤',starMap(),'wuyun')+practice()+settings()
 }
 const dreamForms=[
  {name:'百裂千擊',label:'一般',rate:609,damage:281155,time:2.15,cd:5.82},
@@ -3724,6 +4088,7 @@ function refresh(){
   const html=skillStatus(el.dataset.special||liveBranch(d.hero.skills[el.dataset.skillState]).name)
   if(el.innerHTML!==html)el.innerHTML=html
  })
+ combat.paint(a)
  $('rating').textContent=fmt(a.總評)
  for(const key of Object.keys(observed)){
   const n=d.hero.points[key]
@@ -3767,7 +4132,7 @@ function render(preserve=true){
  })):[]
  let opened=preserve?[...document.querySelectorAll('details[open]')].map(x=>x.id):[]
  ensureDuel()
- $('nav').innerHTML=[0,5,6,8,7,1,2,3,4].map(i=>btn(tabs[i],'tab:'+i,tab===i?'active':'')).join('')
+ $('nav').innerHTML=[0,5,6,8,7,1,2,3,4].map(i=>btn(tabs[i],'tab:'+i,tab===i?'active':'')+(i===0?'<button data-cb="jump">入戰屬性</button>':'')).join('')
  if(tab===8){$('page').innerHTML=mobile10.page();return}
  if(tab===7){$('page').innerHTML='<div id="pcPage"></div>';sojPics.mount($('pcPage'));return}
  if(tab===6){training.open();return}
@@ -3870,6 +4235,9 @@ function update(e){
 $('page').oninput=e=>{if(e.target.tagName==='INPUT')update(e)}
 $('page').onchange=update
 document.onclick=e=>{
+ const cb=e.target.closest('[data-cb]')
+ if(cb)return combat.action(cb)
+ if(e.target.closest('#combatDialog'))return
  const pick93=e.target.closest('[data-put93]')
  if(pick93)return put93(pick93)
  if(training.action(e))return
@@ -4045,6 +4413,7 @@ $('file').onchange=async e=>{
  try{
  if(f.size>2000000)throw Error()
  let x=JSON.parse(await f.text()),v=safe(migrate(x),fresh())
+ v.combat=combat.read(x.combat)
  if(v.version!==3||!schools.includes(v.hero.job)||!schools.includes(v.enemy.job)||!v.hero.skills.length||v.gems.length!==2||v.gems.some(g=>g.lines.length!==8||!Number.isInteger(g.lv)||g.lv<1||g.lv>25)||!['攜帶技能',...Object.keys(book)].includes(v.group)||!['額外加入',...array(6,i=>'第 '+(i+1)+' 格')].includes(v.replace))throw Error()
  for(let k of Object.keys(x.manual))if(k.startsWith('m:'))v.manual[k]=safe(x.manual[k],move())
  for(let w of ['hero','enemy'])if(v[w].load.內功.length!==6||v[w].load.裝備.length!==12)throw Error()
@@ -4065,7 +4434,7 @@ $('file').onchange=async e=>{
  }catch{d=prev;chooseTab(0);alert('無法讀取，請使用本頁匯出的角色配置 JSON。')}
 }
 render()
-function openDataTab(){if(location.hash==='#android')chooseTab(8);else if(location.hash==='#icons')chooseTab(7)}
+function openDataTab(){if(location.hash==='#combat')combat.action({dataset:{cb:'jump'}});else if(location.hash==='#android')chooseTab(8);else if(location.hash==='#icons')chooseTab(7)}
 openDataTab();window.addEventListener('hashchange',openDataTab)
 function focusCompass(){
  if(typeof location==='undefined'||location.hash!=='#wuyun')return
