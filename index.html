@@ -1112,6 +1112,10 @@ const studyOwners=new Map(Object.entries(study).flatMap(([job,names])=>names.spl
 function borrowed(n,job=d.hero.job){return studyOwners.has(n)&&studyOwners.get(n)!==job}
 const files53={"燼海焚蓮": [964513, ["火・尺闕路徑　外功均攻 × 0.968 ＋ N[1] ＋ 火元素值 × 0.968", "火・尺闕路徑　內功均攻 × 0.968 ＋ N[2] ＋ 火元素值 × 0.968", "火・尺闕終點五段　外功均攻 × 5.72 ＋ N[3] ＋ 火元素值 × 5.72", "火・尺闕終點五段　內功均攻 × 5.72 ＋ N[4] ＋ 火元素值 × 5.72", "火・衝刺挑擊　外功均攻 × 2.2 ＋ N[5] ＋ 火元素值 × 2.2", "火・衝刺挑擊　內功均攻 × 2.2 ＋ N[6] ＋ 火元素值 × 2.2", "火・火蓮爆炸　外功均攻 × 4.84 ＋ N[7] ＋ 火元素值 × 4.84", "火・火蓮爆炸　內功均攻 × 4.84 ＋ N[8] ＋ 火元素值 × 4.84"]],"天遁白虹": [963056, ["雷・劍陣每段　外功均攻 × 0.891 ＋ N[1] ＋ 雷元素值 × 0.891", "雷・劍陣每段　內功均攻 × 0.891 ＋ N[2] ＋ 雷元素值 × 0.891", "雷・終結　外功均攻 × 4.8708 ＋ N[3] ＋ 雷元素值 × 4.8708", "雷・終結　內功均攻 × 4.8708 ＋ N[4] ＋ 雷元素值 × 4.8708"]],"鋒徹寒淵": [964001, ["冰・一段　外功均攻 × 3.3 ＋ N[1] ＋ 冰元素值 × 3.3", "冰・一段　內功均攻 × 3.3 ＋ N[2] ＋ 冰元素值 × 3.3", "冰・二段　外功均攻 × 4.4 ＋ N[3] ＋ 冰元素值 × 4.4", "冰・二段　內功均攻 × 4.4 ＋ N[4] ＋ 冰元素值 × 4.4", "冰・三段　外功均攻 × 5.5 ＋ N[5] ＋ 冰元素值 × 5.5", "冰・三段　內功均攻 × 5.5 ＋ N[6] ＋ 冰元素值 × 5.5"]],"蒼冥無晝": [961111, ["雷・箭雨　外功均攻 × 0.754504347826 ＋ N[1] ＋ 雷元素值 × 0.754504347826", "雷・箭雨　內功均攻 × 0.754504347826 ＋ N[2] ＋ 雷元素值 × 0.754504347826", "雷・雷霆之怒　外功均攻 × 5.104 ＋ N[3] ＋ 雷元素值 × 5.104", "雷・雷霆之怒　內功均攻 × 5.104 ＋ N[4] ＋ 雷元素值 × 5.104", "雷・雷電之罰　外功均攻 × 0.5104 ＋ N[5] ＋ 雷元素值 × 0.5104", "雷・雷電之罰　內功均攻 × 0.5104 ＋ N[6] ＋ 雷元素值 × 0.5104"]],"百裂千擊": [911040, ["金・格1　外功均攻 × 6.08652 ＋ N[1] × 0.6996 ＋ 元素值 × 6.08652 ＋ N[2] × 5.38692", "金・格2　外功均攻 × 4.12764 ＋ N[3] × 0.6996 ＋ 元素值 × 4.12764 ＋ N[4] × 3.42804"]], "荊軻現匕": [911060, ["金・格1　外功均攻 × 2.739 ＋ N[1] × 2.739 ＋ 元素值 × 2.739"]], "剎那": [911080, ["金・格1　外功均攻 × 1.8 ＋ N[1] ＋ 元素值 × 1.8"]], "月輪": [911100, ["金・格1　外功均攻 × 0.8625 ＋ N[1] ＋ 元素值 × 0.8625", "金・格2　外功均攻 × 3.312 ＋ N[2] ＋ 元素值 × 3.312 ＋ N[3] × 4"]], "無盡·滅": [911120, ["金・格1　外功均攻 × 2.76 ＋ N[1] ＋ 元素值 × 2.76"]], "無盡·絕": [911160, ["金・格1　外功均攻 × 1.8025194 ＋ N[1] × 1.8025194 ＋ 元素值 × 1.8025194", "金・格2　外功均攻 × 2.6679246 ＋ N[2] × 2.6679246 ＋ 元素值 × 2.6679246", "金・格3　外功均攻 × 3.2681814 ＋ N[3] × 3.2681814 ＋ 元素值 × 3.2681814"]], "影攝魂": [911180, ["金・格1　外功均攻 × 1.5 ＋ N[1] ＋ 元素值 × 1.5"]], "流星追月": [911220, ["金・格1　外功均攻 × 1.5 ＋ N[1] ＋ 元素值 × 1.5"]], "荊軻·影絕": [911240, ["金・格1　外功均攻 × 6.732 ＋ N[1] × 0.9504 ＋ 元素值 × 6.732 ＋ N[2] × 0.9504 ＋ N[3] × 0.9504 ＋ N[4] × 0.9504 ＋ N[5] × 0.9504 ＋ N[6] × 1.98"]], "追魂": [911310, ["金・格1　外功均攻 × 2.4 ＋ N[1] ＋ 元素值 × 2.4", "金・格3　外功均攻 × 4.8 ＋ N[2] ＋ 元素值 × 4.8"]], "入夢之光": [911330, ["金・格1　外功均攻 × 1.65 ＋ N[1] × 1.65 ＋ 元素值 × 1.65", "金・格5　外功均攻 × 3.465 ＋ N[4] × 3.465 ＋ 元素值 × 3.465"]], "無盡·寂滅": [911600, ["金・格1　外功均攻 × 2.76 ＋ N[1] ＋ 元素值 × 2.76", "金・格7　外功均攻 × 4.2 ＋ N[2] ＋ 元素值 × 4.2", "金・格8　外功均攻 × 6.6 ＋ N[3] ＋ 元素值 × 6.6"]], "金剛鐵壁": [912710, ["土・格1　外功均攻 × 2.9796 ＋ N[1] ＋ 元素值 × 2.9796", "土・格1　內功均攻 × 2.9796 ＋ N[2] ＋ 元素值 × 2.9796"]], "七擒索": [913810, ["風・格1　外功均攻 × 0.414 ＋ N[1] ＋ 元素值 × 0.414", "風・格2　外功均攻 × 2.3 ＋ N[2] ＋ 元素值 × 2.3 ＋ N[3]"]], "蛟龍震海": [914807, ["火・格1　外功均攻 × 0.402246 ＋ N[1] ＋ 元素值 × 0.402246", "火・格1　內功均攻 × 0.402246 ＋ N[2] ＋ 元素值 × 0.402246", "火・格2　外功均攻 × 1.370616 ＋ N[3] ＋ 元素值 × 1.370616", "火・格2　內功均攻 × 1.370616 ＋ N[4] ＋ 元素值 × 1.370616"]], "高山流水": [915480, ["火・格1　外功均攻 × 1.04 ＋ N[1] × 1.04 ＋ 元素值 × 1.04", "火・格1　內功均攻 × 1.04 ＋ N[2] × 1.04 ＋ 元素值 × 1.04", "火・格2　外功均攻 × 1.04 ＋ N[3] × 1.04 ＋ 元素值 × 1.04", "火・格2　內功均攻 × 1.04 ＋ N[4] × 1.04 ＋ 元素值 × 1.04"]], "清風垂露": [916490, ["初始　(均攻＋N[1]) × 0.8505 × (1＋治療增益)", "持續　(均攻 × 0.31185＋N[3]) × (1＋治療增益)"]], "蔽日": [917255, ["雷・格1　外功均攻 × 1.2925 ＋ N[1] ＋ 元素值 × 1.2925", "雷・格1　內功均攻 × 1.2925 ＋ N[2] ＋ 元素值 × 1.2925"]], "攝神追命": [918343, ["收尾　((內功均攻＋木元素值) × 4.896＋N[1]) × PetAttRatioWMDisPlay × (1＋MulPetAttRatio)"]], "飛鯊": [922470, ["水・格1　內功均攻 × 0.5225 ＋ N[1] × 0.5225 ＋ 元素值 × 0.5225", "水・格2　內功均攻 × 1.14 ＋ N[2] × 1.14 ＋ 元素值 × 1.14"]], "立闕為牢": [923860, ["水・格1　外功均攻 × 2.16 ＋ N[1] ＋ 元素值 × 2.16", "水・格2　外功均攻 × 0.39 ＋ N[2] ＋ 元素值 × 0.39"]], "劍破乾坤": [960704, ["金・格1　外功均攻 × 1.7556 ＋ N[1] × 6 ＋ 元素值 × 1.7556", "金・格1　內功均攻 × 1.7556 ＋ N[2] × 6 ＋ 元素值 × 1.7556", "金・格2　外功均攻 × 6.05 ＋ N[3] ＋ 元素值 × 6.05", "金・格2　內功均攻 × 6.05 ＋ N[4] ＋ 元素值 × 6.05"]], "劍魂沖霄": [962716, ["雷・格1　外功均攻 × 0.792 ＋ N[1] ＋ 元素值 × 0.792", "雷・格1　內功均攻 × 0.792 ＋ N[2] ＋ 元素值 × 0.792", "雷・格2　外功均攻 × 3.168 ＋ N[3] ＋ 元素值 × 3.168", "雷・格2　內功均攻 × 3.168 ＋ N[4] ＋ 元素值 × 3.168"]]}
 function formula53(n){
+ if(n==='立闕為牢'){
+ const main=nativeGate(n)
+ return '<details class="file53"><summary>檔案公式・'+(main?'滄瀾本家 923500':'潛學 923860')+'</summary>'+(main?'<p>滄瀾技能音效 liqueweilao 與編號相符。百分比欄及說明算式一致。</p><p>傷害＝⌈（外功均攻＋水元素值）× 2.16 ＋ N[1]⌉</p><p>持續傷害＝⌈（外功均攻＋水元素值）× 0.39 ＋ N[2]⌉</p>':'<p>潛學的百分比欄與54級截圖一致，首擊採144%，持續傷害每0.5秒39%。說明算式首擊係數與本家相同，未套入潛學。</p>')+'<small>試算採外功均攻或目前流派均攻（向下取整）與面板元素攻擊，未計未知固定項。來源為技能說明與百分比、攻擊元素完整係數、全職業同號來源對照。</small></details>'
+ }
  const rec=files53[n]
  if(!rec||(studyOwners.has(n)&&borrowed(n)!==!!study54[n]))return ''
  const [id,lines]=rec
@@ -1122,7 +1126,6 @@ function formula53(n){
  鋒徹寒淵:'檔案三段均與截圖吻合。依冰屬性和數值推定，名稱待核。各段說明值向上取整，固定項分別查表。',
  劍破乾坤:'小劍 29.26% × 6，合計 175.56%。巨劍 605%。萬鈞上限取內外功均攻較高值 M，首領為 ⌊31.801 × (M＋N[5])⌋，其他為 ⌊11.55 × (M＋N[6])⌋。百分比說明另讀 N[7]、N[8]。',
  劍魂沖霄:'追擊 79.2%，劍氣每段 316.8%。962717 也有相同兩段與 50% 增傷，未能唯一定位。',
- 立闕為牢:'檔案百分比與截圖為 144%，格1算式為 216%，原因待查。預設採用算式 216%，可切換為 144%。',
  清風垂露:'列出外功治療分支，治療增益為 IncreaseHealTo。',
  攝神追命:'含召喚物係數，不能直接視為角色傷害。',
  高山流水:'格1、2 均能對應 104%，檔案標火，與冰凍描述的關係待核。',
@@ -1182,7 +1185,7 @@ const ult53={
  }
 }
 
-const fileRates56={劍破乾坤:[175.56,605],劍魂沖霄:[79.2,316.8],蒼冥無晝:[75.4504347826,510.4,51.04],鋒徹寒淵:[330,440,550],天遁白虹:[89.1,487.08],燼海焚蓮:[96.8,572,220,484],金剛鐵壁:[297.96],七擒索:[41.4,230],蛟龍震海:[40.2246,137.0616],高山流水:[104],蔽日:[129.25],攝神追命:[489.6],飛鯊:[52.25,114],立闕為牢:[216,39]}
+const fileRates56={劍破乾坤:[175.56,605],劍魂沖霄:[79.2,316.8],蒼冥無晝:[75.4504347826,510.4,51.04],鋒徹寒淵:[330,440,550],天遁白虹:[89.1,487.08],燼海焚蓮:[96.8,572,220,484],金剛鐵壁:[297.96],七擒索:[41.4,230],蛟龍震海:[40.2246,137.0616],高山流水:[104],蔽日:[129.25],攝神追命:[489.6],飛鯊:[52.25,114],立闕為牢:[144,39]}
 function apply56(n,u){
  const rows=u.rows.filter(r=>r[2])
  u.compare=rows.map(r=>r[0]+' '+r[2]+'%').join('、')
@@ -1234,8 +1237,10 @@ const study54={
  rows:[['初始治療','自身85.05%治療倍率'],['持續治療','31.185%傷害倍率 /3秒'],['持續時間','10分鐘']]}
 }
 for(const [n,u] of Object.entries(study54))if(fileRates56[n])apply56(n,u)
-study54.立闕為牢.rows.push(['百分比說明對照',null,144])
-function studyRates(n){return study54[n]?.rows?.filter(row=>row[2])||[]}
+const gate57={grade:'滄瀾本家',motto:study54.立闕為牢.motto,tags:'持續 障礙',intro:study54.立闕為牢.intro,ranks:[],rows:[['傷害',null,216],['持續傷害',null,39]],source:'滄瀾本家・技能 923500。技能機制參照同名潛學說明，僅列本家已核對的倍率。'}
+const nativeGate=n=>n==='立闕為牢'&&!borrowed(n)
+const gateDefaults=()=>({rate:216,elem:216,hits:1,mode:'手填倍率',flat:0,ref:0,studyMode:''})
+function studyRates(n){return (nativeGate(n)?gate57:study54[n])?.rows?.filter(row=>row[2])||[]}
 function studyDefaults(n){
  const rate=studyRates(n)[0]?.[2]||0
  return {rate,elem:rate,flat:0,hits:1,mode:'手填倍率',ref:0,studyMode:'潛學'}
@@ -1245,7 +1250,7 @@ function studyControls(m,p){
  const rows=studyRates(m.name)
  if(!rows.length)return '<small>'+(m.name==='清風垂露'?'潛學治療，不計入傷害。':'潛學數值待補，未套用本家倍率。')+'</small>'
  const note=({飛鯊:'衝撞每次計算，對怪物額外傷害未計入。',攝神追命:'易傷未自動計入。',立闕為牢:'封閉持續傷害僅適用於敵方玩家。'})[m.name]||''
- return '<div class="tabs">'+rows.map(([label,,rate,suffix],i)=>'<button type="button" data-study51="'+i+'" data-move51="'+p+'" aria-pressed="'+(m.rate===rate&&m.elem===rate&&m.hits===1)+'">'+label+' '+rate+'%'+(suffix||'')+'</button>').join('')+'</div><small>潛學初傳 54 級，每次按所選單段估算，攻擊與元素暫用同一倍率。'+note+'</small>'
+ return '<div class="tabs">'+rows.map(([label,,rate,suffix],i)=>'<button type="button" data-study51="'+i+'" data-move51="'+p+'" aria-pressed="'+(m.rate===rate&&m.elem===rate&&m.hits===1)+'">'+label+' '+rate+'%'+(suffix||'')+'</button>').join('')+'</div><small>'+(nativeGate(m.name)?'滄瀾本家':'潛學初傳 54 級')+'，每次按所選單段估算，攻擊與元素暫用同一倍率。'+note+'</small>'
 }
 const stages41=new Map([
  ['百裂千擊·連擊','百裂千擊'],
@@ -1812,7 +1817,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const percent=percent39.has(n)
  const atlas=i===-1,job=x?.cat||d.hero.job,spec=specialsFor(job).find(z=>z.name===n),shadow=n==='荊軻·影絕',r=skillRecords[n]||{},lv=skillLevel(n)
  const icon=(a,y)=>sojPics.skill(y)||art93('技能',a,job)||'<span>'+e(a.split('·').at(-1)[0])+'</span>'
- const isStudy=borrowed(n),shared=study54[n],nativePage=ult53[n]||(job==='碎夢'||ultimateOwners.has(n))&&pages43[n]
+ const isStudy=borrowed(n),shared=study54[n],nativePage=nativeGate(n)?gate57:ult53[n]||(job==='碎夢'||ultimateOwners.has(n))&&pages43[n]
  const family=isStudy?[]:(baiVersions(n)||families38.find(f=>f.includes(n))||[]).map(a=>lookup(job,a)).filter(y=>y?.cat&&y.cat===job)
  const page43=isStudy?{...(shared||{}),study:true,grade:'初傳',refLevel:shared?54:lv,shape:shared?.shape||'circle46',motto:shared?.motto||nativePage?.motto||'',tags:shared?.tags||nativePage?.tags||'',ranks:[],intro:shared?.intro||nativePage?.intro||[x?.profile?.[1]||x?.a||'介紹待補。'],source:shared?'潛學初傳・54級，與本家數值分開。':'潛學數值待補。'}:nativePage
  const cd=page43?page43.cd:n==='入夢之光'?'14.55':shadow?'7.76':({'無盡·絕':'0','無盡·閃':'0.2'}[n]||r.stat?.match(/冷卻\s*([\d.]+)\s*秒/)?.[1]||shots[n]?.[1].match(/^([\d.]+) 秒冷卻/)?.[1])
@@ -1820,7 +1825,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const line=(k,v)=>'<div class="s38row"><span>'+e(k)+'</span><span>'+gold38(v)+'</span></div>'
  function figures39(ratio){
  if(page43){
-  if(ult53[n]){
+  if(ult53[n]||page43===gate57){
    const stats=ratio?null:total()
    return page43.rows.map(([label,value,rate,suffix=''])=>line(label,rate?(ratio?rate+'%傷害倍率':fmt(skillParts(stats,{name:n,rate,elem:rate,flat:0}).panel)+'傷害')+suffix:value)).join('')+(stats?'<small>按目前面板估算，攻擊與元素暫用相同倍率。</small>':'')
   }
@@ -1929,7 +1934,7 @@ show.extra38=n=>{const x=lookup(d.hero.job,n);return x?.cat?skillNumbers(x,true)
 const basePicker=show.picker;
 show.picker=(m,p)=>{
  if(ult53[m.name])return ultControls(m,p)
- if(borrowed(m.name))return studyControls(m,p)
+ if(borrowed(m.name)||nativeGate(m.name))return studyControls(m,p)
  if(p.startsWith('hero.skills.'))return basePicker(m,p)
  const x=lookup(d.hero.job,m.name);
  return (x?.profile?'<details class="skillBrief"><summary>'+sojPics.skill(x,'pcMini')+'招式介紹 · '+e(x.profile[0])+'</summary>'+explain(x)+'</details>':'')+basePicker(m,p)
@@ -2792,6 +2797,7 @@ const blankMove=()=>({...timing,mods:[],...move('',1)})
 const lanes=[['百家','群俠'],['百家','群俠'],['絕技'],...array(4,()=>['本家','潛學']),['本家','潛學','百家']]
 const sharedSkills=Object.fromEntries(['百家','群俠','絕技'].map(k=>[k,Object.keys(skillCatalogue[k])]))
 function dbMove(n,count=0,arena=false){
+ if(nativeGate(n))return {...move(n,count),...gateDefaults()}
  if(ult53[n])return {...move(n,count),...ultParams(n)}
  if(borrowed(n))return {...move(n,count),...studyDefaults(n)}
  const known=dreamForm(n)
@@ -2855,6 +2861,15 @@ function readSkillLevels(raw){
 function arrangeSkills(x){
  const h=x.hero,old=h.skills,chosen=old[x.choice],slots=array(8,blankMove)
  h.reserve??=[];h.procs??=[]
+ for(const m of [...old,...h.reserve,x.duel,x.manual?.['m:潛學:立闕為牢'],x.manual?.['m:立闕為牢']]){
+  if(m?.name!=='立闕為牢'||m.gate57)continue
+  const cross=m===x.manual?.['m:潛學:立闕為牢']||m.studyMode==='潛學'||m.customType==='潛學'
+  if(m.rate===m.elem&&!m.flat&&!m.ref&&m.hits===1){
+   if(cross&&m.rate===216)m.rate=m.elem=144
+   if(!cross&&h.job==='滄瀾'&&[0,100].includes(m.rate))Object.assign(m,gateDefaults())
+  }
+  m.gate57=true
+ }
  const retired=m=>nativeOnly54.has(m?.name)&&(m.studyMode==='潛學'||m.customType==='潛學')
  old.forEach((m,i)=>{if(retired(m))old[i]=blankMove()})
  h.reserve=h.reserve.filter(m=>!retired(m))
@@ -2883,12 +2898,12 @@ function arrangeSkills(x){
  for(const m of [...old,...h.reserve,x.duel])if(m&&studyOwners.has(m.name)){
   const cross=borrowed(m.name,h.job)
   if(cross&&(m.studyMode!=='潛學'||(['蔽日','攝神追命','飛鯊','立闕為牢'].includes(m.name)&&!m.rate&&!m.elem&&!m.flat&&!m.ref)))Object.assign(m,studyDefaults(m.name),{interval:0,file56:true})
-  if(!cross&&m.studyMode==='潛學')Object.assign(m,move(m.name,m.count),{rate:0,elem:0,interval:0})
+  if(!cross&&m.studyMode==='潛學')Object.assign(m,move(m.name,m.count),{rate:0,elem:0,interval:0},m.name==='立闕為牢'?gateDefaults():{})
  }
  for(const m of [...old,...h.reserve,x.duel])if(m&&ult53[m.name]&&m.rate===100&&m.elem===100&&!m.flat&&!m.ref&&m.hits===1&&!x.manual?.['m:'+m.name])Object.assign(m,ultParams(m.name))
  for(const m of [...old,...h.reserve,x.duel]){
   if(!m||m.file56||m.rate!==m.elem||m.flat||m.ref||x.manual?.['m:'+m.name]||x.manual?.['m:潛學:'+m.name])continue
-  const prev=({劍破乾坤:[176],劍魂沖霄:[79,317],蒼冥無晝:[75,510,51],天遁白虹:[100],燼海焚蓮:[100],金剛鐵壁:[298],七擒索:[41],蛟龍震海:[40,137],蔽日:[129],攝神追命:[490],飛鯊:[52],立闕為牢:[144]})[m.name]
+  const prev=({劍破乾坤:[176],劍魂沖霄:[79,317],蒼冥無晝:[75,510,51],天遁白虹:[100],燼海焚蓮:[100],金剛鐵壁:[298],七擒索:[41],蛟龍震海:[40,137],蔽日:[129],攝神追命:[490],飛鯊:[52]})[m.name]
   const i=prev?.indexOf(m.rate)
   if(i>=0&&(ult53[m.name]||borrowed(m.name,h.job)))m.rate=m.elem=fileRates56[m.name][i]
   m.file56=true
@@ -3171,7 +3186,7 @@ function levelPreview(x){
  return '<div>相對 53 級<b>'+(net>0?'+':'')+net+'</b></div><div>下級預估 · '+(x.level+1)+' 級<b>'+fmt(Math.max(0,Math.round(x.physical+x.elemental+daggerStep)))+'</b></div><small>53 → 54 級實測 +224，其他等級按等差推估。</small>'
 }
 function skillParts(a,m,z=d.calc,level=skillLevel(m.name)){
- const mean=(a.最小攻擊+a.最大攻擊)/2,attack=(ult53[m.name]||borrowed(m.name)&&study54[m.name])?Math.floor(mean):mean
+ const mean=(a.最小攻擊+a.最大攻擊)/2,attack=(ult53[m.name]||nativeGate(m.name)||borrowed(m.name)&&study54[m.name])?Math.floor(mean):mean
  const standard=d.hero.job==='碎夢'&&z.面板校正!==fitScopes[2]&&!m.flat&&m.rate>0&&m.elem===m.rate&&m.mode!=='圖 5 參照'
  const calibrated=standard&&isDagger(m.name)&&m.rate===274
  const v=standard&&!calibrated&&z.面板校正===fitScopes[1]&&dreamForm(m.name)
@@ -4994,7 +5009,7 @@ function ensureDuel(){
   if(!d.hero.skills.some(equipped)){d.group=d.hero.job;d.duel=move(split(book[d.hero.job])[0])}
  }
  let n=selected().name
- if(d.duel.name!==n){let s=selected();d.duel={...move(n),...(borrowed(n)?studyDefaults(n):{}),...(dreamForm(n)?dreamParams(dreamForm(n),true):{}),...(dreamForm(n)?.monster?dreamParams(dreamForm(n),true):s.mode==='手填倍率'?{rate:s.rate,flat:s.flat,elem:s.elem,hits:s.hits}:{}),...(d.manual[manualKey(n)]||{}),name:n}}
+ if(d.duel.name!==n){let s=selected();d.duel={...move(n),...(borrowed(n)?studyDefaults(n):nativeGate(n)?gateDefaults():{}),...(dreamForm(n)?dreamParams(dreamForm(n),true):{}),...(dreamForm(n)?.monster?dreamParams(dreamForm(n),true):s.mode==='手填倍率'?{rate:s.rate,flat:s.flat,elem:s.elem,hits:s.hits}:{}),...(d.manual[manualKey(n)]||{}),name:n}}
 }
 function render(preserve=true){
  const lists=preserve?[...document.querySelectorAll('.choices93')].map(el=>({
@@ -5152,8 +5167,8 @@ document.onclick=e=>{
  const studyButton=e.target.closest('[data-study51]')
  if(studyButton){
   const p=studyButton.dataset.move51,m=path(p),row=studyRates(m.name)[+studyButton.dataset.study51]
-  if(!borrowed(m.name)||!row)return
-  Object.assign(m,studyDefaults(m.name),{rate:row[2],elem:row[2]})
+  if(!(borrowed(m.name)||nativeGate(m.name))||!row)return
+  Object.assign(m,nativeGate(m.name)?gateDefaults():studyDefaults(m.name),{rate:row[2],elem:row[2]})
   if(p==='duel')d.manual[manualKey(m.name)]={...m}
   else if(d.group==='攜帶技能'&&selected()===m&&!d.manual[manualKey(m.name)])Object.assign(d.duel,{rate:m.rate,elem:m.elem,flat:0,hits:1})
   render();save();return
@@ -5259,7 +5274,7 @@ document.onclick=e=>{
  if(act==='procRemove')d.hero.procs.splice(i,1)
  if(act==='customMove'){
   const name=commonName($('customName').value.trim()),k=$('customClass').value
-  const m={...blankMove(),...move(name,1),...(borrowed(name)?studyDefaults(name):{}),customType:k,customJob:['本家','潛學'].includes(k)?d.hero.job:''}
+  const m={...blankMove(),...move(name,1),...(borrowed(name)?studyDefaults(name):nativeGate(name)?gateDefaults():{}),customType:k,customJob:['本家','潛學'].includes(k)?d.hero.job:''}
   if(!name||name.startsWith('@')||isSoul(name)||oldSoul(name)||isRuin(name)||isBlade(name)&&(hasOtherBlade(i)||name==='荊軻·影絕'&&!shadowReady())||category(m,d.hero.job)!==k||!permits(d.hero.skills,i,k,d.hero.job)){
    $('skillError').textContent='請填寫名稱並確認技能類別與欄位相符。';return
   }
