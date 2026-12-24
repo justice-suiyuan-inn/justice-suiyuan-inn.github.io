@@ -1470,6 +1470,26 @@ const slots=split('頭盔 護腕 手套 衣服 腰帶 鞋子 武器 項鍊 飾�
 const gear=()=>Object.fromEntries(types.map((t,i)=>[t,array([12,6,6,4][i],()=>item())]))
 const innerKeys=split('未選擇 靈韻 力量/氣海 身法 破防 攻擊 元素攻擊 會心 命中 破盾 根骨 耐力 氣血上限 防禦 內功防禦 外功防禦 氣盾 內功氣盾 外功氣盾 格擋 內功格擋 外功格擋 元素抗性 內功元素抗性 外功元素抗性 會心抗性 抗內會心 抗外會心 首領克制 內功克制 外功克制 內功抵禦 外功抵禦')
 const gem=name=>({...item(name),lv:25,lines:[{key:'氣血上限',val:24491},...array(7,()=>mod('未選擇'))]})
+function spiritOn(g){return !!g?.lines.slice(1,active(g)).some(m=>m.key==='靈韻')}
+function innerCurrent(x,g){
+ if(!x?.twInner)return x
+ const [base,bonus]=x.a.split(' 靈韻：')
+ if(!bonus)return spiritOn(g)?{...x,a:base+'（尚無靈韻資料，暫依一般效果。）'}:x
+ if(!spiritOn(g))return {...x,a:'一般效果｜'+base}
+ const text={
+  日月兩儀:()=>base.replaceAll(' 5%',' 7.5%'),
+  昆吾斷玉:()=>base.split('施放技能')[0]+'施放技能時有機率直接獲得滿層 24% 會心傷害，持續 16 秒，冷卻 20 秒。',
+  破霄摧星:()=>base.replace('10 秒','15 秒').replace('4 次','6 次'),
+  灼鋒淨域:()=>base.replace('90%','135%').replace('1200 點','1800 點').replace('750 點','1125 點').replace('提高治療強度。','提高治療強度，增益與額外治療提高 50%。'),
+  俯仰太虛:()=>base.replaceAll('3 秒','4 秒'),
+  不動明王:()=>base+bonus,
+  蕩劍揚波:()=>base.replace('5 次','8 次'),
+  凜風絕刃:()=>base.replace('400 點','600 點').replace('60%','90%'),
+  萬化冥合:()=>base.replace('60%','100%'),
+  絕電飛光:()=>base+bonus
+ }
+ return {...x,a:'靈韻效果｜'+(text[x.n]?.()||base+bonus)}
+}
 function innerApply(s,g,job){
  add(s,'氣血上限',24491)
  if(!g)return
@@ -1484,7 +1504,7 @@ function innerEdit(p,g,off=false){
  return '<div class="aff35"><div class="pickLine"><strong>內功詞條</strong><b>'+(off?'未套用 · ':'')+'氣血上限 +24491</b></div>'+g.lines.slice(1).map(({key,val},i)=>{
  const j=i+1,path=p+'.lines.'+j,disabled=j>=active(g)?' disabled':''
  return '<div class="line35"><small>'+j+'</small><select aria-label="詞條 '+j+'" data-inner35="'+path+'"'+disabled+'>'+unique([...innerKeys,key]).map(k=>'<option value="'+esc(k)+'"'+(k===key?' selected':'')+'>'+esc(names[k]||k)+'</option>').join('')+'</select>'+(key==='未選擇'||key==='靈韻'?'<small>'+(disabled?'未開放':key==='靈韻'?'靈韻已選':'—')+'</small>':'<input type="number" min="0" step="any" aria-label="詞條 '+j+' 數值" data-path="'+path+'.val" placeholder="數值" value="'+(val||'')+'"'+disabled+'>')+'</div>'
- }).join('')+'<small>通用防禦類詞條同時加到內、外功。靈韻無須填值。</small></div>'
+ }).join('')+'<small>通用防禦類詞條同時加到內、外功。靈韻無須填值，已收錄的效果會自動切換。</small></div>'
 }
 const ref=[['荊軻·影絕',146,474.50],['無盡·絕',83,346.48],['無盡·寂滅',20,319.22],['百裂千擊',146,272.94],['燼海焚蓮',9,197.75],['一夢千一',109,154.01],['碧血丹青',17,141.61],['尺斷驚濤',10,131.53],['內功·灼鋒淨域',117,81.95],['一夢千一·斬滅',415,81.15]]
 ref.push(['其餘傷害',1,+(2560.08-sum(ref.map(r=>r[2]))).toFixed(2)])
@@ -2355,6 +2375,8 @@ function total(who='hero',g=null){
   applyWorkshop(s,a.workshop);addOrbitStats(s)
   const slots=a.load.內功.filter((x,i)=>equipped(x)&&!(g&&d.replace==='第 '+(i+1)+' 格'))
   if(g&&g.name.trim())slots.push(g)
+  const wind=slots.find(x=>['凜風絕刃','凛風絕刃'].includes(x.name.trim()))
+  if(wind&&!wind.mods.some(m=>m.key==='會心'&&m.val))add(s,'會心',spiritOn(wind.lines?wind:wind.gem)?600:400)
   for(const [name,key,v] of [['楚狂歌',healing()?'治療效果%':'增傷%',1],['止水訣','傷害減免%',2],['御千山','會心防禦%',15]]){
    const items=slots.filter(x=>x.name.trim()===name)
    if(items.length&&!items.some(x=>x.mods.some(m=>m.key===key&&m.val)))add(s,key,v)
@@ -3445,14 +3467,16 @@ const combat=(()=>{
     const ways=Array.isArray(mods)?mods:[['',mods]]
     const id=key+'|'+label
     let chosen=cfg.picks[id]??(opts.ref?-1:0)
-    if(spirit&&chosen>=0&&!ways[chosen]?.[0].startsWith('靈韻')){
-     const j=ways.findIndex(w=>w[0].startsWith('靈韻')&&w[0].split(' · ')[1]===ways[chosen]?.[0].split(' · ')[1])
-     const first=ways.findIndex(w=>w[0].startsWith('靈韻'))
-     if(j>=0)chosen=j
-     else if(first>=0&&ways[chosen]?.[0].startsWith('一般'))chosen=first
+    const linked=t==='內功'&&ways.some(w=>w[0].startsWith('靈韻'))
+    const allowed=ways.map((_,i)=>i).filter(i=>!linked||!ways[i][0].startsWith(spirit?'一般':'靈韻'))
+    let idx=Math.max(0,chosen)
+    if(!allowed.includes(idx)){
+     const suffix=ways[idx]?.[0].split(' · ')[1]
+     idx=allowed.find(i=>suffix&&ways[i][0].split(' · ')[1]===suffix)??allowed[0]
     }
-    const pick=chosen<ways.length?chosen:0
-    groups.push({...entry,...opts,id,label,trigger,sec:opts.durations?.[Math.max(0,pick)]??sec,ways,pick,mods:ways[Math.max(0,pick)][1]})
+    const pick=chosen<0?-1:idx
+    if(linked)trigger=(spirit?'靈韻效果':'一般效果')+' · '+trigger
+    groups.push({...entry,...opts,id,label,trigger,sec:opts.durations?.[idx]??sec,ways,pick,allowed,idx,mods:ways[idx][1]})
    }
    const S=n.replace(/[．・]/g,'·')
    const cast={mutex:'施放中'}
@@ -3492,7 +3516,7 @@ const combat=(()=>{
      case '汲川':effect('會傷','進入戰鬥',0,{'會心傷害%':7.2},{start:true});break
      case '破戟':effect('攻勢','攻擊或治療時擇一，按常駐值的 3.5%',0,[['攻擊上限 1400',{攻擊:+Math.min((a.最小攻擊+a.最大攻擊)*.0175,1400).toFixed(6)}],['元素上限 875',{元素攻擊:+Math.min(a.元素攻擊*.035,875).toFixed(6)}]]);break
      case '破霄摧星':effect('破霄','施放技能後機率觸發，冷卻 15 秒',10,[['一般 · 最多 4 次',{會心:1800}],['靈韻 · 最多 6 次',{會心:1800}]],{durations:[10,15]});break
-     case '昆吾斷玉':effect('會傷','施放技能時機率觸發，每次會心再疊 1 層，冷卻 20 秒',12,[...Array.from({length:5},(_,i)=>['一般 · '+(4-i)+' 層',{'會心傷害%':24-i}]),['靈韻 · 直接滿層',{'會心傷害%':24}]],{durations:[12,12,12,12,12,16]});break
+     case '昆吾斷玉':effect('會傷',spirit?'施放技能時機率觸發，直接滿層，冷卻 20 秒':'施放技能時機率觸發，每次會心再疊 1 層，冷卻 20 秒',12,[...Array.from({length:5},(_,i)=>['一般 · '+(4-i)+' 層',{'會心傷害%':24-i}]),['靈韻 · 直接滿層',{'會心傷害%':24}]],{durations:[12,12,12,12,12,16]});break
      case '灼鋒淨域':if(!healing())effect('命中增益','攻擊命中後依套路擇一，公平論武數值另計',8,[['一般 · 攻擊',{攻擊:1200}],['一般 · 元素',{元素攻擊:750}],['靈韻 · 攻擊',{攻擊:1800}],['靈韻 · 元素',{元素攻擊:1125}]]);break
      case '貫山月':effect('全流派克制','攻擊時，冷卻 20 秒',6,[['一般 6 秒',{'流派克制%':10}],['參與擊敗一次 9 秒',{'流派克制%':10}]],{durations:[6,9]});break
      case '掠時紋':if(!healing())effect('怪物克制','施放技能機率觸發，冷卻 8 秒，持續時間未列',0,{首領克制:1600,建築克制:1600});break
@@ -3505,7 +3529,7 @@ const combat=(()=>{
      case '束魂':effect('擊敗','擊敗玩家，不疊加',5,{'增傷%':4},{ref:true});break
      case '殘陽引':effect('殘血','依氣血擇一',0,[['低於 60%',{'×攻擊':3}],['低於 20%',{'×攻擊':10}]],{ref:true});break
      case '俯仰太虛':effect('受控減傷','受控時所有解控技能皆在冷卻，冷卻 12 秒',3,[['一般 · 解控冷卻縮短 3 秒',{'傷害減免%':15}],['靈韻 · 解控冷卻縮短 4 秒',{'傷害減免%':15}]],{durations:[3,4]});break
-     case '不動明王':effect('抵擋強控','一般僅抵擋強控，靈韻另獲 2 秒霸體與減傷，冷卻 35 秒',0,[['一般 · 僅抵擋強控',{}],['靈韻 · 霸體及減傷',{'傷害減免%':30}]],{durations:[0,2]});break
+     case '不動明王':effect('抵擋強控',spirit?'抵擋強控並獲得 2 秒霸體與減傷，冷卻 35 秒':'僅抵擋強控，冷卻 35 秒',0,[['一般 · 僅抵擋強控',{}],['靈韻 · 霸體及減傷',{'傷害減免%':30}]],{durations:[0,2]});break
      case '止水訣':effect('殘血','氣血低於 70% 時，每降低 20% 疊 1 層，常駐 2% 已另計',0,count(3,l=>({'傷害減免%':l*4})));break
      case '楚狂歌':effect('群戰','每名附近敵方玩家 1 層，常駐 1% 已另計',0,count(4,l=>({[healing()?'治療效果%':'增傷%']:l})));break
     }
@@ -3543,7 +3567,7 @@ const combat=(()=>{
   for(const raw of h.skills.filter(equipped))source('技能',commonName(liveBranch(raw).name.trim()))
   for(const t of ['內功','特質'])for(const raw of h.load[t].filter(equipped)){
    const info=training.named(t,raw.name)
-   source(t,info?.n||raw.name.trim(),info?.a,raw.gem?.lines.slice(1,active(raw.gem)).some(m=>m.key==='靈韻'))
+   source(t,info?.n||raw.name.trim(),innerCurrent(info,raw.gem)?.a,spiritOn(raw.gem))
   }
   for(const s of specialsFor(h.job))source('技能',s.name,s.desc)
   for(const k of elements)if(d.zhou[k]>=2)source('周天',k+'周天 · '+d.zhou[k]+' 階',zhouText(k,d.zhou[k]).slice(1).join(''))
@@ -3625,11 +3649,11 @@ const combat=(()=>{
   const details=keep?[...modal.querySelectorAll('details[open]')].map(x=>x.id):[]
   const miss=sources.filter(s=>!groups.some(x=>x.key===s.key))
   const card=(e,i)=>{
-   const on=!e.reason,opt=e.ways[Math.max(e.pick,0)]
+   const on=!e.reason,opt=e.ways[e.idx??Math.max(e.pick,0)]
    const icon=sojPics.get(e.t,e.n,d.hero.job)
    return '<div class="cbCard'+(on?' cbOn':'')+'"><label class="cbCheck"><input type="checkbox" data-effect="'+i+'" aria-label="'+esc(e.n+' '+e.label)+'" '+(e.pick>=0?'checked':'')+'>'+icon+'<span>'+esc(e.n)+' · '+esc(e.label)+'</span></label>'+
    '<div class="cbMeta">'+esc([e.trigger,time(e),e.ref?'參考值':'',e.mutex?'互斥 · '+e.mutex:''].filter(Boolean).join('　／　'))+'</div>'+
-   '<div class="cbValue">'+esc(describe(e.mods))+'</div><div class="cbBottom">'+(e.ways.length>1?'<select aria-label="'+esc(e.n+' 分支')+'" data-branch="'+i+'">'+e.ways.map((w,j)=>'<option value="'+j+'" '+(w===opt?'selected':'')+'>'+esc(w[0])+'</option>').join('')+'</select>':'')+
+   '<div class="cbValue">'+esc(describe(e.mods))+'</div><div class="cbBottom">'+((e.allowed||e.ways).length>1?'<select aria-label="'+esc(e.n+' 分支')+'" data-branch="'+i+'">'+e.ways.map((w,j)=>e.allowed&&!e.allowed.includes(j)?'':'<option value="'+j+'" '+(w===opt?'selected':'')+'>'+esc(w[0])+'</option>').join('')+'</select>':esc(opt[0]))+
    '<small>'+(on?'生效中':e.reason)+'</small>'+(e.manual!=null?'<button data-cb="remove" data-index="'+e.manual+'">移除</button>':'')+'</div></div>'
   }
   modal.innerHTML='<div class="cbTop cbSticky"><h2 id="cbTitle">入戰增益</h2><button data-cb="close">完成</button></div>'+
@@ -3669,7 +3693,7 @@ const combat=(()=>{
   const idx=el.dataset.effect??el.dataset.branch
   if(idx==null)return
   const e=groups[idx]
-  const i=el.tagName==='SELECT'?+el.value:el.checked?+(el.closest('.cbCard').querySelector('select')?.value||0):-1
+  const i=el.tagName==='SELECT'?+el.value:el.checked?+(el.closest('.cbCard').querySelector('select')?.value??e.idx??0):-1
   setChoice(groups,cfg,e,i)
   if(i>=0&&!e.start)cfg.opening=false
   commit(cfg)
@@ -3989,7 +4013,7 @@ function comparison(){
  return {out,def:received?x.氣血上限/received:Infinity,hp:x.氣血上限,received,c:hit(x,isRaid?target():t,isRaid).c}
  }
  let orig=values(a),[x,y]=d.gems.map(g=>values(total('hero',g)))
- d.gems.forEach((g,i)=>$('note'+i).innerHTML=training.brief('內功',g.name)+training.shortcut('內功','g'+i,g.name))
+ d.gems.forEach((g,i)=>$('note'+i).innerHTML=training.brief('內功',g.name,g)+training.shortcut('內功','g'+i,g.name))
  function verdict(k){let a=x[k],b=y[k];return a===b?'兩者相同':(a>b?'A 較高':'B 較高')+' '+(Math.min(a,b)>0&&Number.isFinite(a+b)?gain(Math.max(a,b),Math.min(a,b)):'')}
  return '<section class="report"><div class="two">'+metric('進攻能力',verdict('out'))+metric('防禦能力',verdict('def'))+'</div><div class="entry"><span>測試指標</span><span>基準</span><span>A</span><span>B</span></div>'+[[isRaid?'副本秒傷':'整招期望','out',fmt],['進攻增幅','out',v=>gain(v,orig.out)],['有效會心','c',pct],['氣血','hp',fmt],['預估受傷','received',fmt],['承傷次數','def',v=>Number.isFinite(v)?fmt(v):'∞'],['防禦增幅','def',v=>Number.isFinite(v+orig.def)?gain(v,orig.def):'—']].map(([n,k,f])=>'<div class="entry"><span>'+n+'</span>'+[orig,x,y].map(v=>'<span>'+f(v[k])+'</span>').join('')+'</div>').join('')+'<p>進攻使用'+(isRaid?'目前副本木樁與 240 秒技能組':'競技頁所選技能「'+esc(selected().name)+'」和對手')+'。防禦以固定範例攻方使用通用攻擊，氣血 ÷ 每次期望受傷為預估承傷次數。兩者都不是官方評分。</p></section>'
 }
@@ -4088,11 +4112,11 @@ const training=(()=>{
    (x.metrics.length?'<div class="twValues">'+(source(x)==='編號推定'?'<small>檔案數值 · 名稱配對待核</small>':'')+x.metrics.map(([a,b])=>'<div><span>'+esc(a)+'</span><strong>'+esc(b)+'</strong></div>').join('')+'</div>':'')
  const desc=x=>x.twInner?'<div class="tgDesc twInner31">'+esc(x.a).replace(' 靈韻：','<br><b style="color:#abeee1">靈韻　</b>').replace(/\d+(?:\.\d+)?%?/g,v=>'<strong>'+v+'</strong>')+'</div>':traitHint(x)+'<div class="tgDesc">'+decorate(x.a)+'</div>'+(special[x.n]?'<div class="tgExtra"><strong>候選公式 · 額外加成</strong><br>'+decorate(special[x.n])+'</div>':'')
  const badge=x=>'<small class="tgBadge">'+esc(source(x))+'</small>'
- const caption=x=>x.twInner&&['楚狂歌','止水訣','御千山'].includes(x.n)?'千機紀年賽年 · 常駐效果已自動計入。同一內功手填相同屬性的非零數值時，以手填值取代常駐值。':x.twInner?(x.season||'沙與海之歌賽年')+' · 滿級特性。圖鑑未列出的觸發機率與持續時間不另推算。':x.t===inner&&x.ids.length?'數值為特性參考或資料庫係數，未確認的條件不列入常駐加成。':source(x)==='編號推定'?'數字取自對應編號，名稱依效果或檔名推定，未自動加到面板。':x.t===ir?'比例以原始小數儲存。未解出的參數保留在原式，不能直接當作面板收益。':x.t===tr?'名稱與遊戲編號仍需核對，可前往技能圖鑑查看原始分組。':''
+ const caption=x=>x.twInner&&['楚狂歌','止水訣','御千山','凜風絕刃'].includes(x.n)?'千機紀年賽年 · 常駐效果已自動計入。同一內功手填相同屬性的非零數值時，以手填值取代常駐值。':x.twInner?(x.season||'沙與海之歌賽年')+' · 滿級特性。圖鑑未列出的觸發機率與持續時間不另推算。':x.t===inner&&x.ids.length?'數值為特性參考或資料庫係數，未確認的條件不列入常駐加成。':source(x)==='編號推定'?'數字取自對應編號，名稱依效果或檔名推定，未自動加到面板。':x.t===ir?'比例以原始小數儲存。未解出的參數保留在原式，不能直接當作面板收益。':x.t===tr?'名稱與遊戲編號仍需核對，可前往技能圖鑑查看原始分組。':''
  const info=x=>badge(x)+desc(x)+(x.twInner?'':fileValues.training(x,labels))+(caption(x)?'<small>'+esc(caption(x))+'</small>':'')
- const brief=(t,name)=>{const x=named(t,name);return x?'<div class="tgBrief">'+(t===inner&&tab===3?sojPics.header(t,x.n):sojPics.get(t,x.n,x.g,'pcMini'))+info(x)+mobile10.train(x)+'</div>':name.trim()?'<div class="tgBrief">自訂'+t+' · 效果 XX，比例 XX%。請依遊戲面板填寫。</div>':''}
+ const brief=(t,name,g)=>{const x=t===inner?innerCurrent(named(t,name),g):named(t,name);return x?'<div class="tgBrief">'+(t===inner&&tab===3?sojPics.header(t,x.n):sojPics.get(t,x.n,x.g,'pcMini'))+info(x)+mobile10.train(x)+'</div>':name.trim()?'<div class="tgBrief">自訂'+t+' · 效果 XX，比例 XX%。請依遊戲面板填寫。</div>':''}
  const shortcut=(t,i,name)=>'<button type="button" data-tg-open="'+t+':'+i+'">'+(named(t,name)?'查看圖鑑':'從圖鑑挑選')+'</button>'
- const slot=(t,n,i)=>'<div id="tgSlot'+t+i+'">'+brief(t,n)+'</div>'
+ const slot=(t,n,i)=>'<div id="tgSlot'+t+i+'">'+brief(t,n,d.hero.load[t]?.[i]?.gem)+'</div>'
  const updateSlot=(t,i,v)=>{
   const el=$('tgSlot'+t+i)
   if(!el)return
