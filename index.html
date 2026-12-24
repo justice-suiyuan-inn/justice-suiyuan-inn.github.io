@@ -1491,8 +1491,27 @@ const families38=`荊軻現匕 荊軻·影絕
 千機馭器 千機馭器·迅`.split('\n').map(s=>s.split(' '))
 const tags38={'荊軻·影絕':'爆發 重創','荊軻現匕':'爆發 位移','無盡·滅':'爆發 無敵 召喚','無盡·寂滅':'爆發 無敵 召喚','影攝魂':'持續 召喚 重創','影攝魂·遁':'持續 格擋','無盡·絕':'群體 遠程','無盡·閃':'單體 強化 位移','入夢之光':'群體 強化'}
 const gold38=t=>e(t).replace(/範圍傷害|重創|流血|霸體|無敵|[0-9]+(?:\.[0-9]+)?%?/g,v=>'<em>'+v+'</em>')
-const percent39=new Set(['荊軻現匕'])
+const percent39=new Set(['荊軻現匕','無盡·滅','無盡·寂滅'])
+function ruinPage45(second){
+ const opening='碎夢衝向選中目標，對目標造成傷害並在其周圍生成3個影，重置百裂千擊的冷卻時間。'
+ const intro=second?[opening+'目標為怪物時傷害提升，若為非建築怪物時額外重置荊軻現匕和荊軻・影絕的冷卻時間。',
+ ['寂滅','釋放二段消耗此技能召喚的影，發動一次終結攻擊，命中怪物時減少冷卻時間，若為非建築怪物時額外減少1秒冷卻時間且影存在時間減少1秒。可追蹤一定範圍內的目標，但會有傷害衰減（目標為怪物時追蹤能力大幅提升，且傷害不再衰減）。'],
+ ['影蓄','影存在時間越長，終結傷害越高。']]:[opening+'目標為怪物時，傷害提升。']
+ intro.push(['刃絕','耗費全部無盡刃，消耗的無盡刃越多，影的屬性也越強。'],['影隨','影會繼承部分碎夢屬性，並模仿碎夢使用技能。'],['斬縛','使用後獲得減傷。'])
+ const rows=[['傷害',null,276]]
+ if(second)rows.push(['怪物額外傷害','200%'])
+ rows.push(['消耗1/2/3/4/5無盡刃時繼承屬性',second?'30% / 33% / 36% / 39% / 42%':'15% / 19% / 23% / 27% / 30%',0,true],
+ ['可模仿技能','百裂千擊、荊軻現匕、荊軻・影絕、月輪',0,true],['影存在時間',second?'3.5/4.5秒':'4.5秒'])
+ if(second)rows.push(['最小終結傷害',null,420],['最大終結傷害',null,660],['冷卻時間減少','4/7秒'],['遠距離傷害衰減','30%'])
+ else rows.push(['怪物額外傷害','215%'])
+ rows.push(['自身減傷',second?'30%/2秒':'30%/3秒'])
+ return {ruin:true,motto:'影隨刃絕，光芒寂滅',cd:second?'16.97':'17.46',tags:'爆發 無敵 召喚',intro,rows,
+ tale:'碎夢掌門段非慈，號稱「無常鬼面」，紅瞳所及，血光必現，寒鴉隨後，是為不詳。作惡之徒，無不懼懾。',
+ ranks:second?[]:[['驚鴻','施放後可獲得霸體效果','1.5秒'],['精通','內外防禦+120、命中+24\n此加成全職業相同且無需裝配即可生效']],range:'15距離內的可選中目標'}
+}
 const pages43={
+ '無盡·滅':ruinPage45(false),
+ '無盡·寂滅':ruinPage45(true),
  百裂千擊:{
   motto:'銀刀縱影，瓊碎玉裂',cd:'5.82',tags:'持續 弱控',
   intro:['以疾風之勢迅速向前揮砍，對敵人造成傷害。',['無盡','擊中敵人後可獲得一個無盡刃。'],['連擊','出招更快，時間更短，攻擊效率提升。'],['極意','極意期間施放獲得額外格擋。']],
@@ -1523,7 +1542,7 @@ const pages43={
  }
 }
 function words43(text){
- return e(text).replace(/無盡・滅|傷害加深|封脈|格擋|無敵|反擊|標記|挑飛|浮空|碎盾|強控|控制|200%/g,v=>'<u>'+v+'</u>')
+ return e(text).replace(/重置|減傷|霸體|荊軻現匕|荊軻・影絕|無盡・滅|傷害加深|封脈|格擋|無敵|反擊|標記|挑飛|浮空|碎盾|強控|控制|200%/g,v=>'<u>'+v+'</u>')
 }
 function simple43(page){
  return '<div class="skillText body43">'+page.intro.map(v=>typeof v==='string'?words43(v):'<div><em>'+e(v[0])+'</em>'+(v[2]?'　':'<br>')+words43(v[1])+'</div>').join('')+'</div>'+(page.tale?'<p class="body43">'+e(page.tale)+'</p>':'')
@@ -1542,6 +1561,14 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const line=(k,v)=>'<div class="s38row"><span>'+e(k)+'</span><span>'+gold38(v)+'</span></div>'
  function figures39(ratio){
  if(page43){
+  if(page43.ruin){
+   const stats=!ratio&&d.hero.job==='碎夢'?total():null
+   return page43.rows.map(([label,value,rate,wide])=>{
+    if(wide)return '<div class="s38row"><span>'+e(label)+'</span></div><div style="color:#eed18c;padding:3px 8px 6px">'+e(value)+'</div>'
+    if(!rate)return line(label,value)
+    return line(label,stats?fmt(skillParts(stats,{name:n,rate,elem:rate,flat:0},d.calc,lv).panel)+'外功金傷害':rate+'%傷害倍率')
+   }).join('')+(ratio?'':'<small>'+(stats?'依目前面板與試算設定估算。':'切換至碎夢可查看面板估值。')+'</small>')
+  }
   if(n==='荊軻現匕'&&!ratio){
    if(d.hero.job!=='碎夢')return page43.rows.map(([label,,rate])=>line(label,rate+'%傷害倍率')).join('')+'<small>切換至碎夢可查看面板估值。</small>'
    const stats=total()
@@ -1568,7 +1595,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  return values+'<small>'+(values.includes('%')?'已顯示已知比例，其餘數值保留原單位。':'尚無可核對的百分比，保留原數值。')+'</small>'
  }
  const extra41=page43?ranks43(page43):''
- const end43=page43?(page43.range?'<div class="range43">'+page43.range+'<i class="'+(n==='月輪'?'single43':'fan43')+'"></i></div>':'')+'<small>'+(n==='荊軻現匕'?'倍率取自53級截圖。精通已計入空裝面板。':'傷害值取自53級截圖。')+'</small>':''
+ const end43=page43?(page43.range?'<div class="range43">'+page43.range+'<i class="'+(n==='百裂千擊'?'fan43':'single43')+'"></i></div>':'')+'<small>'+(page43.ruin?'倍率與冷卻時間取自53級截圖。':n==='荊軻現匕'?'倍率取自53級截圖。精通已計入空裝面板。':'傷害值取自53級截圖。')+'</small>':''
  const figures=num?[false,true].map(v=>'<div data-ratio39="'+v+'" '+(v===percent?'':'hidden')+'>'+figures39(v)+'</div>').join(''):''
  const branches=family.length>1?'<div class="s38foot"><b>技能分支</b>'+family.map(y=>'<button type="button" data-var38="'+e(y.n)+'" aria-pressed="'+(y.n===n)+'" title="'+e(y.n)+'" aria-label="'+e(y.n)+'">'+icon(y.n,y)+'</button>').join('')+'</div>':''
  return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+'<b>'+lv+'級</b></div><div><strong>'+e(n)+'</strong>'+(page43?'<i>化境</i><small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(slotFor(x)>=0?'<button data-equip="1">'+(d.hero.skills.some(m=>equipped(m)&&m.name===n)?'已裝配':'裝配')+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
@@ -2132,6 +2159,7 @@ function skillStatus(name,job=d.hero.job){
  return extra+skillLinks.filter(([re])=>re.test(key)).map(([,t])=>{
   const on=talentGroups.some(g=>g.list.includes(t)&&talentOwner(p,g,g.list.indexOf(t)))
   if(t===northPool[3])return box('涯夢',on,[['獲得15%首領克制'],['增加一段攻擊'],['技能造成傷害提升20%'],['可移動施放並對移動目標傷害加深5%'],['技能期間獲得20%首領抵禦'],['並持續觸發一夢千一']])
+  if(t===sidePool[1])return box('寂滅',on,[['解鎖無盡・寂滅分支，提升影的屬性繼承比例。第二段可消耗影發動終結攻擊。']])
   if(t===sidePool[0])return box('回斬',on,[['技能形態變化為朝目標進行一段圓形斬擊'],['動作期間可按下燕迴風調整位置'],['並對技能目標施加鎖魂印記'],['8秒內自身流派技能命中後附加傷害'],['派生燕迴風途經當前鎖定的敵人後'],['結算所有鎖魂層數'],['造成終結傷害']])
   if(t===northPool[2])return box('刺秦',on,[['技能造成傷害提升','15%'],...(key==='荊軻·影絕'?[['對半血以下玩家該傷害提升效果翻倍']]:[]),['若斬擊沒有擊殺玩家，則一定時間內下一次使用該技能時傷害增加50%。']])
   if(t===southPool[0])return box('掠影步',on,[['立即進入極意','8秒'],['極意回覆','30'],['輕功值回覆','100%'],['輕功值回覆速度','30%'],['每驅散1個有利效果傷害提高','1%/8秒'],['最多提高','4%/8秒']])
