@@ -563,7 +563,7 @@ small.tgBadge{color:#ffe0a8;border-color:#7e775b}
 .s38 .s38bar>div{margin-left:auto;border:1px solid #acd8e5;border-radius:20px;overflow:hidden;display:flex}
 .s38 .s38bar button{border:0;padding:0 12px;min-height:30px;border-radius:0;background:#0b2335;color:#a2c4d6;font:bold 16px serif}
 .s38 .s38bar button[aria-pressed=true]{background:var(--ice);color:#102232}
-.s38 .s38body{margin:12px 4%;min-height:225px;max-height:360px;overflow:auto;scrollbar-width:thin}
+.s38 .s38body{margin:12px 4%;min-height:225px;max-height:clamp(340px,49vh,430px);overflow:auto;scrollbar-width:thin}
 .s38 .s38body .skillText{color:#f4fbff;line-height:1.8;font-size:16px}
 .s38 .s38body p{color:#adc8d7;margin:20px 0 0;font-size:15px;line-height:1.85}
 .s38 .s38body em{color:#ffd994;font-style:normal}
@@ -598,6 +598,23 @@ small.tgBadge{color:#ffe0a8;border-color:#7e775b}
 .river42 input::-webkit-inner-spin-button{appearance:none}
 .river42 output{display:block;margin-top:10px;font-size:14px;color:#bacfd3}
 .river42 output[data-lit=true]{color:#ffe09b}
+.s38{scroll-margin-top:64px}
+.s38 .body43,.s38 .rank43{white-space:pre-line}
+.s38 .s38body u{color:#f2ce87;text-decoration-color:#e3b763;text-underline-offset:4px}
+.s38 .s38head small{margin-top:3px;font-size:14px}
+.s38 .rank43{margin:9px 0 14px;background:#0a1e304d;font-size:15px;line-height:1.75}
+.s38 .rank43>div,.s38 .range43{display:flex;align-items:baseline;justify-content:space-between;padding:5px 8px;gap:8px}
+.s38 .rank43>div:first-child{background:linear-gradient(100deg,#9a4a5459,#c961752b);padding-block:2px;font-family:serif}
+.s38 .rank43>div:first-child span:first-child:before{content:'†';display:inline-block;color:#f58176;font:bold 21px serif;margin-right:12px}
+.s38 .rank43 span+span{flex:none}
+.s38 .rank43>div+div span+span{color:#c1d3e2}
+.s38 .range43{margin:15px 0 9px;background:#0b1a304d;align-items:center}
+.s38 .range43:before{content:'❖';color:#bae5f7}
+.s38 .range43 i{margin-left:auto;width:32px;height:32px;border:1px solid #aed0e3;border-radius:50%;background:radial-gradient(circle,white 0 2px,transparent 3px),conic-gradient(#cce4ee99 0 75deg,transparent 75deg)}
+.s38 .range43 .single43{border:none;background:radial-gradient(circle at 50% 28%,#fff 0 13%,transparent 14%),radial-gradient(ellipse at 50% 90%,#cce4eebb 0 35%,transparent 36%);outline:1px dashed #b7d6e7}
+.s38 .s38row span+span{text-align:right}
+.s38 label.s38pct input:checked{background:radial-gradient(circle,#fff 0 29%,#efcf83 34% 50%,#594625 55%);box-shadow:0 0 9px #ffe29199;border-color:#ffe3a6}
+@media(max-width:420px){.s38 .s38bar{gap:3px}.s38 .s38bar span{padding:0 3px;font-size:13px}.s38 .s38head i{padding:2px 6px}}
 .s38 .s38body>[hidden]{display:none!important}
 
 .s38 .s38warn{color:#ffdf9e;margin:10px 4%}
@@ -1475,15 +1492,57 @@ const families38=`荊軻現匕 荊軻·影絕
 const tags38={'荊軻·影絕':'爆發 重創','荊軻現匕':'爆發 位移','無盡·滅':'爆發 無敵 召喚','無盡·寂滅':'爆發 無敵 召喚','影攝魂':'持續 召喚 重創','影攝魂·遁':'持續 格擋','無盡·絕':'群體 遠程','無盡·閃':'單體 強化 位移','入夢之光':'群體 強化'}
 const gold38=t=>e(t).replace(/範圍傷害|重創|流血|霸體|無敵|[0-9]+(?:\.[0-9]+)?%?/g,v=>'<em>'+v+'</em>')
 const percent39=new Set()
+const pages43={
+ 百裂千擊:{
+  motto:'銀刀縱影，瓊碎玉裂',cd:'5.82',tags:'持續 弱控',
+  intro:['以疾風之勢迅速向前揮砍，對敵人造成傷害。',['無盡','擊中敵人後可獲得一個無盡刃。'],['連擊','出招更快，時間更短，攻擊效率提升。'],['極意','極意期間施放獲得額外格擋。']],
+  tale:'雪刃擊空明霜星，寒芒穿雲裂蒼穹。一擊未盡，一刀又至。',
+  rows:[['總傷害',281155,609],['釋放時間','2.15秒'],['連擊總傷害',190668,413],['連擊時釋放時間','1.26秒'],['極意時釋放額外格擋','350']],
+  ranks:[['逐風','技能造成傷害提升','10%'],['穿雲','技能造成的傷害提升','6%']],range:'半徑為3的扇形'
+ },
+ 剎那:{
+  motto:'剎那，即是永恆',cd:'7.76',tags:'群體 無敵 反擊',
+  intro:['碎夢向前突進環繞一圈，回到原地，將環繞的圓形範圍內的敵人全部聚攏，造成傷害和封脈。',['無盡','擊中敵人獲得一個無盡刃。'],['剎那','在這一剎那，碎夢處於無敵且可以反擊。']],
+  tale:'剎那滅卻三祇劫，寒鋒寂照十方邪。\n段非慈獨來獨往，一身孤寂，前塵舊事，俱藏於鬼面之下。人皆道其兇戾，而未知其鐵面之下也曾有過剎那柔情。',
+  rows:[['傷害',83148,180],['封脈時間','3秒'],['無敵時間','0.6秒'],['反擊時長','1–3秒'],['反擊時間','1–3秒']],
+  ranks:[['白駒','無敵時間增加','20%'],['刃反','施放後的8秒內\n利用無敵避開攻擊時\n施加一次強力斬擊\n傷害為剎那的200%，對怪物傷害翻倍']]
+ },
+ 月輪:{
+  motto:'孤月當空，流霜漫天',cd:'13.58',tags:'單體 強控 位移',
+  intro:['快速出刀標記遠處單體目標，再次施展技能可瞬閃至目標附近挑飛敵人，進行浮空追擊。',['漫天','額外提升釋放距離，可從遠處瞬閃至標記目標附近，並對刀光命中目標傷害加深5%，持續6秒。',true],['除蕩','釋放後三次攻擊附加碎盾效果。',true],['無盡','釋放一段月起後獲得一個無盡刃。'],['鎖魂','對標記的目標施加鎖魂效果。',true]],
+  tale:'月明世間千般法，唯我鋒刃定乾坤。有月有影，蕩除濁塵。',
+  rows:[['月起・傷害',39842,86],['漫天・額外提升釋放距離','7'],['第一段施加鎖魂層數','3層'],['第二段施加鎖魂層數','2層'],['漫天・傷害',152992,331],['月起浮空時間','約1.8秒'],['漫天浮空追擊時間','約1.2秒'],['碎盾上限','相當於目標最大氣血15%'],['影碎盾衰減','30%'],['附加碎盾時間','7秒'],['狩獵','使目標受到傷害加深5% / 6秒']],
+  ranks:[['月佑','使用漫天獲得額外的內外攻格擋','305'],['月影','釋放時\n若受到強控\n將自動發起後跳以解除控制']],range:'14距離內的單體目標'
+ },
+ 荊軻現匕:{
+  motto:'彗星襲月，白虹貫日',cd:'5.82',tags:'爆發 位移',
+  intro:['匯聚勁力，然後瞬間迸發，完成向前的全力一刺，造成瞬間高傷害。',['無盡','擊中敵人獲得一個無盡刃。'],['連擊','出招大大加快。'],['鎖魂','攻擊命中當前鎖定的敵人且有鎖魂層數的敵人時，結算所有鎖魂層數，造成終結傷害。']],
+  rows:[['傷害','274%傷害倍率'],['連擊','加快出招，倍率不變'],['荊軻三現','影攝魂後觸發，每刀135%，共3刀（405%）']],
+  ranks:[['逐風','技能造成傷害提升','10%']]
+ }
+}
+function words43(text){
+ return e(text).replace(/傷害加深|封脈|格擋|無敵|反擊|標記|挑飛|浮空|碎盾|強控|控制|200%/g,v=>'<u>'+v+'</u>')
+}
+function simple43(page){
+ return '<div class="skillText body43">'+page.intro.map(v=>typeof v==='string'?words43(v):'<div><em>'+e(v[0])+'</em>'+(v[2]?'　':'<br>')+words43(v[1])+'</div>').join('')+'</div>'+(page.tale?'<p class="body43">'+e(page.tale)+'</p>':'')
+}
+function ranks43(page){
+ return page.ranks.map(([title,desc,val],i)=>'<div class="rank43"><div><span>'+title+'</span><span>'+(i?'化境':'進階')+'（已解鎖）</span></div><div><span>'+words43(desc)+'</span>'+(val?'<span>'+val+'</span>':'')+'</div></div>').join('')
+}
 function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const percent=percent39.has(n)
  const atlas=i===-1,job=x?.cat||d.hero.job,spec=specialsFor(job).find(z=>z.name===n),shadow=n==='荊軻·影絕',r=skillRecords[n]||{},lv=skillLevel(n)
  const icon=(a,y)=>sojPics.skill(y)||art93('技能',a,job)||'<span>'+e(a.split('·').at(-1)[0])+'</span>'
  const family=(families38.find(f=>f.includes(n))||[]).map(a=>lookup(job,a)).filter(y=>y?.cat&&y.cat===job)
- const cd=n==='入夢之光'?'14.55':shadow?'7.76':({'無盡·絕':'0','無盡·閃':'0.2'}[n]||r.stat?.match(/冷卻\s*([\d.]+)\s*秒/)?.[1]||shots[n]?.[1].match(/^([\d.]+) 秒冷卻/)?.[1])
+ const page43=job==='碎夢'&&pages43[n]
+ const cd=page43?page43.cd:n==='入夢之光'?'14.55':shadow?'7.76':({'無盡·絕':'0','無盡·閃':'0.2'}[n]||r.stat?.match(/冷卻\s*([\d.]+)\s*秒/)?.[1]||shots[n]?.[1].match(/^([\d.]+) 秒冷卻/)?.[1])
  const intro=n==='一夢千一'?'觸發千一時提高外功攻擊與元素攻擊。斬滅是強化版的一夢千一，無須另外裝配。':spec?.desc?.split('｜')[1]|| (shadow?'向前方斬擊，造成範圍傷害並附帶重創和流血效果。':x?.profile?.[1]||x?.a||(n==='普通攻擊'?'使用目前流派的基本攻擊。':'尚無技能說明。'))
  const line=(k,v)=>'<div class="s38row"><span>'+e(k)+'</span><span>'+gold38(v)+'</span></div>'
  function figures39(ratio){
+ if(page43){
+  return page43.rows.map(([label,value,rate])=>line(label,rate?(ratio?rate+'%傷害倍率':value+'外功金傷害'):value)).join('')
+ }
  const detail=job==='碎夢'?r.detail?.split('。').filter(t=>!t.includes('武蘊')&&!t.startsWith('「影刃」')).join('。'):r.detail
  if(job==='碎夢'&&['入夢·掠影步','影攝魂·反照'].includes(n))return ''
 
@@ -1491,14 +1550,6 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  if(n==='入夢之光'&&job==='碎夢')return line('傷害',ratio?'165%傷害倍率':'64927外功金傷害')+line('會心提高・舞','114')+line('會心提高・舞持續時間','8秒')+line('會心提高・悟','412')+line('化境持續傷害',ratio?'347%傷害倍率/5秒':'136346外功金傷害/5秒')+'<small>53 級截圖參考值，實際傷害依面板而異。</small>'
 
  const hit=ratio?'60%':'23610',bleed=ratio?'300%':'118048'
- const measured={'百裂千擊':['百裂千擊','百裂千擊·連擊'],'百裂千擊·連擊':['百裂千擊·連擊'],'剎那':['剎那'],'月輪':['月輪','月輪·漫天'],'月輪·漫天':['月輪·漫天']}[n]
- if(measured&&job==='碎夢'){
-  const samples=measured.map(name=>dreamForms.find(v=>v.name===name))
-  let text=r.stat||''
-  for(const v of samples)text=text.replace(v.rate+'%',ratio?v.rate+'%':String(v.damage))
-  if(!ratio)text=text.replaceAll('倍率','傷害')
-  return [text,r.effect,detail].filter(Boolean).flatMap(t=>t.split('。').filter(Boolean)).map(t=>line('',t)).join('')+'<small>53 級截圖參考值，實際傷害依面板而異。</small>'
- }
  if(spec?.name==='碎影'||spec?.name==='碧血丹青'){
   return spec.stats.filter(([k])=>k!=='冷卻'&&(spec.name==='碎影'||k!==(ratio?'截圖外功金傷害':'整招倍率'))).map(([k,v])=>line(k,(v.includes(' · ')?v.split(' · ')[ratio?0:1]:v).replace(/,(?=\d{3})/g,''))).join('')+'<small>'+e(spec.note||'')+'</small>'
  }
@@ -1510,12 +1561,13 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  if(coeff)return coeff+values
  return values+'<small>'+(values.includes('%')?'已顯示已知比例，其餘數值保留原單位。':'尚無可核對的百分比，保留原數值。')+'</small>'
  }
- const extra41=job!=='碎夢'?'':n==='剎那'?line('刃反',skillRecords['剎那·刃反'].stat):n==='荊軻現匕'?line('連擊','加快出招，倍率維持 274%')+line('荊軻三現','影攝魂後觸發，每刀 135%，共 3 刀（405%）'):''
+ const extra41=page43?ranks43(page43):''
+ const end43=page43?(page43.range?'<div class="range43">'+page43.range+'<i class="'+(n==='月輪'?'single43':'fan43')+'"></i></div>':'')+'<small>'+(n==='荊軻現匕'?'倍率取自60級資料。':'傷害值取自53級截圖。')+'</small>':''
  const figures=num?[false,true].map(v=>'<div data-ratio39="'+v+'" '+(v===percent?'':'hidden')+'>'+figures39(v)+'</div>').join(''):''
  const branches=family.length>1?'<div class="s38foot"><b>技能分支</b>'+family.map(y=>'<button type="button" data-var38="'+e(y.n)+'" aria-pressed="'+(y.n===n)+'" title="'+e(y.n)+'" aria-label="'+e(y.n)+'">'+icon(y.n,y)+'</button>').join('')+'</div>':''
- return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+'<b>'+lv+'級</b></div><div><strong>'+e(n)+'</strong>'+(shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(slotFor(x)>=0?'<button data-equip="1">'+(d.hero.skills.some(m=>equipped(m)&&m.name===n)?'已裝配':'裝配')+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
- '<div class="s38bar">'+(cd?'<span>◷ '+cd+'秒</span>':'')+(spec?.desc?.split('｜')[0]||tags38[n]||'').split(/[ ·]+/).filter(Boolean).map(v=>'<span>'+e(v)+'</span>').join('')+'<div>'+['簡','數'].map((v,j)=>'<button type="button" data-view38="'+j+'" aria-pressed="'+(!!j===num)+'">'+v+'</button>').join('')+'</div></div>'+
- (preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body">'+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>':'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
+ return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+'<b>'+lv+'級</b></div><div><strong>'+e(n)+'</strong>'+(page43?'<i>化境</i><small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(slotFor(x)>=0?'<button data-equip="1">'+(d.hero.skills.some(m=>equipped(m)&&m.name===n)?'已裝配':'裝配')+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
+ '<div class="s38bar">'+(cd?'<span>◷ '+cd+'秒</span>':'')+(spec?.desc?.split('｜')[0]||page43?.tags||tags38[n]||'').split(/[ ·]+/).filter(Boolean).map(v=>'<span>'+e(v)+'</span>').join('')+'<div>'+['簡','數'].map((v,j)=>'<button type="button" data-view38="'+j+'" aria-pressed="'+(!!j===num)+'">'+v+'</button>').join('')+'</div></div>'+
+ (preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body">'+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+end43:page43?simple43(page43):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
  (num?'<label class="s38pct">顯示百分比數值<input type="checkbox" data-pct38 '+(percent?'checked':'')+'></label>':'')+'</div>'
 }
 document.addEventListener('change',ev=>{
@@ -2073,6 +2125,8 @@ function skillStatus(name,job=d.hero.job){
  const extra=key==='影攝魂'?box('極影協襲',p.lv===2,[['極影期間傷害提升','5%'],['極影期間減傷','20%']],2)+box('影刃',p.ranks.中03,[['影造成的流派技能傷害提升','4%']]):''
  return extra+skillLinks.filter(([re])=>re.test(key)).map(([,t])=>{
   const on=talentGroups.some(g=>g.list.includes(t)&&talentOwner(p,g,g.list.indexOf(t)))
+  if(t===northPool[3])return box('涯夢',on,[['獲得15%首領克制'],['增加一段攻擊'],['技能造成傷害提升20%'],['可移動施放並對移動目標傷害加深5%'],['技能期間獲得20%首領抵禦'],['並持續觸發一夢千一']])
+  if(t===sidePool[0])return box('回斬',on,[['技能形態變化為朝目標進行一段圓形斬擊'],['動作期間可按下燕迴風調整位置'],['並對技能目標施加鎖魂印記'],['8秒內自身流派技能命中後附加傷害'],['派生燕迴風途經當前鎖定的敵人後'],['結算所有鎖魂層數'],['造成終結傷害']])
   if(t===northPool[2])return box('刺秦',on,[['技能造成傷害提升','15%'],['對半血以下玩家該傷害提升效果翻倍'],['若斬擊沒有擊殺玩家，則一定時間內下一次使用該技能時傷害增加50%。']])
   if(t===southPool[0])return box('掠影步',on,[['立即進入極意','8秒'],['極意回覆','30'],['輕功值回覆','100%'],['輕功值回覆速度','30%'],['每驅散1個有利效果傷害提高','1%/8秒'],['最多提高','4%/8秒']])
   return box(t.name.split('·').slice(1).join('·'),on,t.desc.split('\n').map(v=>[v]))
