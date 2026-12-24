@@ -1080,6 +1080,24 @@ const stages41=new Map([
 ])
 const main41=n=>n==='荊軻·影絕'?'荊軻現匕':stages41.get(n)||n
 const merged41=n=>['百裂千擊','月輪','荊軻現匕','剎那','入夢之光'].includes(main41(n))
+// 只合併百家名錄中已存在的同系招式。善惡斷的無後綴紀錄是分支說明。
+const baiFamilies=new Map()
+for(const n of Object.keys(skillCatalogue.百家)){
+ const root=n.split('·')[0]
+ if(!baiFamilies.has(root))baiFamilies.set(root,[])
+ baiFamilies.get(root).push(n)
+}
+for(const [root,items] of baiFamilies){
+ if(items.length<2){baiFamilies.delete(root);continue}
+ if(root==='善惡斷')items.splice(0,items.length,'善惡斷·白','善惡斷·黑')
+ else items.sort((a,b)=>Number(b===root)-Number(a===root)||a.localeCompare(b,'zh-TW'))
+}
+const baiVersions=n=>Object.hasOwn(skillCatalogue.百家,n)?baiFamilies.get(n.split('·')[0]):undefined
+const baiBase=n=>baiVersions(n)?.[0]||n
+const samePick=(a,b)=>baiBase(commonName(a))===baiBase(commonName(b))
+function occupiedElsewhere(list,i,n){
+ return !!n&&list.some((m,j)=>i!==j&&equipped(m)&&samePick(m.name,n))
+}
 function commonName(name){
  const key=name.trim().replace(/^覺(?:醒)?[\s・．·.。:：‧•]*/,'')
  if(key==='刀醉乾坤')return '倒醉乾坤'
@@ -1130,6 +1148,7 @@ for(const [k,f] of Object.entries(fileValues.source)){
 }
 const index41=x=>{
  if(!x||x.n==='普通攻擊')return null
+ if(baiVersions(x.n))return lookup('百家',baiBase(x.n))||x
  if(x.n==='百裂千擊·連擊')return lookup('碎夢','百裂千擊')
  if(['斬滅','一夢千一·斬滅'].includes(x.n))return book.find(y=>y.n==='一夢千一'&&y.cat)||book.find(y=>y.n==='一夢千一')
  return x.g==='碎夢'&&merged41(x.n)?lookup('碎夢',main41(x.n))||x:x
@@ -1248,8 +1267,10 @@ function sync(){
  const score=x=>term&&x.n===term?-1:x.cat?(x.src==='語音'?3:x.guide?1:0):x.guide?4:x.t?.cap||x.k===912198?0:x.n?1:x.fields.length?2:x.trait?3:5;
  if(['技能名錄','已對照檔案','有數值紀錄','數值待核','爆發','控制','位移','解控','減傷','護盾','召喚','武蘊','分支','舊版','待核'].includes(filter))valid=valid.filter(x=>catalogueRows.includes(x));
  valid=[...new Set(valid.map(index41).filter(Boolean))]
+ const exactBai=Object.keys(skillCatalogue.百家).find(n=>n===term&&baiVersions(n))
+ if(exactBai&&!key&&term!=='善惡斷')key=lookup('百家',exactBai)?.k
  const requested=byKey.get(String(key))
- if(requested&&requested.n!=='荊軻·影絕')key=index41(requested)?.k
+ if(requested&&!baiVersions(requested.n)&&requested.n!=='荊軻·影絕')key=index41(requested)?.k
  if(['月輪','荊軻','荊軻現匕','剎那','入夢之光','斬滅'].includes(term)&&valid.some(x=>x.n===(term==='荊軻'?'荊軻現匕':term==='斬滅'?'一夢千一':term)))valid=valid.filter(x=>x.n===(term==='荊軻'?'荊軻現匕':term==='斬滅'?'一夢千一':term))
  valid.sort((a,b)=>score(a)-score(b)||Number(a.k)-Number(b.k));
  if(!valid.includes(index41(byKey.get(String(key)))))key=valid[0]?.k;
@@ -1370,17 +1391,21 @@ function slotFor(x){
  if(!k||!unlocked(name))return -1
  const existing=h.skills.findIndex(m=>equipped(m)&&m.name===name)
  if(existing>=0)return existing
+ if(baiVersions(name)&&occupiedElsewhere(h.skills,-1,name))return h.skills.findIndex(m=>equipped(m)&&samePick(m.name,name))
  return h.skills.findIndex((m,i)=>!equipped(m)&&!m.name&&!m.mods.length&&permits(h.skills,i,k,h.job)&&allowSoul(name,i)&&allowRuin(name,i)&&(!isBlade(name)||!hasOtherBlade(i)))
 }
 function actions(x){
- const slot=slotFor(x),ready=unlocked(x.n),already=slot>=0&&equipped(d.hero.skills[slot])
- let msg=oldSoul(x.n)?'舊版分支，僅保留資料。':!ready?'須先解鎖對應武蘊。':x.cat==='鴻音'?'鴻音空裝面板待補，可沿用目前角色面板試算。':x.cat==='探索'?'探索招式僅供查閱與單招試算。':slot<0?'目前角色沒有相容空格，請檢查流派、技能類型或已裝分支。':'只使用相容的空格，已攜帶的技能會直接開啟。'
- return '<section><h3>'+e(x.cat)+' · '+e(x.n)+'</h3><div class="sbar">'+(slot>=0?'<button data-equip="1">'+(already?'查看已攜帶技能':'加入攜帶技能')+'</button>':'')+(ready?'<button data-trial="1">競技木樁試算</button>':'')+'</div><small>'+msg+'</small></section>'
+ const slot=slotFor(x),ready=unlocked(x.n),already=slot>=0&&equipped(d.hero.skills[slot]),switching=already&&d.hero.skills[slot].name!==x.n
+ let msg=oldSoul(x.n)?'舊版分支，僅保留資料。':!ready?'須先解鎖對應武蘊。':x.cat==='鴻音'?'鴻音空裝面板待補，可沿用目前角色面板試算。':x.cat==='探索'?'探索招式僅供查閱與單招試算。':slot<0?'目前角色沒有相容空格，請檢查流派、技能類型或已裝分支。':switching?'切換已攜帶的百家技能分支，保留原技能格。':'只使用相容的空格，已攜帶的技能會直接開啟。'
+ return '<section><h3>'+e(x.cat)+' · '+e(x.n)+'</h3><div class="sbar">'+(slot>=0?'<button data-equip="1">'+(switching?'切換分支':already?'查看已攜帶技能':'加入攜帶技能')+'</button>':'')+(ready?'<button data-trial="1">競技木樁試算</button>':'')+'</div><small>'+msg+'</small></section>'
 }
 function equip(x){
  const i=slotFor(x);if(i<0)return
  const h=d.hero
- if(!equipped(h.skills[i])){
+ if(equipped(h.skills[i])&&h.skills[i].name!==x.n&&baiVersions(x.n)){
+  const m=h.skills[i]
+  h.skills[i]={...m,...dbMove(x.n,m.count),mods:m.mods,interval:0}
+ }else if(!equipped(h.skills[i])){
   h.skills[i]={...blankMove(),...dbMove(x.n,1)}
   if(h.skills.filter(equipped).length===1)resetChoice()
  }
@@ -1596,7 +1621,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const percent=percent39.has(n)
  const atlas=i===-1,job=x?.cat||d.hero.job,spec=specialsFor(job).find(z=>z.name===n),shadow=n==='荊軻·影絕',r=skillRecords[n]||{},lv=skillLevel(n)
  const icon=(a,y)=>sojPics.skill(y)||art93('技能',a,job)||'<span>'+e(a.split('·').at(-1)[0])+'</span>'
- const family=(families38.find(f=>f.includes(n))||[]).map(a=>lookup(job,a)).filter(y=>y?.cat&&y.cat===job)
+ const family=(baiVersions(n)||families38.find(f=>f.includes(n))||[]).map(a=>lookup(job,a)).filter(y=>y?.cat&&y.cat===job)
  const page43=job==='碎夢'&&pages43[n]
  const cd=page43?page43.cd:n==='入夢之光'?'14.55':shadow?'7.76':({'無盡·絕':'0','無盡·閃':'0.2'}[n]||r.stat?.match(/冷卻\s*([\d.]+)\s*秒/)?.[1]||shots[n]?.[1].match(/^([\d.]+) 秒冷卻/)?.[1])
  const intro=n==='一夢千一'?'觸發千一時提高外功攻擊與元素攻擊。斬滅是強化版的一夢千一，無須另外裝配。':spec?.desc?.split('｜')[1]|| (shadow?'向前方斬擊，造成範圍傷害並附帶重創和流血效果。':x?.profile?.[1]||x?.a||(n==='普通攻擊'?'使用目前流派的基本攻擊。':'尚無技能說明。'))
@@ -1639,9 +1664,9 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const extra41=page43?ranks43(page43):''
  const end43=page43?(page43.range?'<div class="range43">'+page43.range+'<i class="'+(page43.shape||(n==='百裂千擊'?'fan43':'single43'))+'"></i></div>':'')+'<small>'+(page43.source?e(page43.source):page43.ruin?'倍率與冷卻時間取自53級截圖。':n==='荊軻現匕'?'倍率取自53級截圖。精通已計入空裝面板。':'傷害值取自53級截圖。')+'</small>':''
  const figures=num?[false,true].map(v=>'<div data-ratio39="'+v+'" '+(v===percent?'':'hidden')+'>'+figures39(v)+'</div>').join(''):''
- const active47=isSoul(n)?(d.hero.skills.find(m=>equipped(m)&&isSoul(m.name)&&unlocked(m.name))?.name||'影攝魂'):n
+ const active47=baiVersions(n)?(d.hero.skills.find(m=>equipped(m)&&samePick(n,m.name))?.name||n):isSoul(n)?(d.hero.skills.find(m=>equipped(m)&&isSoul(m.name)&&unlocked(m.name))?.name||'影攝魂'):n
  const branches=family.length>1?'<div class="s38foot"><b>技能分支</b>'+family.map(y=>'<button type="button" '+(y.n==='影攝魂·遁'&&!soulTalent(2)?'class="lock46" aria-description="武韻未解鎖，僅供預覽" ':'')+'data-var38="'+e(y.n)+'" data-active47="'+(y.n===active47)+'" aria-pressed="'+(y.n===n)+'" title="'+e(y.n)+'" aria-label="'+e(y.n)+'">'+icon(y.n,y)+'</button>').join('')+'</div>':''
- return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(page43?.branchOnly?'':'<b>'+(d.hero.skillLevels[levelKey(n)]??page43?.refLevel??lv)+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(page43?(page43.branchOnly?'':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(slotFor(x)>=0?'<button data-equip="1">'+(d.hero.skills.some(m=>equipped(m)&&m.name===n)?'已裝配':'裝配')+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
+ return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(page43?.branchOnly?'':'<b>'+(d.hero.skillLevels[levelKey(n)]??page43?.refLevel??lv)+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(page43?(page43.branchOnly?'':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(slotFor(x)>=0?'<button data-equip="1">'+(d.hero.skills.some(m=>equipped(m)&&m.name===n)?'已裝配':baiVersions(n)&&occupiedElsewhere(d.hero.skills,-1,n)?'切換':'裝配')+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
  '<div class="s38bar">'+(cd?'<span>◷ '+cd+'秒</span>':'')+(spec?.desc?.split('｜')[0]||page43?.tags||tags38[n]||'').split(/[ ·]+/).filter(Boolean).map(v=>'<span>'+e(v)+'</span>').join('')+'<div>'+['簡','數'].map((v,j)=>'<button type="button" data-view38="'+j+'" aria-pressed="'+(!!j===num)+'">'+v+'</button>').join('')+'</div></div>'+
  (preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body">'+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+end43:page43?simple43(page43):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
  (num?'<label class="s38pct">顯示百分比數值<input type="checkbox" data-pct38 '+(percent?'checked':'')+'></label>':'')+'</div>'
@@ -2616,7 +2641,7 @@ function category(m,job){
  return m.customJob&&m.customJob!==job?'':m.customType||''
 }
 function permits(list,i,k,job){
- return !!lanes[i]?.includes(k)&&(!['群俠','潛學'].includes(k)||!list.some((m,j)=>j!==i&&equipped(m)&&category(m,job)===k))
+ return !!lanes[i]?.includes(k)&&(k!=='潛學'||!list.some((m,j)=>j!==i&&equipped(m)&&category(m,job)===k))
 }
 function readSkillLevels(raw){
  return Object.fromEntries(Object.entries(raw||{}).filter(([k,v])=>k.startsWith('lv:')&&k.length<=200&&Number.isSafeInteger(v)&&v>0&&v<=1e9))
@@ -2640,7 +2665,7 @@ function arrangeSkills(x){
  }
  h.draw=[1,2,3].includes(h.draw)?h.draw:1
  h.blades=Number.isInteger(h.blades)&&h.blades>=0&&h.blades<=5?h.blades:5
- const used41=new Set()
+ const used41=new Set(),usedShared=new Set()
  if(h.job==='碎夢'){
   for(const m of [...h.reserve,...h.procs,x.duel])if(m?.name){
    if(m.name==='斬滅'){
@@ -2655,6 +2680,12 @@ function arrangeSkills(x){
  const pending=[]
  old.forEach((m,i)=>{
   if(!equipped(m)){if(m.name.trim()||m.mods.length)h.reserve.push(m);return}
+  if(baiVersions(m.name)||Object.hasOwn(skillCatalogue.群俠,m.name)){
+   if(m.name==='善惡斷')m.name=baiBase(m.name)
+   const id=baiBase(m.name)
+   if(usedShared.has(id)){h.reserve.push(m);return}
+   usedShared.add(id)
+  }
   if(h.job==='碎夢'&&m.name==='斬滅')m.name='一夢千一·斬滅'
   if(h.job==='碎夢'&&merged41(m.name)){
    const family=main41(m.name)
@@ -2697,15 +2728,15 @@ function skillPicker(m,i){
  const h=d.hero,pools=skillPools(h.job),allowed=k=>permits(h.skills,i,k,h.job)
  const groups=lanes[i].map(k=>{
   const locked=!allowed(k)
-  return '<optgroup label="'+k+(locked?'（已攜帶）':'')+'" '+(locked?'disabled':'')+'>'+pools[k].filter(n=>allowSoul(n,i)&&(!isSoul(n)||n===(isSoul(m.name)?m.name:soulNames[0]))).filter(n=>!isRuin(n)||allowRuin(n,i)&&n===(isRuin(m.name)?m.name:ruinNames[0])).filter(n=>!isBlade(n)||!hasOtherBlade(i)&&n===(isBlade(m.name)?m.name:'荊軻現匕')).map(n=>'<option '+(n===m.name?'selected':'')+'>'+esc(n)+'</option>').join('')+'</optgroup>'
+  return '<optgroup label="'+k+(locked?'（已攜帶）':'')+'" '+(locked?'disabled':'')+'>'+pools[k].filter(n=>k!=='百家'||!baiVersions(n)||n===(samePick(n,m.name)?m.name:baiBase(n))).filter(n=>!occupiedElsewhere(h.skills,i,n)).filter(n=>allowSoul(n,i)&&(!isSoul(n)||n===(isSoul(m.name)?m.name:soulNames[0]))).filter(n=>!isRuin(n)||allowRuin(n,i)&&n===(isRuin(m.name)?m.name:ruinNames[0])).filter(n=>!isBlade(n)||!hasOtherBlade(i)&&n===(isBlade(m.name)?m.name:'荊軻現匕')).map(n=>'<option '+(n===m.name?'selected':'')+'>'+esc(n)+'</option>').join('')+'</optgroup>'
  }).join('')
  const custom=m.name&&!Object.values(pools).flat().includes(m.name)
- const saved=h.reserve.map((s,j)=>!merged41(s.name)&&s.name!=='斬滅'&&allowSoul(s.name,i)&&allowRuin(s.name,i)&&(!isBlade(s.name)||!hasOtherBlade(i))&&(s.name!=='荊軻·影絕'||shadowReady())&&allowed(category(s,h.job))?'<option value="@'+j+'">'+esc(s.name)+'</option>':'').join('')
+ const saved=h.reserve.map((s,j)=>!baiVersions(s.name)&&!occupiedElsewhere(h.skills,i,s.name)&&!merged41(s.name)&&s.name!=='斬滅'&&allowSoul(s.name,i)&&allowRuin(s.name,i)&&(!isBlade(s.name)||!hasOtherBlade(i))&&(s.name!=='荊軻·影絕'||shadowReady())&&allowed(category(s,h.job))?'<option value="@'+j+'">'+esc(s.name)+'</option>':'').join('')
  return '<label>技能名稱<select data-slot="'+i+'" aria-label="技能名稱"><option value="">不攜帶</option>'+(custom?'<option selected>'+esc(m.name)+'</option>':'')+groups+(saved?'<optgroup label="保留的配置">'+saved+'</optgroup>':'')+'</select></label>'
 }
 function swapSkill(i,m){
  const h=d.hero
- if(!allowSoul(m.name,i)||!allowRuin(m.name,i))return
+ if(!allowSoul(m.name,i)||!allowRuin(m.name,i)||occupiedElsewhere(h.skills,i,m.name))return
  if(h.job==='碎夢'&&merged41(m.name)&&h.skills.some((v,j)=>i!==j&&equipped(v)&&main41(v.name)===main41(m.name)))return
  if(isBlade(m.name)&&(hasOtherBlade(i)||m.name==='荊軻·影絕'&&!shadowReady()))return
  if(m.name&&!permits(h.skills,i,category(m,h.job),h.job))return
@@ -2881,6 +2912,7 @@ const bladeFit={slope:2.738,offset:4031}
 const isDagger=n=>n==='荊軻現匕'||n==='荊軻現匕·連擊'
 const daggerStep=52591-52367
 function skillFamily(n){
+ if(baiVersions(n))return baiBase(n)
  if(d.hero.job!=='碎夢')return n
  if(['荊軻現匕·連擊','荊軻三現','荊軻·影絕'].includes(n))return '荊軻現匕'
  if(['碎影·斬','碧血丹青'].includes(n))return '碎影'
@@ -3722,7 +3754,9 @@ function filter93(el){
  const box=el.closest('.choices93'),q=(box.dataset.type93==='技能'?commonName(box.querySelector('input').value.trim()):box.querySelector('input').value.trim()).replace(/[蕩盪]江[鬥門]/g,'蕩江鬥').replace(/役魂術/g,'役傀術').replace(/寒光淩刃/g,'寒光凌刃').replace(/[·．・]/g,''),g=box.querySelector('select').value
  let count=0
  for(const b of box.querySelectorAll('button')){
-  b.hidden=!!((g&&b.dataset.group93!==g)||!b.querySelector('b').textContent.replace(/[·．・]/g,'').includes(q))
+  const name=b.querySelector('b').textContent
+  const matches=b.dataset.group93==='百家'?baiVersions(name)||[name]:[name]
+  b.hidden=!!((g&&b.dataset.group93!==g)||!matches.some(n=>n.replace(/[·．・]/g,'').includes(q)))
   if(!b.hidden)count++
  }
  box.querySelector('.none93').hidden=count>0
@@ -3774,7 +3808,7 @@ function applySlot93(i,n){
   const h=d.hero
   if(n.startsWith('@')){
    const j=Number(n.slice(1)),m=h.reserve[j]
-   if(m&&allowSoul(m.name,i)&&allowRuin(m.name,i)&&permits(h.skills,i,category(m,h.job),h.job)){h.reserve.splice(j,1);swapSkill(i,{...m,off:false})}
+   if(m&&!occupiedElsewhere(h.skills,i,m.name)&&allowSoul(m.name,i)&&allowRuin(m.name,i)&&permits(h.skills,i,category(m,h.job),h.job)){h.reserve.splice(j,1);swapSkill(i,{...m,off:false})}
   }else swapSkill(i,n?{...blankMove(),...dbMove(n,1)}:blankMove())
 }
 function cellGrid(t){
