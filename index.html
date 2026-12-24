@@ -314,6 +314,8 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 .moveBrief small,.moveBrief p{color:#c8e0ed;margin:5px 0}
 .pickLine{align-items:end}.pickLine label{flex:1;min-width:0}
 .moveBrief .ruinRates{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;background:#0e2638;border-radius:6px;font-size:12px}
+.levelBox62{grid-column:1/-1;border:1px solid #97885d66;border-radius:12px;padding:5px 12px;margin-bottom:12px;background:#99844a0b}
+.growth62{margin:8px 0;min-width:0;overflow-wrap:anywhere}.growth62 summary{cursor:pointer;font-size:14px}.growth62 select{width:100%;margin:10px 0}.growth62 small{display:block;line-height:1.6}.growth62 .fvScroll{max-height:330px;overflow:auto}.levelBox62 .moveBrief{margin:6px 0}
 .skillLevel{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:8px 0;font-size:14px}
 .skillLevel input{width:72px;padding:6px;text-align:center;font-size:16px}
 .skillLevel button{padding:5px 10px;min-width:34px}
@@ -1606,7 +1608,7 @@ function detail(){
  }
  if(x.t)html+=growth(x);
  if(x.k===911060){
-  html+='<section><h3>53 級截圖 · 單次傷害收益</h3>'+kpis([['外功均攻 +100','約 +273.8'],['金攻擊 +100','約 +273.8']])+'<p>主擊與連擊均為 274%，荊軻三現每次 135%。本次截圖冷卻為 5.82 秒。均攻增加 680 時面板增加 1862，金攻增加 420 時面板增加 1150。其他屬性也有變動，這是面板估算，未計目標防禦或抗性。</p></section>';
+  html+='<section><h3>53 級截圖 · 單次傷害收益</h3>'+kpis([['外功均攻 +100','約 +273.9'],['金攻擊 +100','約 +273.9']])+'<p>主擊與連擊均為 274%，荊軻三現每次 135%。本次截圖冷卻為 5.82 秒。均攻增加 680 時面板增加 1862，金攻增加 420 時面板增加 1150。其他屬性也有變動，這是面板估算，未計目標防禦或抗性。</p></section>';
   html+='<section><h3>技能升級　／　同面板對照</h3>'+kpis([['53 級面板','52367'],['54 級面板','52591'],['增加量','+224']])+'<p>外功均攻 9901、金攻擊 5194 相同。能確認這一級的面板差值，仍無法把增量拆成基礎項與倍率。</p>'+table(['等級','均攻','金攻','面板','比前級'],data.measure.map(r=>[r[2],r[3],r[4],r[5],sign(r[6])]))+note('角色試算的線性校正採用每級約 +224 作為試算假設。圖鑑只列可比的觀測值，不外推其餘等級。')+'</section>';
  }
  if(x.static.length||x.cond.length)html+='<section><h3>屬性與觸發條件</h3>'+(x.static.length?table(['分組','效果','數值'],x.static.map(r=>[e(r[0])+' '+r[1],e(r[2])+' <small>'+e(r[3])+'</small>',e(r[4])])):'')+x.cond.map(mono).join('')+'<small>分組與條件須分開判讀。常數僅表示檔案中該項的設定值。</small></section>';
@@ -3259,7 +3261,7 @@ function target(){return d.target==='自訂木樁'?d.custom:d.raid}
 const drawRates=[180.25194,266.79246,326.81814]
 // 53 級荊軻現匕。以同一斜率和等效攻擊基值擬合三個整數讀值。
 const bladeSamples=[[9221,5194,50505],[9221,5614,51655],[9901,5194,52367]]
-const bladeFit={slope:2.738,offset:4031}
+const bladeFit={slope:2.739,offset:4024}
 const isDagger=n=>n==='荊軻現匕'||n==='荊軻現匕·連擊'
 const daggerStep=52591-52367
 function skillFamily(n){
@@ -3274,11 +3276,44 @@ function skillFamily(n){
 function levelKey(n){return 'lv:'+d.hero.job+':'+skillFamily(n)}
 function skillLevel(n){return d.hero.skillLevels[levelKey(n)]??ult53[n]?.refLevel??(ult53[n]||n==='追魂'||borrowed(n)&&study54[n]?54:53)}
 
-function levelPicker(n){
+
+const labels62={"911000": ["碎夢", "碎影"], "911020": ["碎夢", ""], "911040": ["碎夢", "百裂千擊"], "911045": ["碎夢", "百裂千擊"], "911060": ["碎夢", "荊軻現匕"], "911063": ["碎夢", "荊軻三現"], "911080": ["碎夢", "剎那"], "911100": ["碎夢", "月輪"], "911120": ["碎夢", "無盡·滅"], "911160": ["碎夢", "無盡·絕"], "911180": ["碎夢", "影攝魂"], "911220": ["碎夢", "流星追月"], "911240": ["碎夢", "荊軻·影絕"], "911260": ["碎夢", ""], "911280": ["碎夢", ""], "911310": ["碎夢", "追魂"], "911330": ["碎夢", "入夢之光"], "911400": ["碎夢", ""], "911500": ["碎夢", ""], "911501": ["碎夢", ""], "911504": ["碎夢", ""], "911507": ["碎夢", ""], "911520": ["碎夢", ""], "911521": ["碎夢", "元素傷害"], "911524": ["碎夢", "會心"], "911527": ["碎夢", ""], "911528": ["碎夢", "元素傷害"], "911600": ["碎夢", "無盡·寂滅"], "911601": ["碎夢", ""], "911602": ["碎夢", ""], "911620": ["碎夢", ""], "911633": ["碎夢", ""], "911640": ["碎夢", ""], "911645": ["碎夢", ""], "911653": ["碎夢", ""], "911691": ["碎夢", ""], "912000": ["鐵衣", ""], "912025": ["鐵衣", ""], "912060": ["鐵衣", ""], "912081": ["鐵衣", ""], "912111": ["鐵衣", ""], "912120": ["鐵衣", "旋風腿"], "912130": ["鐵衣", ""], "912150": ["鐵衣", "無影拳"], "912161": ["鐵衣", ""], "912190": ["鐵衣", "力劈"], "912250": ["鐵衣", ""], "912260": ["鐵衣", "開山拳／一以貫之"], "912270": ["鐵衣", "遊龍盤打"], "912280": ["鐵衣", ""], "912310": ["鐵衣", "獅吼"], "912370": ["鐵衣", ""], "912402": ["鐵衣", ""], "912490": ["鐵衣", ""], "912710": ["鐵衣", "金剛鐵壁"], "912730": ["鐵衣", ""], "912740": ["鐵衣", ""], "912750": ["鐵衣", ""], "912765": ["鐵衣", "防禦"], "912767": ["鐵衣", "承受 M7 傷害修正"], "912769": ["鐵衣", ""], "912772": ["鐵衣", "防禦"], "912800": ["鐵衣", ""], "913000": ["玄機", ""], "913010": ["玄機", "鷹掠"], "913040": ["玄機", ""], "913050": ["玄機", ""], "913100": ["玄機", ""], "913110": ["玄機", ""], "913120": ["玄機", "萬象玄樞"], "913210": ["玄機", "歸燕"], "913230": ["玄機", ""], "913320": ["玄機", "九宮八卦"], "913325": ["玄機", ""], "913360": ["玄機", ""], "913369": ["玄機", ""], "913372": ["玄機", ""], "913400": ["玄機", "赤壁金烏"], "913410": ["玄機", "傘·無懈"], "913430": ["玄機", ""], "913505": ["玄機", ""], "913530": ["玄機", ""], "913600": ["玄機", "星河落瀑"], "913800": ["玄機", ""], "913810": ["玄機", "七擒索"], "913962": ["玄機", "命中"], "913963": ["玄機", "命中"], "913964": ["玄機", ""], "913965": ["玄機", ""], "913966": ["玄機", ""], "914040": ["血河", ""], "914100": ["血河", ""], "914290": ["血河", ""], "914291": ["血河", ""], "914293": ["血河", ""], "914300": ["血河", ""], "914340": ["血河", ""], "914341": ["血河", ""], "914342": ["血河", ""], "914470": ["血河", ""], "914500": ["血河", ""], "914520": ["血河", ""], "914560": ["血河", ""], "914580": ["血河", ""], "914600": ["血河", ""], "914700": ["血河", ""], "914747": ["血河", ""], "914760": ["血河", ""], "914761": ["血河", ""], "914770": ["血河", ""], "914771": ["血河", ""], "914772": ["血河", ""], "914773": ["血河", ""], "914774": ["血河", ""], "914780": ["血河", ""], "914781": ["血河", ""], "914782": ["血河", ""], "914783": ["血河", ""], "914784": ["血河", ""], "914785": ["血河", ""], "914807": ["血河", "蛟龍震海"], "914811": ["血河", ""], "914822": ["血河", ""], "914823": ["血河", ""], "914824": ["血河", ""], "914967": ["血河", "氣血上限"], "914971": ["血河", ""], "914972": ["血河", ""], "915000": ["神相", ""], "915010": ["神相", ""], "915020": ["神相", ""], "915030": ["神相", ""], "915040": ["神相", ""], "915044": ["神相", ""], "915060": ["神相", ""], "915080": ["神相", ""], "915120": ["神相", ""], "915140": ["神相", ""], "915160": ["神相", ""], "915180": ["神相", ""], "915183": ["神相", ""], "915200": ["神相", ""], "915219": ["神相", ""], "915220": ["神相", ""], "915240": ["神相", ""], "915260": ["神相", ""], "915300": ["神相", ""], "915320": ["神相", ""], "915340": ["神相", ""], "915360": ["神相", ""], "915370": ["神相", ""], "915380": ["神相", ""], "915390": ["神相", ""], "915411": ["神相", ""], "915412": ["神相", ""], "915420": ["神相", ""], "915440": ["神相", ""], "915480": ["神相", "高山流水"], "915500": ["神相", ""], "915560": ["神相", ""], "915673": ["神相", "元素攻擊"], "915675": ["神相", ""], "915681": ["神相", "元素攻擊"], "916001": ["素問", ""], "916011": ["素問", ""], "916020": ["素問", ""], "916030": ["素問", ""], "916040": ["素問", ""], "916050": ["素問", ""], "916065": ["素問", ""], "916075": ["素問", ""], "916100": ["素問", ""], "916105": ["素問", ""], "916140": ["素問", ""], "916160": ["素問", ""], "916405": ["素問", ""], "916410": ["素問", ""], "916450": ["素問", ""], "916500": ["素問", "格擋"], "916504": ["素問", ""], "916507": ["素問", ""], "916514": ["素問", ""], "916515": ["素問", ""], "916530": ["素問", ""], "916537": ["素問", ""], "916540": ["素問", ""], "916562": ["素問", ""], "917001": ["龍吟", ""], "917010": ["龍吟", ""], "917020": ["龍吟", ""], "917030": ["龍吟", ""], "917050": ["龍吟", ""], "917060": ["龍吟", ""], "917070": ["龍吟", ""], "917080": ["龍吟", ""], "917100": ["龍吟", ""], "917110": ["龍吟", ""], "917111": ["龍吟", ""], "917112": ["龍吟", ""], "917120": ["龍吟", ""], "917128": ["龍吟", ""], "917130": ["龍吟", ""], "917131": ["龍吟", ""], "917132": ["龍吟", ""], "917133": ["龍吟", ""], "917134": ["龍吟", ""], "917135": ["龍吟", ""], "917136": ["龍吟", ""], "917137": ["龍吟", ""], "917140": ["龍吟", ""], "917141": ["龍吟", ""], "917142": ["龍吟", ""], "917150": ["龍吟", ""], "917152": ["龍吟", ""], "917160": ["龍吟", ""], "917170": ["龍吟", ""], "917180": ["龍吟", ""], "917182": ["龍吟", ""], "917190": ["龍吟", ""], "917210": ["龍吟", ""], "917213": ["龍吟", ""], "917220": ["龍吟", ""], "917230": ["龍吟", ""], "917240": ["龍吟", ""], "917251": ["龍吟", ""], "917255": ["龍吟", "蔽日"], "917265": ["龍吟", ""], "917285": ["龍吟", ""], "917320": ["龍吟", ""], "917350": ["龍吟", ""], "917360": ["龍吟", ""], "917361": ["龍吟", ""], "917365": ["龍吟", ""], "917853": ["龍吟", "攻擊"], "917856": ["龍吟", "攻擊"], "918000": ["九靈", "蝕骨銷魂"], "918050": ["九靈", "刺魂擊"], "918055": ["九靈", ""], "918060": ["九靈", ""], "918100": ["九靈", "靈犀三現"], "918150": ["九靈", "長風散魂"], "918160": ["九靈", ""], "918200": ["九靈", "破夢"], "918250": ["九靈", "環靈訣"], "918300": ["九靈", "引靈陣"], "918330": ["九靈", "攝神追命"], "918402": ["九靈", ""], "918420": ["九靈", ""], "918470": ["九靈", ""], "918500": ["九靈", "碧落凝珠"], "918507": ["九靈", ""], "918600": ["九靈", ""], "918630": ["九靈", ""], "918700": ["九靈", "對 M6 傷害修正"], "918701": ["九靈", "會心傷害修正"], "918703": ["九靈", ""], "918705": ["九靈", "對 M6 傷害修正"], "918706": ["九靈", ""], "919000": ["鴻音", ""], "919030": ["鴻音", ""], "919031": ["鴻音", ""], "919040": ["鴻音", ""], "919090": ["鴻音", "鹿鳴"], "919120": ["鴻音", "掠浮光"], "919150": ["鴻音", "霸王卸甲"], "919180": ["鴻音", ""], "919190": ["鴻音", "珠音碎玉"], "919210": ["鴻音", "溯清影"], "919240": ["鴻音", "九霄落影"], "919340": ["鴻音", "塞上曲"], "919370": ["鴻音", ""], "919480": ["鴻音", "大音希聲"], "919821": ["鴻音", ""], "919825": ["鴻音", ""], "922000": ["潮光", ""], "922027": ["潮光", ""], "922035": ["潮光", ""], "922060": ["潮光", ""], "922070": ["潮光", ""], "922080": ["潮光", "飛花濺淚"], "922140": ["潮光", "汐海遙歌"], "922170": ["潮光", ""], "922200": ["潮光", ""], "922210": ["潮光", ""], "922240": ["潮光", ""], "922270": ["潮光", ""], "922295": ["潮光", "元素抗性"], "922298": ["潮光", ""], "922420": ["潮光", ""], "922430": ["潮光", ""], "922435": ["潮光", ""], "922470": ["潮光", "飛鯊"], "923000": ["滄瀾", ""], "923004": ["滄瀾", "劈波"], "923050": ["滄瀾", ""], "923100": ["滄瀾", ""], "923110": ["滄瀾", ""], "923120": ["滄瀾", ""], "923126": ["滄瀾", ""], "923150": ["滄瀾", "狂濤"], "923200": ["滄瀾", "斷滄浪"], "923250": ["滄瀾", "雪浪麟風"], "923350": ["滄瀾", "嘯海"], "923400": ["滄瀾", ""], "923450": ["滄瀾", "麟甲"], "923500": ["滄瀾", "立闕"], "923550": ["滄瀾", ""], "923600": ["滄瀾", ""], "923610": ["滄瀾", ""], "923611": ["滄瀾", ""], "923624": ["滄瀾", ""], "923650": ["滄瀾", ""], "923670": ["滄瀾", ""], "923675": ["滄瀾", ""], "923680": ["滄瀾", ""], "923690": ["滄瀾", ""], "923700": ["滄瀾", ""], "923811": ["滄瀾", ""], "923813": ["滄瀾", "抗會心"], "923816": ["滄瀾", "抗會心"], "923860": ["滄瀾", "立闕為牢"], "912198": ["鐵衣", "全技能增強相關原值"]}
+function increments62(k){
+ const steps=fileValues.source[k]?.steps||[]
+ if(!steps.length)return ''
+ return (String(k)==='911060'?'<small>53 級三組樣本反推 N[1] 約 4024，並非原表讀值。54 級以同面板差值 +224 校正。</small>':'')+'<small>ΔN 代表下級減本級的查表差值。階數固定時，依下列公式計算，轉接欄需另查來源。</small>'+fileValues.table(['階數','欄位與分支','升一級的變化'],steps.map(([a,b,c,t,u,v,w])=>[t==='一致'?'各階':t+' 階',esc(a+b+(c==='通用分支'?'':' · '+c)+(w==='1'?' · 轉接':'')),esc(v)+'<small>'+esc(u)+'</small>']))
+}
+function growthTable62(k){
+ const f=fileValues.source[k]
+ if(!f)return ''
+ return (f.levels?'<small>特質比例 · 固定項另查。最後一列為公式封頂級。</small>'+fileValues.table(['等級','總值','增加百分點'],f.levels.map(([l,v,x])=>[l,v+'%',x==null?'—':x])):'')+(f.obs?'<small>只比較相同面板與情境的數字。</small>'+fileValues.table(['情境','等級','總值','增量'],f.obs.map(([scene,l,v,x])=>[esc(scene),l,v,x||'—'])):'')+increments62(k)
+}
+let query62='911060'
+function directory62(){
+ const ids=Object.keys(labels62)
+ const group=(title,test)=>'<optgroup label="'+title+'">'+ids.filter(test).map(k=>'<option value="'+k+'" '+(k===query62?'selected':'')+'>'+esc(labels62[k].join(' · '))+'　'+k+'</option>').join('')+'</optgroup>'
+ return '<details class="growth62" id="directory62"><summary>逐級數值與升級公式</summary><small>331 筆逐級與情境資料，另有 321 個編號的同階增量公式。部分名稱為候選，請以編號核對。這裡只查資料，不更動配裝。</small><select aria-label="查詢等級資料" id="query62">'+group('特質、面板與防禦情境',k=>fileValues.source[k]?.levels||fileValues.source[k]?.obs)+group('同階升級公式',k=>fileValues.source[k]?.steps&&!fileValues.source[k].levels&&!fileValues.source[k].obs)+'</select><div id="table62">'+growthTable62(query62)+'</div></details>'
+}
+document.addEventListener('change',ev=>{
+ if(ev.target.id==='query62'){ev.stopPropagation();query62=ev.target.value;$('table62').innerHTML=growthTable62(query62)}
+},true)
+function growth62(n,lv,m){
+ const family=skillFamily(n),rec=files53[n]||files53[family]
+ const k=nativeGate(n)?923500:studyOwners.has(n)&&borrowed(n)!==!!study54[n]?null:rec?.[0]||(d.hero.job==='碎夢'?n==='碎影'?'911000':null:null)
+ const formulas=k?increments62(k):''
+ let result=''
+ if(d.hero.job==='碎夢'&&isDagger(n)){
+  const x=skillParts(total(),m||{name:n,rate:273.9,elem:273.9,flat:0},d.calc,lv)
+  if(x.calibrated)result='<div class="moveBrief"><div>第 '+lv+' 級 · 單段面板估值<b>'+fmt(x.panel)+'</b></div>'+levelPreview(x)+'</div>'
+  else result='<small>目前倍率、固定傷害或校正設定未套用等級增量。</small>'
+ }
+ return result+(formulas?'<details class="growth62"><summary>'+esc(n)+' · '+lv+' → '+(lv+1)+' 級公式（候選 '+k+'）</summary>'+formulas+'</details>':k||n==='長歌獻君'?formula53(n):'')
+}
+function levelPicker(n,m){
  if(!n)return ''
  const lv=skillLevel(n),family=skillFamily(n),dagger=d.hero.job==='碎夢'&&isDagger(n)
- const note=dagger?(d.calc.面板校正===fitScopes[2]?'校正已關閉 · 僅記錄等級':'含項鍊 · 僅 53→54 觀測 +224，其他級為線性推估'):(family!==n?'與'+esc(family)+'共用 · ':'')+'僅記錄等級，成長待測'
- return '<div class="skillLevel" data-level-name="'+esc(n)+'"><span>技能等級</span><button type="button" data-shift="-1" aria-label="降低技能等級" '+(lv<=1?'disabled':'')+'>−</button><input aria-label="技能等級" type="number" inputmode="numeric" min="1" step="1" value="'+lv+'"><button type="button" data-shift="1" aria-label="提升技能等級">＋</button><small>'+note+'</small>'+(tab!==5&&window.showSuiyuanAtlas.has(d.hero.job,n)?'<button type="button" data-guide-name="'+esc(n)+'">查圖鑑</button>':'')+'</div>'
+ const note=dagger?(lv===53||lv===54?'53 → 54 級實測 +224':'超出 53～54 級，沿用每級 +224 線性推估'):(family!==n?'與'+esc(family)+'共用 · ':'')+'缺逐級原值，沿用原倍率與參考數值'
+ return '<div class="skillLevel" data-level-name="'+esc(n)+'"><span>'+esc(n)+' · 技能等級</span><button type="button" data-shift="-1" aria-label="降低技能等級" '+(lv<=1?'disabled':'')+'>−</button><input aria-label="技能等級" type="number" inputmode="numeric" min="1" step="1" value="'+lv+'"><button type="button" data-shift="1" aria-label="提升技能等級">＋</button><small>'+note+'</small>'+(tab!==5&&window.showSuiyuanAtlas.has(d.hero.job,n)?'<button type="button" data-guide-name="'+esc(n)+'">查圖鑑</button>':'')+'</div>'+growth62(n,lv,m)
 }
 function changeLevel(box,value){
  const n=box.dataset.levelName
@@ -3291,23 +3326,23 @@ function changeLevel(box,value){
 function levelPreview(x){
  if(!x.calibrated)return ''
  const net=x.levelDelta
- return '<div>相對 53 級<b>'+(net>0?'+':'')+net+'</b></div><div>下級預估 · '+(x.level+1)+' 級<b>'+fmt(Math.max(0,Math.round(x.physical+x.elemental+daggerStep)))+'</b></div><small>53 → 54 級實測 +224，其他等級按等差推估。</small>'
+ return '<div>相對 53 級<b>'+(net>0?'+':'')+net+'</b></div><div>下級預估 · '+(x.level+1)+' 級<b>'+fmt(Math.max(0,Math.ceil(x.physical+x.elemental+daggerStep-1e-9)))+'</b></div><small>53 → 54 級實測 +224，其他等級按等差推估。</small>'
 }
 function skillParts(a,m,z=d.calc,level=skillLevel(m.name)){
  const mean=(a.最小攻擊+a.最大攻擊)/2,attack=(ult53[m.name]||nativeGate(m.name)||borrowed(m.name)&&study54[m.name])?Math.floor(mean):mean
  const standard=d.hero.job==='碎夢'&&z.面板校正!==fitScopes[2]&&!m.flat&&m.rate>0&&m.elem===m.rate&&m.mode!=='圖 5 參照'
- const calibrated=standard&&isDagger(m.name)&&m.rate===274
+ const calibrated=standard&&isDagger(m.name)&&[273.9,274].includes(m.rate)
  const v=standard&&!calibrated&&z.面板校正===fitScopes[1]&&dreamForm(m.name)
  const projected=!!v&&(m.rate===v.rate||m.rate===v.monster||m.name==='無盡·絕'&&drawRates.includes(m.rate))
  const atkRate=calibrated?bladeFit.slope:m.rate/100,elemRate=calibrated?bladeFit.slope:m.elem/100
  const levelDelta=calibrated?(level-53)*daggerStep:0
- const fixed=calibrated||projected?bladeFit.offset*atkRate+levelDelta:m.flat
- const physical=attack*atkRate+fixed,elemental=a.元素攻擊*elemRate
- return {level,levelDelta,attack,atkRate,elemRate,fixed,physical,elemental,panel:Math.max(0,Math.round(physical+elemental)),calibrated,projected}
+ const fixed=calibrated?bladeFit.offset*atkRate+levelDelta:projected?4031*atkRate:m.flat
+ const physical=(calibrated?Math.floor(attack):attack)*atkRate+fixed,elemental=a.元素攻擊*elemRate
+ return {level,levelDelta,attack,atkRate,elemRate,fixed,physical,elemental,panel:Math.max(0,calibrated?Math.ceil(physical+elemental-1e-9):Math.round(physical+elemental)),calibrated,projected}
 }
 function daggerSummary(a,m){
  const x=skillParts(a,m)
- return '<div class="moveBrief"><div>面板傷害估值<b>'+fmt(x.panel)+'</b></div>'+levelPreview(x)+'<small>'+(x.calibrated?'依 53 級實測校正 · 攻擊、元素每點各 +2.738':'依目前倍率試算，等級增幅未套用')+'</small></div>'
+ return '<div class="moveBrief"><div>面板傷害估值<b>'+fmt(x.panel)+'</b></div>'+levelPreview(x)+'<small>'+(x.calibrated?'依 53 級實測校正 · 攻擊、元素每點各 +2.739':'依目前倍率試算，等級增幅未套用')+'</small></div>'
 }
 function panelLine(a,m,parts){
  const x=parts||skillParts(a,m)
@@ -3323,9 +3358,9 @@ function fitSettings(){
   const x=skillParts({最小攻擊:atk,最大攻擊:atk,元素攻擊:e},{...move('荊軻現匕'),rate:274,elem:274}, {面板校正:fitScopes[0]},53)
   return '<div class="entry"><span>'+atk+'</span><span>'+e+'</span><span>'+y+'</span><strong>'+x.panel+'</strong></div>'
  }).join('')
- return field('calc.面板校正','技能面板校正',fitScopes)+'<p>53 級荊軻現匕的面板估值 ≈（平均攻擊 ＋ 元素攻擊 ＋ 4031）× 2.738。4031 是三組數據推估的等效基值，不加入角色屬性。連擊沿用本招。以遊戲顯示的總等級計算，不再疊加項鍊等級。53 級以外另加（等級 − 53）× 224，僅 53 → 54 級有實測。</p>'+
+ return field('calc.面板校正','技能面板校正',fitScopes)+'<p>53 級荊軻現匕的面板估值 ≈（平均攻擊 ＋ 元素攻擊 ＋ 4024）× 2.739，均攻向下取整，結果向上取整。4024 是依三組數據反推的等效基值，不加入角色屬性。連擊沿用本招。以遊戲顯示的總等級計算，不再疊加項鍊等級。53 級以外另加（等級 − 53）× 224，僅 53 → 54 級有實測。</p>'+
  '<div class="entry"><span>外功</span><span>元素</span><span>實測</span><span>校正試算</span></div>'+samples+
- '<p>上表固定展示 53 級校正模型。外功 9,901、元素 5,194 時，54 級實測為 52,591。若擴大套用，其他碎夢招式使用各自倍率乘以相同等效基值，屬推估。自訂倍率、非零固定傷害及圖 5 參照沿用原算法。木樁暫將推估基礎傷害歸在攻擊段，元素段另計抗性。</p>'
+ '<p>上表固定展示 53 級校正模型。外功 9,901、元素 5,194 時，54 級實測為 52,591。若擴大套用，其他碎夢招式使用各自倍率乘以舊版等效基值 4031，屬推估。自訂倍率、非零固定傷害及圖 5 參照沿用原算法。木樁暫將推估基礎傷害歸在攻擊段，元素段另計抗性。</p>'
 }
 function hit(a,t,pve,m=move(),z=d.calc,single=true){
  if(borrowed(m.name)&&(m.studyMode!=='潛學'||m.name==='清風垂露'))m={...m,...studyDefaults(m.name)}
@@ -4176,7 +4211,7 @@ function cellGrid(t){
   return '<button type="button" class="loadCell '+(name?'filled':'empty')+(skill&&i===2?' ultimate':'')+'" data-kind="'+esc(kind)+'" title="'+esc(label+kind)+'" aria-label="'+esc(label+" "+kind)+'" aria-pressed="'+(openCell[t]===i)+'" data-act="cell:'+t+':'+i+'"><i class="'+shape+'" style="--tone:'+(185+(name.codePointAt(0)||0)%96)+'">'+icon+(lv?'<b>'+lv+'</b>':'')+'</i>'+(skill&&!name?'<em>'+(!name&&i===7?'本家・潛學<br>百家':esc(kind))+'</em>':'')+(name?'<small>'+esc(name)+'</small>':'')+'</button>'
  }
  const pos=openCell[t]
- const editor=pos>=0&&items[pos]?'<div class="loadEditor"><div class="row"><strong>'+(skill?(pos<3?'上排':'下排')+'第 '+(pos<3?pos+1:pos-2)+' 格 · '+lanes[pos].join('／'):t+'　·　第 '+(pos+1)+' 格')+'</strong>'+btn('完成','cell:'+t+':'+pos)+'</div>'+(skill||tab===0?tiles93(t,pos):'')+(skill?skillEditor(d.hero.skills[pos],pos):pieceEditor(t,pos))+'</div>':''
+ const editor=pos>=0&&items[pos]?'<div class="loadEditor"><div class="row"><strong>'+(skill?(pos<3?'上排':'下排')+'第 '+(pos<3?pos+1:pos-2)+' 格 · '+lanes[pos].join('／'):t+'　·　第 '+(pos+1)+' 格')+'</strong>'+btn('完成','cell:'+t+':'+pos)+'</div>'+(skill&&equipped(items[pos])?'<div class="levelBox62">'+levelPicker(items[pos].name,items[pos])+'</div>':'')+(skill||tab===0?tiles93(t,pos):'')+(skill?skillEditor(d.hero.skills[pos],pos):pieceEditor(t,pos))+'</div>':''
  const row=(start,len)=>'<div class="loadRow">'+array(len,k=>cell(start+k)).join('')+'</div>'
  const extra=!skill&&items.length>n?fold('其他'+t+'　·　'+(items.length-n)+' 格','<div class="loadRow further">'+array(items.length-n,k=>cell(n+k)).join('')+'</div>','extra'+t):''
  const rows=skill?row(0,3)+row(3,5):gem?'<div id="zhouPanel">'+zhouView()+'</div>'+row(0,6):row(0,5)+row(5,2)
@@ -4714,7 +4749,7 @@ function specialBody(){
  const extra=d.hero.procs.map((m,i)=>specialOf(d.hero.job,m.name)===v?field('hero.procs.'+i+'.count',m.name+' · 副本次數'):'').join('')
  return board+window.showSuiyuanAtlas.equippedIntro(v,-2)+levelPicker(v.name)+'<div data-skill-state="" data-special="'+v.name+'">'+skillStatus(v.name)+'</div>'+(v.name==='碧血丹青'?bloodControls()+'<small>副本請填符合條件的施放次數。整招按 673% 計一次，忽視減傷按目標百分比減傷降低兩成估算。</small>':'')+(v.name==='夢隱'?'':extra)
 }
-function rotation(){return '<div class="row"><small>點選欄位，再點技能即可裝備並查看介紹</small>'+btn('從圖鑑選招','chooseDB')+'</div>'+cellGrid('技能')}
+function rotation(){return '<div class="row"><small>點選欄位，再點技能即可裝備並查看介紹</small>'+btn('從圖鑑選招','chooseDB')+'</div>'+cellGrid('技能')+directory62()}
 function ruinChoices(m,i){
  const second=ruinIndex(m.name)===1,ready=ruinReady()
  const buttons=ruinNames.map((name,j)=>'<button data-act="ruin:'+i+':'+j+'" aria-pressed="'+(name===m.name)+'" '+(j&&!ready?'disabled':'')+'>'+(sojPics.get('技能',name,d.hero.job)||'<img alt="" src="'+slotArt[skillArt[name]]+'">')+name+(j&&!ready?' 🔒':'')+'</button>').join('')
@@ -4786,7 +4821,7 @@ function skillEditor(raw,i){
  const info=soulBrief(m.name,i)+(isSoul(m.name)&&raw!==m?'<small>遁未解鎖，暫用影攝魂。</small>':'')||chargeBrief(m.name)|| (isRuin(m.name)?ruinChoices(m,i)+(raw!==m?'<small>寂滅尚未解鎖，暫用無盡·滅。點選滅可固定此分支。</small>':''):blade?bladeChoices(m,i)+(raw!==m?'<small>影絕尚未解鎖，暫用現匕試算。點選現匕可固定此分支。</small>':''):v?'<div class="moveBrief">'+v.label+' · '+dreamRate(v,v.rate)+(v.cd?' ／ '+v.cd+' 秒':'')+'</div>':'')
  const advanced=has&&isSoul(m.name)?(m.name===soulNames[0]?field(p+'.count','副本召喚次數')+(raw===m?btn('套用 10 秒間隔','dreamCD:'+dreamForms.indexOf(v)+':'+p):'')+conditions(p,i)+'<small>只計召喚傷害，影模仿另列。</small>':''):has&&charged(m.name)?(m.name==='無盡·絕'?field(p+'.count','副本拔刀總次數')+conditions(p,i)+'<small>每拔刀一次算一次，依序循環。千一與回響增加的次數請一併填入。</small>':'<small>位移不造成直接傷害。</small>')+fold('常駐屬性加成（'+m.mods.length+'）',mods(p+'.mods'),'passive'+i):has&&isRuin(m.name)?field(p+'.count','副本次數')+conditions(p,i)+'<small>依起手倍率試算，施放次數請包含實際冷卻縮減。</small>':has&&raw===m?field(p+'.count','副本次數')+field(p+'.kind','歸類',['自身','輔助'])+(m.ref?field(p+'.mode','計算方式',['圖 5 參照','手填倍率']):'')+dreamOptions(m.name,p)+(m.mode==='圖 5 參照'?'<small>原表 '+m.ref+' 萬，參照次數 '+m.baseCount+'</small>':params(p))+fold('常駐屬性加成（'+m.mods.length+'）',mods(p+'.mods'),'passive'+i)+conditions(p,i):''
  const intro=has?window.showSuiyuanAtlas.equippedIntro(m,i):'<div class="emptyIntro">尚未裝備<small>點選左側技能，這裡會顯示招式介紹。</small></div>'
- return intro+'<div class="compactMove">'+(has?levelPicker(m.name)+window.showSuiyuanAtlas.picker(m,p):'')+(has&&!borrowed(m.name)?fold('技能細節與試算資料',info+window.showSuiyuanAtlas.extra38(m.name)+mobile10.skill(mobile10.match(d.hero.job,m.name))+'<div data-skill-state="'+i+'">'+skillStatus(m.name)+'</div>','skillMore38'+i):'')+fold(has?'進階設定':'自訂技能',advanced+(has?customSkill(i):customSkill(i).replace('<details><summary>自訂技能</summary>','').replace('</details>','')),'moveOptions'+i)+'</div>'
+ return intro+'<div class="compactMove">'+(has?window.showSuiyuanAtlas.picker(m,p):'')+(has&&!borrowed(m.name)?fold('技能細節與試算資料',info+window.showSuiyuanAtlas.extra38(m.name)+mobile10.skill(mobile10.match(d.hero.job,m.name))+'<div data-skill-state="'+i+'">'+skillStatus(m.name)+'</div>','skillMore38'+i):'')+fold(has?'進階設定':'自訂技能',advanced+(has?customSkill(i):customSkill(i).replace('<details><summary>自訂技能</summary>','').replace('</details>','')),'moveOptions'+i)+'</div>'
 }
 function params(p){return '<div class="two">'+field(p+'.rate','攻擊倍率 %')+field(p+'.flat','固定傷害')+field(p+'.elem','元素倍率 %')+field(p+'.hits','每次段數')+'</div>'}
 function settings(){return fold('試算公式與可調參數',fitSettings()+'<p>非官方估算。命中率＝100%＋（命中－格擋）÷ 命中常數。會心率＝正會心差 ÷（正會心差＋會心常數）。兩者另加詞條百分點並限制在 0～100%。</p><p>攻擊段使用職業平均攻擊 × 倍率＋固定傷害，扣除破盾後的剩餘氣盾。元素段使用元素攻擊 × 元素倍率。兩段分別乘以常數 ÷（常數＋破防或忽抗後的剩餘防禦或抗性）。</p><p>木樁用首領克制及怪物克制百分比，競技用流派克制與抵禦。點數乘區＝（常數＋克制）÷（常數＋抵禦），技能增強與技能減免點數同理。增傷百分比相加，減傷百分比另行加總，兩者相乘。會心傷害扣除會心防禦後最低 100%。期望＝命中率 ×（普通傷害＋會心率 × 會心額外傷害）× 段數。</p><p>未計入控制、技巧、怪物克制點數、怪物抵禦、技能冷卻衝突和實際觸發時序。五維只計額外配點或詞條，依 215 點實測比例估算。百分比填 5 代表 5%。</p>'+group('calc',[...Object.keys(d.calc).slice(0,6),'競技倍率'])+'<small>競技倍率以百分比輸入，預設 100。</small>','math')}
