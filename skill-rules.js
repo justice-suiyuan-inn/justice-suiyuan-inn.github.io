@@ -301,7 +301,7 @@ for(const n of Object.keys(skillCatalogue.百家)){
  baiFamilies.get(root).push(n)
 }
 for(const [root,items] of baiFamilies){
- if(items.length<2){baiFamilies.delete(root);continue}
+ if(root==='打狗棍'||items.length<2){baiFamilies.delete(root);continue}
  if(root==='鐵山靠')items.splice(0,items.length,'鐵山靠','鐵山靠·木曜','鐵山靠·止隱','鐵山靠·三戈')
  else if(root==='善惡斷')items.splice(0,items.length,'善惡斷·黑','善惡斷·伶音','善惡斷·白')
  else if(root==='乾坤一擲')items.sort((a,b)=>throwBranches.indexOf(a)-throwBranches.indexOf(b))

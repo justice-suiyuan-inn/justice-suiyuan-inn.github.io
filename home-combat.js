@@ -34,6 +34,13 @@ const combat=(()=>{
     if(d.buff.增傷&&[S,S+'·悟'].includes(d.buff.名稱.replace(/（.*?）/g,'').trim()))effect('木樁自訂增益','沿用自訂增傷，不套用平均覆蓋率',0,{'增傷%':d.buff.增傷})
     else if(S==='清泉'||S==='清泉·悟')effect('清泉·悟','副本設定的 53 級參考值',0,{'增傷%':1.2},{ref:true})
     switch(S){
+     case '打狗棍·截':
+     case '打狗棍·絆':
+     case '移步生塵':{
+      const known=[54,55].includes(skillLevel(S)),float=S==='移步生塵'
+      effect(float?'飄然':'棍法減傷',float?'飄然期間生效，提前落地時關閉。':'僅施放期間生效。忽視減傷由該招直接計算。',float?5:0,known?{'傷害減免%':float?30:25}:{},{...cast,off59:true,unknownLevel:!known})
+      break
+     }
      case '風雪驚濤':
      case '九天扶搖':
      case '混沌一破':{
