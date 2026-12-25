@@ -100,6 +100,23 @@ function skillNumbers(x,compact=false){
 const throwHits=[['第1次命中','100%'],['第2次命中','50%'],['第3次起每次命中','10%']]
 const throwNote='增量符合 81.6 × 攻擊係數的取整範圍。沿用反推面板時，等級減 4 可吻合五個分支的 16 筆傷害。原因待核，未推算其他等級。'
 const baiCards={
+ 驅狼:{
+  shot:'1215～1217',motto:'驅策群狼，視為同伴',cd:30,tags:'爆發 召喚 重創',range:'自身',shape:'self46',
+  intro:['召喚灰狼跟隨戰鬥，繼承氣血上限、攻擊和防禦。灰狼飛撲正在攻擊的目標並造成重創。灰狼存活時再施放一次，可指揮牠使用重壓擊飛目標。'],
+  formulaId:'960432、962517',sampleBases:{54:5.4,55:46.2},heldRate:396,damageSlots:[1,3],
+  damage:[['單次飛撲傷害','',30780,30823,106,105.6],['蓄力重壓傷害','',115423,115585,396,396]],
+  rows:[['持續時間','20秒'],['飛撲重創效果','49%，持續5秒'],['蓄力重壓擊飛時間','1.3秒']],
+  effectNote:'兩段均不計元素。重壓 54、55 級回算均高 1 點，僅列截圖，未套用成長。',calcHint:'飛撲和重壓分開試算，依實際命中次數填寫。重壓只計倍率。'
+ },
+ '驅狼·童心':{
+  shot:'1218～1223',motto:'會搖尾巴的，當然是小狗！',cd:40,tags:'爆發 召喚 強控',range:'自身',shape:'self46',
+  intro:['召喚灰狼，繼承氣血上限、攻擊和防禦。登場時造成小範圍僵直，接著飛撲鎖定的目標。再次施放可指揮灰狼重壓擊飛目標。',['童心','飛撲也能造成僵直，每名玩家 40 秒內僅能受到一次此技能的僵直。'],['歡樂時光','飛撲霸體玩家時提高傷害、部分忽視減傷並回復灰狼氣血。灰狼受到霸體或無敵敵人的傷害降低。受到童心灰狼攻擊後，其他童心灰狼造成的傷害大幅衰減。']],
+  formulaId:'960912',sampleBases:{54:5.4,55:46.2},damageSlots:[1,2,3,8],
+  damage:[['登場傷害','金',21805,21827,53,52.8],['對怪物飛撲傷害','金',32707,32740,79,79.2],['對玩家飛撲傷害','金',51786,51837,125,125.4],['蓄力重壓傷害','金',136279,136413,330,330]],
+  rows:[['存續時間','20秒'],['飛撲對霸體玩家傷害增加','85%'],['對霸體玩家無視減傷','35%'],['灰狼受霸體或無敵敵人傷害降低','70%'],['僵直時間','1.2秒'],['蓄力重壓擊飛時間','1.3秒']],
+  playerRate:125.4,monsterRate:79.2,targetRule:{part:2,label:'飛撲目標',factors:{一般玩家:1,霸體玩家:1.85},ignore:{霸體玩家:.35},playerOnly:'霸體玩家'},
+  effectNote:'70% 減傷只保護灰狼。其他灰狼的衰減比例與回血量未提供。',calcHint:'登場、飛撲、重壓分開計次。飛撲依目標切換倍率，競技可選霸體玩家。'
+ },
  '鐵山靠·木曜':{
   shot:'1207～1209',motto:'木曜之日，微吾武拾',cd:0,tags:'單體 弱控',
   intro:['靠擊敵人造成傷害，降低玩家目標造成的全傷害。',['勁從內起','每兩次靠擊後，第三次強化為重擊，範圍擴大，降低全傷害的效果提高，並對玩家造成額外傷害。']],
@@ -480,7 +497,7 @@ function baiEffect([,a,b,prefix='']){
 for(const [name,c] of Object.entries(baiCards)){
  c.grade=c.release?'預覽':'初傳'
  c.ranks=[]
- c.rates=c.damage?c.damage.map(([label,element,,,,p])=>({element,p,q:p,order:0,desc:label+' · 攻擊 '+p+'% ／ '+element+' '+p+'%'})):[]
+ c.rates=c.damage?c.damage.map(([label,element,,,,p])=>({element,p,q:element?p:0,order:0,desc:label+' · 攻擊 '+p+'% ／ '+(element?element+' '+p+'%':'無元素')})):[]
  // 倍率可單獨選用。只有兩級都驗算吻合的分段才開啟等級成長。
  c.parts=c.formulaId?c.rates:[]
  c.source=c.release?'台服 · 未解鎖預覽':c.onlyLevel?'台服初傳 · '+c.onlyLevel+' 級截圖':'台服初傳 · 54 級與 55 級預覽'
@@ -530,7 +547,7 @@ function baiFigures(name,c,lv,ratio,line){
   const hits=c.parts.map(({p,q,element},i)=>{
    if(c.heldRate===p)return line(c.damage[i][0]+' · 截圖',pair(c.damage[i][2],c.damage[i][3]))
    const y=skillGrowth.estimate(stats,{name,rate:p,elem:q,element},d.calc,lv)
-   return line(c.damage[i][0]+' · '+element,y.next==null?String(y.panel):pair(y.panel,y.next))
+   return line(c.damage[i][0]+' · '+(element||'無元素'),y.next==null?String(y.panel):pair(y.panel,y.next))
   })
   return '<small>目前角色 · '+(lv===54?'54 → 55':'55')+' 級傷害推估</small>'+combine(hits)+
    '<small>以截圖校準，54 → 55 級基值增加 40.8。其他等級只計倍率。</small>'+ref
@@ -713,7 +730,6 @@ function companionFigures(name,page,lv,ratio,line){
   const part=page.parts.find(p=>p.index===i)
   if(part){
    if(!stats)return line(k,v.replace(/[0-9.]+%/,part.p+'%'))
-   if(c.heldRate===p)return line(c.damage[i][0]+' · 截圖',pair(c.damage[i][2],c.damage[i][3]))
    const y=skillGrowth.estimate(stats,{name,rate:part.p,elem:part.q,element:part.element},d.calc,lv)
    return line(k,v.replace(/[0-9.]+%傷害倍率/,y.panel+' → '+y.next+'（+'+(y.next-y.panel)+'）'))
   }
@@ -822,7 +838,7 @@ show.picker=(m,p)=>{
  const x=lookup(d.hero.job,m.name);if(!x?.cat)return ''
  if(baiCards[m.name]&&!baiCards[m.name].rates.length)return ''
  const foreign=x.cat!==d.hero.job&&!extraGroups[x.cat]
- const rows=optionsFor(x).filter(o=>p==='duel'||o.p!==baiCards[m.name]?.playerRate||!baiCards[m.name]?.playerRate)
+ const rows=availableRows85(x,p,m.name)
  const prompt=x.src==='語音'?'語音名稱待核。':''
  const hint=foreign?'沿用'+e(d.hero.job)+'面板模擬'+e(x.cat)+'招式。':''
  const missing=!m.rate&&!m.elem&&!m.flat&&!dreamForm(m.name)?(rows.length?'尚未帶入倍率，請選擇下方資料庫欄位或手填。':'未確認傷害公式，新配置預設為 0，可手填。'):''
@@ -834,7 +850,7 @@ show.picker=(m,p)=>{
  const brief=(info?.calcHint||'')+rules+(info?.observedOnly?'本招只帶入倍率，不加等級成長。截圖總傷害不直接套用。':'')+prompt+(rows.length?'':hint)+missing
  if(!rows.length)return brief?'<small>'+brief+'</small>':''
  if(m.mode==='圖 5 參照'||isRuin(x.n)||isSoul(x.n)||charged(x.n))return ''
- return (foreign?'<small>'+hint+'</small>':'')+'<details '+(!m.rate&&!m.elem?'open ':'')+'class="dbPanel" id="db'+p.replaceAll('.','')+'"><summary>資料庫倍率 · '+rows.length+' 筆可選</summary><small>'+brief+'每次只帶入一個說明欄的攻擊及元素倍率，保留固定傷害和段數。查表值未補齊，效果、治療與分段欄不代表整招傷害。</small><label>倍率欄位<select aria-label="資料庫倍率">'+rows.map((o,i)=>choice(i,o.desc,(!!rule||info?.playerRate||info?.formulaId==='960420'||info?.observedOnly)&&m.rate===o.p&&m.elem===o.q)).join('')+'</select></label><button type="button" data-dbapply="'+p+'">帶入所選倍率</button></details>'+condition
+ return (foreign?'<small>'+hint+'</small>':'')+'<details '+(!m.rate&&!m.elem?'open ':'')+'class="dbPanel" id="db'+p.replaceAll('.','')+'"><summary>資料庫倍率 · '+rows.length+' 筆可選</summary><small>'+brief+'每次只帶入一個說明欄的攻擊及元素倍率，保留固定傷害和段數。查表值未補齊，效果、治療與分段欄不代表整招傷害。</small><label>倍率欄位<select aria-label="資料庫倍率">'+rows.map((o,i)=>choice(i,o.desc,(!!rule||info?.heldRate||info?.playerRate||info?.formulaId==='960420'||info?.observedOnly)&&m.rate===o.p&&m.elem===o.q)).join('')+'</select></label><button type="button" data-dbapply="'+p+'">帶入所選倍率</button></details>'+condition
 }
 const families38=`荊軻現匕 荊軻·影絕
 無盡·滅 無盡·寂滅
@@ -897,6 +913,7 @@ const families38=`荊軻現匕 荊軻·影絕
 荒旋風 荒旋風·鐵颶
 金剛通臂 金剛通臂·匡世
 降龍在手 降龍在手·抽髓
+驅狼 驅狼·童心
 鐵山靠 鐵山靠·木曜 鐵山靠·止隱 鐵山靠·三戈
 風雪載途 風雪載途·同歸
 千峰斷雲 千峰斷雲·歸魂
@@ -1247,9 +1264,13 @@ show.picker=(m,p)=>{
  const x=lookup(d.hero.job,m.name);
  return (x?.profile?'<details class="skillBrief"><summary>'+sojPics.skill(x,'pcMini')+'招式介紹 · '+e(x.profile[0])+'</summary>'+explain(x)+'</details>':'')+basePicker(m,p)
 };
+function availableRows85(x,pathKey,name){
+ const card=baiCards[name],excluded=pathKey==='duel'?card?.monsterRate:card?.playerRate
+ return optionsFor(x).filter(o=>!excluded||o.p!==excluded)
+}
 show.applyRow=b=>{
  const p=b.dataset.dbapply,m=path(p),x=lookup(d.hero.job,m.name)
- const row=optionsFor(x)[b.closest('details').querySelector('select').selectedIndex]
+ const row=availableRows85(x,p,m.name)[b.closest('details').querySelector('select').selectedIndex]
  if(!row)return
  if(row.desc.startsWith('候選')&&!confirm(row.desc+'\n名稱與用途仍待核對。要用這一欄取代目前的攻擊與元素倍率嗎？'))return
  Object.assign(m,{rate:row.p,elem:row.q,mode:'手填倍率'})
@@ -1258,7 +1279,7 @@ show.applyRow=b=>{
  render();save()
  if(p!=='duel'){const opt=$('moveOptions'+p.split('.')[2]);if(opt)opt.open=true}
  const box=$('db'+p.replaceAll('.',''))
- if(box){box.querySelector('select').selectedIndex=optionsFor(x).findIndex(r=>r.desc===row.desc);box.insertAdjacentHTML('beforeend','<small role="status">已帶入攻擊 '+row.p+'% ／ 元素 '+row.q+'%</small>')}
+ if(box){box.querySelector('select').selectedIndex=availableRows85(x,p,m.name).findIndex(r=>r.desc===row.desc);box.insertAdjacentHTML('beforeend','<small role="status">已帶入攻擊 '+row.p+'% ／ 元素 '+row.q+'%</small>')}
 }
 
 show.traits=book.filter(x=>x.trait)

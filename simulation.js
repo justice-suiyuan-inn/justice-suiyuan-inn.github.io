@@ -445,7 +445,7 @@ function levelPicker(n,m){
  if(!n)return ''
  const lv=skillLevel(n),family=skillFamily(n),dagger=d.hero.job==='碎夢'&&isDagger(n)
  const bai=window.showSuiyuanAtlas?.baiRecord?.(n)
- const note=bai?.heldRate&&m?.rate===bai.heldRate?"重擊僅計倍率，等級成長待核。":bai?.review||(bai?.sampleBases?(skillGrowth.useSamples(bai,d.calc,lv)?'修正版依 54、55 級樣本估算，木樁採用選定分段。':'僅修正版 54、55 級有樣本估值，目前只計倍率。'):bai?.observedOnly?'54 → 55 級僅供截圖對照。木樁只計選用倍率，不加等級成長。':bai?.onlyLevel?'百家初傳 · 僅有 '+bai.onlyLevel+' 級紀錄。':bai?(bai.parts.length&&skillGrowth.active(d.calc)?'切到「數」可看各段成長。木樁只計選用的倍率。':'百家初傳 · 54 → 55 級截圖對照。'):skillGrowth.active(d.calc)?(family!==n?'與'+esc(family)+'共用等級 · ':'')+'依有效等級與攻擊係數推估，特殊效果另計。':n==='荊軻·影絕'?'與荊軻現匕共用等級 · 53、60 級有截圖，固定項待補':dagger?(lv===53||lv===54?'53 → 54 級實測 +224':'超出 53～54 級，沿用每級 +224 線性推估'):(family!==n?'與'+esc(family)+'共用 · ':'')+'缺逐級原值，沿用原倍率與參考數值')
+ const note=bai?.heldRate&&m?.rate===bai.heldRate?"此段僅計倍率，等級成長待核。":bai?.review||(bai?.sampleBases?(skillGrowth.useSamples(bai,d.calc,lv)?'修正版依 54、55 級樣本估算，木樁採用選定分段。':'僅修正版 54、55 級有樣本估值，目前只計倍率。'):bai?.observedOnly?'54 → 55 級僅供截圖對照。木樁只計選用倍率，不加等級成長。':bai?.onlyLevel?'百家初傳 · 僅有 '+bai.onlyLevel+' 級紀錄。':bai?(bai.parts.length&&skillGrowth.active(d.calc)?'切到「數」可看各段成長。木樁只計選用的倍率。':'百家初傳 · 54 → 55 級截圖對照。'):skillGrowth.active(d.calc)?(family!==n?'與'+esc(family)+'共用等級 · ':'')+'依有效等級與攻擊係數推估，特殊效果另計。':n==='荊軻·影絕'?'與荊軻現匕共用等級 · 53、60 級有截圖，固定項待補':dagger?(lv===53||lv===54?'53 → 54 級實測 +224':'超出 53～54 級，沿用每級 +224 線性推估'):(family!==n?'與'+esc(family)+'共用 · ':'')+'缺逐級原值，沿用原倍率與參考數值')
  const bonus=craftLevel63(n),base=base63(n)
  const extra=bonus?'<strong class="up63">'+base+' ＋ 打造 '+bonus+' ＝ '+lv+' 級</strong>':''
  if(unified63())return '<div class="skillLevel"><span>'+esc(n)+' · '+lv+' 級</span>'+extra+'<small>'+note+'</small>'+(tab!==5&&window.showSuiyuanAtlas.has(d.hero.job,n)?'<button type="button" data-guide-name="'+esc(n)+'">查圖鑑</button>':'')+'</div>'+growth62(n,lv,m)
@@ -495,7 +495,10 @@ function panelLine(a,m,parts){
 function hit(a,t,pve,m=move(),z=d.calc,single=true){
  const card=window.showSuiyuanAtlas?.baiRecord?.(m.name)
  const playerHit=card?.playerRate&&m.rate===card.playerRate&&m.elem===m.rate&&!m.flat&&m.mode!=='圖 5 參照'
- if(pve&&playerHit)m={...m,rate:card.rates[0].p,elem:card.rates[0].q}
+ if(card?.monsterRate&&m.rate===m.elem&&!m.flat&&m.mode!=='圖 5 參照'&&[card.monsterRate,card.playerRate].includes(m.rate)){
+  const rate=pve?card.monsterRate:card.playerRate
+  m={...m,rate,elem:rate}
+ }else if(pve&&playerHit)m={...m,rate:card.rates[0].p,elem:card.rates[0].q}
  if(borrowed(m.name)&&(m.studyMode!=='潛學'||m.name==='清風垂露'))m={...m,...studyDefaults(m.name)}
  const slash=d.hero.job==='碎夢'&&m.name==='無盡·絕'
  if(d.hero.job==='碎夢'&&isSoul(m.name)){
@@ -533,7 +536,7 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  let down=cap(1-(f(t,'傷害減免%')+f(t,'技能減免%')+f(t,'技能傷害減免%')+(pve?0:f(t,'流派抵禦%')))/100)
  const rule=card?.targetRule&&window.showSuiyuanAtlas.targetRule(m)
  // 同一技能的「忽視」與「無視」先視為同一效果，只折減一次。
- const bypass=!pve&&playerHit&&card.playerIgnore?card.playerIgnore:typeof rule?.ignore==='number'?rule.ignore:rule?.ignore?.[m.baiTarget]
+ const bypass=pve&&card?.monsterRate?0:!pve&&playerHit&&card.playerIgnore?card.playerIgnore:typeof rule?.ignore==='number'?rule.ignore:rule?.ignore?.[m.baiTarget]
  if(Number.isFinite(bypass))down=cap(1-(1-down)*(1-bypass))
  if(blood)down=cap(1-(1-down)*.8)
  let normal=(phys+elem)*(1+f(t,"破戟承傷%")/100)*adj*up*down*(K('技能常數')+Math.max(0,a.技能增強))/(K('技能常數')+Math.max(0,f(t,'技能減免')))*(pve?(a.藏機?1.05:1):z.競技倍率/100*(1+.05*(a.競技特效?.length||0)))
