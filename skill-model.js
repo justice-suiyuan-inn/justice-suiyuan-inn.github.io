@@ -100,6 +100,20 @@ function skillNumbers(x,compact=false){
 const throwHits=[['第1次命中','100%'],['第2次命中','50%'],['第3次起每次命中','10%']]
 const throwNote='增量符合 81.6 × 攻擊係數的取整範圍。沿用反推面板時，等級減 4 可吻合五個分支的 16 筆傷害。原因待核，未推算其他等級。'
 const baiCards={
+ 攬芳相攜:{
+  shot:'1262～1265',motto:'拂劍合璧，攬芳相攜',cd:45,tags:'群體 多人',range:'半徑為10的圓形',shape:'circle46',
+  intro:['在指定位置放置標記，等待隊內異性角色點擊按鈕共同施展劍舞。期間雙方獲得減傷和約定效果。',['雙蝶齊飛','比武大會中每 80 秒可獲得一次。劍舞期間雙方無敵，結束後短暫獲得霸體與減傷。雙蝶齊飛冷卻期間雙方獲得小幅減傷。'],['兩情相契','點擊按鈕的隊友可以解除自身控制狀態。'],'同一位置不能同時存在多個領域，包括敵方與己方。'],
+  formulaId:'960757',sampleBases:{54:4105.78,55:4187.38},damage:[['合璧總傷害','木',643981,645139,1419,1418.56],['殘影總傷害·金童','木',364097,364752,802,802.032],['殘影總傷害·玉女','木',364097,364752,802,802.032]],
+  rows:[['雙方獲得減傷','35%'],['雙蝶齊飛結束霸體減傷','35%'],['雙蝶齊飛冷卻期間減傷','3%'],['小隊公共冷卻時間','45秒']],
+  effectNote:'雙蝶齊飛的 80 秒觸發間隔與小隊公共冷卻分開計算。入戰屬性可選單一減傷狀態，無敵另列於介紹。',calcHint:'合璧、金童、玉女均為總傷害，各欄單獨選算，完整命中填 1 段。未模擬隊友接招。'
+ },
+ 千峰斷雲:{
+  shot:'1266～1269',motto:'千山獨往，孤雲自去',cd:21.8,tags:'持續 障礙 領域',range:'長12寬3的矩形',shape:'rect51',
+  intro:['生成一道冰牆阻隔地形，對附近敵人造成持續傷害與減速。',['寒冰','冰牆可被火元素技能融化。'],'大型多人競技玩法中可手動指定冰牆生成位置，其他玩法可畫線決定冰牆形狀。','小隊公共冷卻與施放者的技能冷卻時間相同，與千峰斷雲·歸魂共用。同一位置最多存在兩道冰牆，敵我合計。'],
+  formulaId:'915180、962514（同係數）',sampleBases:{54:5.4,55:46.2},damage:[['傷害／0.7秒','冰',15241,15256,37,37.4]],
+  rows:[['減速效果','30.4%'],['減速持續時間','2秒']],
+  effectNote:'冷卻取自截圖。減速時間與冰牆存在時間分開，歸魂分支的數值另計。',calcHint:'每 0.7 秒一次，段數請填實際命中次數。未依 2 秒減速時間推算總段數。'
+ },
  傾傘飛紅:{
   shot:'1254～1256',motto:'錦傘斜綻，零落飛紅',cd:15,tags:'爆發 位移',range:'半徑為15的圓形',shape:'circle46',
   intro:['向指定區域擲出傘，持續造成傷害，不會打斷飄然狀態。再次點擊可瞬移至傘處，並在原地施放櫻花釋。若範圍內有櫻花，會依次引爆。',['櫻花釋','對範圍內的目標造成傷害。'],'受控時也能使用二段，冷卻額外增加 10 秒。'],
@@ -910,7 +924,7 @@ show.picker=(m,p)=>{
  const brief=(info?.calcHint||'')+rules+(info?.observedOnly?'本招只帶入倍率，不加等級成長。截圖總傷害不直接套用。':'')+prompt+(rows.length?'':hint)+missing
  if(!rows.length)return brief?'<small>'+brief+'</small>':''
  if(m.mode==='圖 5 參照'||isRuin(x.n)||isSoul(x.n)||charged(x.n))return ''
- return (foreign?'<small>'+hint+'</small>':'')+'<details '+(!m.rate&&!m.elem?'open ':'')+'class="dbPanel" id="db'+p.replaceAll('.','')+'"><summary>資料庫倍率 · '+rows.length+' 筆可選</summary><small>'+brief+'每次只帶入一個說明欄的攻擊及元素倍率，保留固定傷害和段數。查表值未補齊，效果、治療與分段欄不代表整招傷害。</small><label>倍率欄位<select aria-label="資料庫倍率">'+rows.map((o,i)=>choice(i,o.desc,(!!rule||info?.sampleBases||info?.heldRate||info?.playerRate||info?.formulaId==='960420'||info?.observedOnly)&&m.rate===o.p&&m.elem===o.q&&(m.name!=='移步生塵'||o.p!==59.4||i===(m.floatTick?2:0)))).join('')+'</select></label><button type="button" data-dbapply="'+p+'">帶入所選倍率</button></details>'+condition
+ return (foreign?'<small>'+hint+'</small>':'')+'<details '+(!m.rate&&!m.elem?'open ':'')+'class="dbPanel" id="db'+p.replaceAll('.','')+'"><summary>資料庫倍率 · '+rows.length+' 筆可選</summary><small>'+brief+'每次只帶入一個說明欄的攻擊及元素倍率，保留固定傷害和段數。查表值未補齊，效果、治療與分段欄不代表整招傷害。</small><label>倍率欄位<select aria-label="資料庫倍率">'+rows.map((o,i)=>choice(i,o.desc,(!!rule||info?.sampleBases||info?.heldRate||info?.playerRate||info?.formulaId==='960420'||info?.observedOnly)&&m.rate===o.p&&m.elem===o.q&&(m.name!=='攬芳相攜'||o.p!==802.032||i===(m.jadeShadow?2:1))&&(m.name!=='移步生塵'||o.p!==59.4||i===(m.floatTick?2:0)))).join('')+'</select></label><button type="button" data-dbapply="'+p+'">帶入所選倍率</button></details>'+condition
 }
 const families38=`荊軻現匕 荊軻·影絕
 無盡·滅 無盡·寂滅
@@ -1340,6 +1354,7 @@ show.applyRow=b=>{
  const row=availableRows85(x,p,m.name)[b.closest('details').querySelector('select').selectedIndex]
  if(!row)return
  if(row.desc.startsWith('候選')&&!confirm(row.desc+'\n名稱與用途仍待核對。要用這一欄取代目前的攻擊與元素倍率嗎？'))return
+ if(m.name==='攬芳相攜')m.jadeShadow=row.desc.includes('玉女')
  if(m.name==='移步生塵')m.floatTick=row.desc.startsWith('浮空')
  Object.assign(m,{rate:row.p,elem:row.q,mode:'手填倍率'})
  if(p==='duel')d.manual[manualKey(m.name)]={...m}
