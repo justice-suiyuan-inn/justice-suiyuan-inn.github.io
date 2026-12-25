@@ -131,8 +131,7 @@ const baiCards={
  降龍在手:{
   shot:'1159～1161',motto:'駕彼六龍，攬鬚攀角',cd:14,tags:'單體 削弱 弱控',range:'半徑為18的圓形',shape:'circle46',
   intro:['向單體目標釋放一道強勁的真氣，對主目標引發多次爆炸並施加伏龍效果。未能成功施加時，冷卻時間降至 6 秒。',['伏龍','降低目標造成的全傷害，僅對玩家生效，可被驅散。每個敵人 24 秒內只能受到一次伏龍效果。']],
-  observedOnly:true,rateSource:'962106、962522（兩組係數相同）',candidateStep:40.8,
-  growthNote:'兩段增量符合 40.8 × 攻擊係數的取整範圍。基值待確認，未推算其他等級。',
+  formulaId:'962106、962522（兩組係數相同）',sampleBases:{54:5.4,55:46.2},
   damage:[['主要目標傷害','金',45427,45471,110,110],['其他目標傷害','金',23622,23645,57,57.2]],
   rows:[['伏龍 · 目標全傷害降低','70%'],['持續時間','6秒'],['未能施加時冷卻降至','6秒']],
   effectNote:'伏龍僅對玩家生效，可被驅散。同一敵人 24 秒內限一次。',
@@ -141,8 +140,7 @@ const baiCards={
  '降龍在手·抽髓':{
   shot:'1162～1164',motto:'斬角抽髓，以戰止惡',cd:18,tags:'單體 強控 驅散',range:'半徑為18的圓形',shape:'circle46',
   intro:['釋放一道強勁的真氣，對每個目標驅散 3 個增益效果。',['懲惡勸善','成功驅散增益時，對被驅散的目標造成大量傷害並施加短暫僵直。未驅散任何增益時，冷卻縮減至 7 秒。']],
-  observedOnly:true,rateSource:'962231',candidateStep:40.8,
-  growthNote:'三段增量符合 40.8 × 攻擊係數的取整範圍。基值待確認，未推算其他等級。',
+  formulaId:'962231',sampleBases:{54:5.4,55:46.2},
   damage:[['真氣傷害','金',5452,5457,13,13.2],['拉回傷害','金',10903,10914,26,26.4],['驅散時傷害','金',68140,68207,165,165]],
   rows:[['成功驅散時傷害次數','共3次'],['驅散時僵直時間','0.2秒'],['未驅散時冷卻縮減至','7秒']],
   effectNote:'每個目標可驅散 3 個增益。截圖中此分支尚未解鎖，可在此預覽及試算。',
@@ -163,8 +161,7 @@ const baiCards={
  金剛通臂:{
   shot:'1150～1152',motto:'震山裂穹，諸惡退散',cd:19,tags:'單體 強控 位移 減冷卻',range:'半徑為20的圓形',shape:'circle46',
   intro:['迅速閃至目標身前並連續追至目標附近出拳造成傷害，最後打出終結一拳，擊飛前方的所有敵人。',['星流電轉','起手出拳後，對擊打目標施加【拳風印記】。帶有印記的目標快速移動時，依移動距離縮減施加者的【金剛通臂】冷卻時間。']],
-  observedOnly:true,rateSource:'960840、962510（兩組係數相同）',candidateStep:40.8,
-  growthNote:'兩段增量符合 40.8 × 攻擊係數的取整範圍。基值待確認，未推算其他等級。',
+  formulaId:'960840、962510（兩組係數相同）',sampleBases:{54:5.4,55:46.2},
   damage:[['連打總傷害','土',95479,95574,234,234.3],['終結一拳傷害','土',53791,53845,132,132]],
   rows:[['終結一拳擊飛時間','約1.3秒'],['【拳風印記】持續時間','15秒']],
   calcHint:'連打為總傷害，每次段數填 1。終結一拳另選。拳風印記依目標移動距離縮減冷卻，未自動換算。'
@@ -172,8 +169,7 @@ const baiCards={
  '金剛通臂·匡世':{
   shot:'1153～1156',motto:'金剛佑世，肩承千鈞',cd:16,tags:'單體 強控 位移 減冷卻',range:'半徑為24的圓形',shape:'circle46',
   intro:['迅速閃至目標身前打出渾厚一拳，同時對目標施加定身，並連續追至目標附近出拳造成傷害，最後打出終結一拳，擊飛前方的所有敵人。',['星流電轉','起手出拳後，對擊打目標施加【拳風印記】。帶有印記的目標快速移動時，依移動距離縮減施加者的【金剛通臂】冷卻時間。'],['拳風','初始一拳根據初始位移距離提升傷害。']],
-  observedOnly:true,rateSource:'960933、962311、962696（三組係數相同）',candidateStep:40.8,ratioSlots:[0,1,3],
-  growthNote:'三段增量符合 40.8 × 攻擊係數的取整範圍。基值待確認，未推算其他等級。',
+  formulaId:'960933、962311、962696（三組係數相同）',sampleBases:{54:5.4,55:46.2},ratioSlots:[0,1,3],
   damage:[['初始一拳最高傷害','土',90369,90459,222,221.76],['連打總傷害','土',59170,59229,145,145.2],['終結一拳傷害','土',53791,53845,132,132]],
   rows:[['定身控制時間','2秒'],['終結一拳擊飛時間','約1.3秒'],['【拳風印記】持續時間','15秒']],
   calcHint:'起手僅列最高傷害，實際傷害隨初始位移距離變動。連打已是總傷害，每次段數填 1。終結一拳另選，未自動換算印記減冷卻。'
@@ -199,7 +195,7 @@ const baiCards={
  落雷驚沙槍:{
   shot:'1144～1146',motto:'穿沙驚雲，天雷招引，千軍懼',cd:18,tags:'爆發 遠程 空中',range:'長25寬5的矩形',shape:'rect51',
   intro:['長按技能召喚落雷，隨後躍至空中，鬆開按鍵時向目標位置擲出雷槍引動驚雷，根據蓄力時間造成高額傷害。',['平地驚雷','初始落雷和爆炸落雷會擊落處於空中的敵人。'],['破圍','處於空中時可小幅度移動，並根據蓄力時間提高驚雷的忽視減傷效果。']],
-  formulaId:'960420',damage:[['初始落雷傷害','雷',20974,21012,46,46.2],['雷槍引雷最大傷害','雷',249683,250132,550,550],['雷槍引雷最小傷害','雷',99873,100053,220,220]],
+  formulaId:'960420',review:'引雷最大傷害在 54、55 級的換裝差均為 138167，依面板計算為 138165.5，差 1.5。保留原成長估值，待核對。',damage:[['初始落雷傷害','雷',20974,21012,46,46.2],['雷槍引雷最大傷害','雷',249683,250132,550,550],['雷槍引雷最小傷害','雷',99873,100053,220,220]],
   rows:[['忽視減傷','依蓄力時間20%至70%']],
   calcHint:'初始落雷與引雷分開試算。引雷最大、最小傷害擇一。中間蓄力與忽視減傷未自動換算。'
  },
@@ -407,7 +403,7 @@ for(const [name,c] of Object.entries(baiCards)){
  if(c.effectNote)effects.push(c.effectNote)
  const hits=(c.damage||[]).map(([k,type,a,b,r])=>k+' '+a+' → '+b+'（+'+(b-a)+'）外功'+type+'傷害（'+r+'%）')
  skillNotes[name]=[c.tags,c.intro[0],c.intro.slice(1).map(v=>Array.isArray(v)?v.join(' · '):v).join(' '),'',[]]
- skillRecords[name]={bai:true,ids:[],shot:c.shot,sample:c.observedOnly?'倍率符合係數表 '+c.rateSource+'。'+(c.growthNote||'截圖增量與 81.6 × 攻擊係數不符，僅記錄 54、55 級。'):c.onlyLevel?'僅記錄 '+c.onlyLevel+' 級，未推算其他等級。':c.parts.length?'係數表 '+c.formulaId+' · '+c.parts.map(r=>r.element+' '+r.p+'%').join('、')+'。同角色推算面板代入修正版，54、55 級各段皆吻合。':c.hasSamples?'僅記錄 54、55 級的變化，未套用傷害公式。':'54 → 55 級各欄顯示值未變。',stat:c.source+' · 冷卻 '+c.cd+' 秒 · '+[...hits,...effects,c.range].filter(Boolean).join('、')}
+ skillRecords[name]={bai:true,ids:[],shot:c.shot,sample:c.review||(c.sampleBases?'係數表 '+c.formulaId+'。54、55 級依截圖校準，未取得逐級原值。':c.observedOnly?'倍率符合係數表 '+c.rateSource+'。'+(c.growthNote||'截圖增量與 81.6 × 攻擊係數不符，僅記錄 54、55 級。'):c.onlyLevel?'僅記錄 '+c.onlyLevel+' 級，未推算其他等級。':c.parts.length?'係數表 '+c.formulaId+' · '+c.parts.map(r=>r.element+' '+r.p+'%').join('、')+'。同角色推算面板代入修正版，54、55 級各段皆吻合。':c.hasSamples?'僅記錄 54、55 級的變化，未套用傷害公式。':'54 → 55 級各欄顯示值未變。'),stat:c.source+' · 冷卻 '+c.cd+' 秒 · '+[...hits,...effects,c.range].filter(Boolean).join('、')}
  skillSources[name]=['台服百家技能','']
 }
 function baiFigures(name,c,lv,ratio,line){
@@ -424,9 +420,10 @@ function baiFigures(name,c,lv,ratio,line){
   (c.hasSamples?'<small>非傷害數值依 54、55 級截圖列出，未推算其他等級。</small>':'')
  }
  if(c.onlyLevel)return (lv===c.onlyLevel?'':'<small>本級無截圖，以下為 '+c.onlyLevel+' 級紀錄。</small>')+combine([])
- const note=c.hasSamples||lv===54||lv===55?'':'<small>本級無截圖，非傷害效果僅供參照。</small>'
+ const note=c.review?'<small>'+e(c.review)+'</small>':c.hasSamples||lv===54||lv===55?'':'<small>本級無截圖，非傷害效果僅供參照。</small>'
  if(!c.damage)return note+(c.hasSamples?'':'<small>'+e(c.fixedNote||'54 → 55 級 · 各欄顯示增量均為 0')+'</small>')+combine([])
- if(ratio)return '<small>54、55 級顯示倍率相同</small>'+combine(c.damage.map(([k,,,,r])=>line(k,r+'%傷害倍率')))+note
+ if(ratio)return '<small>54、55 級顯示倍率相同</small>'+combine(c.damage.map(([k,,,,r,p])=>line(k,r+'%傷害倍率')))+
+  (c.damage.some((v)=>v[4]!==v[5])?'<small>精確倍率（依上列傷害順序） · '+c.rates.map(r=>r.p+'%').join(' ／ ')+'</small>':'')+note
  const pair=(a,b)=>a+' → '+b+'（+'+(b-a)+'）'
  if(c.observedOnly){
   const observed=c.damage.map(([label,type,a,b])=>line(label+' · '+type,pair(a,b)))
@@ -436,9 +433,20 @@ function baiFigures(name,c,lv,ratio,line){
  }
  const sample=c.damage.map(([label,type,a,b],i)=>{
   const part=c.parts[i]
-  return '<p>'+e(label)+' · '+type+'<br>'+pair(a,b)+(part?'<br>精確倍率 '+part.p+'% · 每級約 +'+Number((81.6*part.p/100).toFixed(6)):'')+'</p>'
+  return '<p>'+e(label)+' · '+type+'<br>'+pair(a,b)+(part?'<br>精確倍率 '+part.p+'% · 54 → 55 級約 +'+Number(((c.sampleBases?40.8:81.6)*part.p/100).toFixed(6)):'')+'</p>'
  })
  const title='截圖對照 · 54 → 55 級'
+ if(c.sampleBases){
+  const ref='<details class="growth62"><summary>'+title+'</summary>'+sample.join('')+'</details>'
+  if(!skillGrowth.useSamples(c,d.calc,lv))return '<small>僅修正版 54、55 級採用樣本推估。以下為截圖紀錄。</small>'+combine(sample)+note
+  const stats=total()
+  const hits=c.parts.map(({p,q,element},i)=>{
+   const y=skillGrowth.estimate(stats,{name,rate:p,elem:q,element},d.calc,lv)
+   return line(c.damage[i][0]+' · '+element,y.next==null?String(y.panel):pair(y.panel,y.next))
+  })
+  return '<small>目前角色 · '+(lv===54?'54 → 55':'55')+' 級傷害推估</small>'+combine(hits)+
+   '<small>以截圖校準，54 → 55 級基值增加 40.8。其他等級只計倍率。</small>'+ref
+ }
  if(!c.parts.length||!skillGrowth.active(d.calc))return '<small>'+title+'</small>'+combine(sample)+note
  const stats=total()
  const rows=c.parts.map(({p,q,element},i)=>{
@@ -447,7 +455,7 @@ function baiFigures(name,c,lv,ratio,line){
  })
  return '<small>目前角色 · '+lv+' → '+(lv+1)+' 級傷害推估（增量）</small>'+combine(rows)+
   '<small>'+d.calc.面板校正+' · '+(lv<4?'低等級基值為負，估值不可靠。':'各段分別取整。')+'</small>'+note+
-  '<details class="growth62"><summary>'+title+'</summary>'+sample.join('')+'<small>僅驗證修正版的 54、55 級。其他等級為推估。</small></details>'
+  '<details class="growth62"><summary>'+title+'</summary>'+sample.join('')+(c.review?'':'<small>僅驗證修正版的 54、55 級。其他等級為推估。</small>')+'</details>'
 }
 const companionCards={
  流月無痕:{
@@ -1095,7 +1103,7 @@ document.addEventListener('click',ev=>{
 
 show.growthRows=n=>{
  const x=lookup(d.hero.job,n)
- if(!x||x.trait||borrowed(n)||baiCards[n]?.observedOnly)return []
+ if(!x||x.trait||borrowed(n)||baiCards[n]?.observedOnly||baiCards[n]?.sampleBases)return []
  return optionsFor(x).filter(r=>r.p>0&&Number.isFinite(r.q))
 }
 show.elementOf=m=>{
