@@ -1,0 +1,222 @@
+<!doctype html><html lang="zh-Hant-TW"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>隨緣客棧｜逆水寒・雙人傷害試算</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ec;color:#203c3d;font:15px/1.6 system-ui,"Microsoft JhengHei",sans-serif}main,header>div,nav{max-width:1160px;margin:auto;padding:0 4%}header{background:#103637;color:#fff9e7;overflow:hidden;position:relative}header>div{position:relative;padding-block:25px 36px}svg{position:absolute;right:0;bottom:0;height:100%;width:65%}h1,h2,.brand{font-family:serif;letter-spacing:.08em;margin:0}h1{font-size:clamp(28px,4vw,46px);margin-top:26px}h2{font-size:21px}.brand{display:flex;align-items:center;gap:11px;font-size:20px}.seal{border:1px solid #ffc4a0;background:#ad4935;padding:1px 6px;border-radius:5px}small,p,label{font-size:14px;color:#546969}header small,header p{color:#c2d8cf}p{margin:5px 0 12px}nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{gap:22px;margin-bottom:18px}button,input,select{font:inherit;color:inherit;border-radius:7px;padding:8px 12px;background:white;border:1px solid #ced8d3;max-width:100%;min-width:0}button,summary,select{cursor:pointer}button:hover,button.active,.fill{background:#17645b;color:white;border-color:#17645b}nav button,nav button.active{border-radius:0;background:none;color:#17645b;border:0;border-bottom:3px solid transparent;padding:16px 0;font-weight:650}nav button.active{border-color:#17645b}nav button:hover{color:#b66a39;background:none}input,select{display:block;width:100%;margin-top:4px;font-size:16px;background:#f8faf7;color:#1a393b;font-variant-numeric:tabular-nums}input:focus,select:focus{outline:2px solid #288977}section,details{padding:22px;background:#fffefa;border:1px solid #dfe1d8;border-radius:13px;margin-bottom:16px}section details{padding:12px 0 0;border:0;border-top:1px solid #dde4df;border-radius:0;margin:16px 0 0}summary{font-weight:600}.cols,.fields,.scores,#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.fields{gap:12px;margin-top:14px}.scores{grid-template-columns:1.3fr 1fr 1fr 1fr;background:#153f40;color:white;padding:23px}.scores div{border-left:1px solid #456361;padding-left:19px}.scores div:first-child{border:none;padding:0;color:#f5d295}.scores b{display:block;font:600 30px/1.5 Georgia,serif}.scores small{color:#c8dad5}.row{justify-content:space-between;margin-bottom:12px}.tag{font-size:13px;background:#e6f2ea;color:#126157;padding:3px 9px;border-radius:5px}.red{background:#faece2;color:#9b4c2e}a,strong{color:#16675f}#cards section{margin:0}.bar{display:grid;grid-template-columns:130px 1fr 80px;gap:8px;align-items:center;margin:10px 0}.bar i{height:8px;background:#e6eeeb;border-radius:6px}.bar span{display:block;background:#368779;border-radius:6px;height:100%}.bar b{text-align:right}footer{padding:28px 0 50px;color:#58706f;font-size:13px}.name{font-size:19px;font-weight:600;width:60%;border:0;background:transparent;padding:3px 0;border-bottom:1px dashed #abc1bc;border-radius:0}#notice{font-weight:600;color:#946038}button{touch-action:manipulation}[hidden]{display:none!important}
+@media(max-width:730px){.cols,#cards,.scores{grid-template-columns:1fr}.scores{grid-template-columns:1fr 1fr;padding:16px}.scores b{font-size:25px}.scores div:nth-child(odd){padding:0;border:0}svg{opacity:.6;width:90%;right:-32%}header p{max-width:74%}section,details{padding:16px}.cols{gap:0}nav{gap:18px}.bar{font-size:13px;grid-template-columns:105px 1fr 70px}.brand small{font-size:12px}button{padding:8px}input{padding:9px}}
+.trait{background:#f4f7f3;padding:12px;margin:10px 0;border-radius:8px}.trait .row{margin:0}button:disabled{opacity:.55}#total{font-size:16px}#match,#history{overflow-wrap:anywhere}#notice:empty{display:none}</style>
+<header><svg viewBox="0 0 740 240" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<defs><linearGradient id="mist"><stop stop-color="#103637"/><stop offset="1" stop-color="#103637" stop-opacity="0"/></linearGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#245355"/><stop offset="1" stop-color="#98b7a3"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0H740V240H0Z"/><circle cx="495" cy="96" r="54" fill="#f6d49a"/>
+<path fill="#537e77" d="M0 180L205 60 220 75 240 67 300 122 387 89 420 120 445 115 488 144 548 109 575 118 670 25 740 80V240H0Z"/>
+<path fill="#2a5955" d="M0 202L250 100 293 140 350 127 420 168 480 178 610 122 650 140 740 70V240H0Z"/>
+<path fill="#103637" d="M0 240V140L290 172 391 214 490 211 548 186 570 163 606 158 648 145 740 104V240Z"/>
+<g fill="#103637" transform="translate(596 70)"><path d="M0 -21L2 0Q24 16 32 10Q29 18 15 18V28Q29 35 38 30Q32 39 19 40V50Q33 57 43 52Q38 61 23 63V96H-23V63Q-38 61 -43 52Q-33 57 -19 50V40Q-32 39 -38 30Q-29 35 -15 28V18Q-29 18 -32 10Q-24 16 -2 0Z"/><path stroke="#deb979" stroke-width="4" d="M-9 21v6M0 21v6M9 21v6M-11 43v6M0 43v6M11 43v6M-15 66v10M-5 66v10M5 66v10M15 66v10"/></g>
+<path fill="none" stroke="#173e3c" stroke-width="2" d="M376 70q10 0 14 6q4-7 13-8M409 53q6 0 9 4q3-5 10-6M441 73q6 0 9 4q3-5 10-6"/><path fill="url(#mist)" d="M0 0H480V240H0Z"/></svg>
+<div><div class="brand"><span class="seal">緣</span>隨緣客棧 <small>逆水寒手遊　台服 3.1.1</small></div><h1>雙人傷害試算</h1><p>幫戰對決　／　調整雙方屬性，看看換裝能多打多少。</p></div></header>
+<nav><button class="active">攻防試算</button><button>配裝比較</button><button>養成圖鑑</button></nav>
+<main>
+<div id="top">
+<div class="row"><small id="match"></small><small id="status"></small></div>
+<section class="scores" id="scores" aria-live="polite"></section>
+<p id="notice"></p></div>
+<article>
+<div class="row"><small>非官方簡化模型，初始值為範例。切換職業會保留面板與已選特質。請填入含裝備的面板，百分比填 25 代表 25%。</small><div><button id="swap">⇄ 交換攻守</button> <button id="reset">還原範例</button></div></div>
+<section><div class="fields" style="margin:0 0 20px"><label>攻方職業<select id="fastA"></select></label><label>守方職業<select id="fastB"></select></label></div><div class="row"><h2>出招設定</h2><strong id="total"></strong></div>
+<div class="fields"><label>使用哪個流派的技能<select id="group"></select></label><label>技能／分支<select id="move"></select></label></div>
+<p id="guidance"></p>
+<details><summary>加入未收錄的招式或分段</summary><p>儲存在目前的技能流派下。不同傷害的段數請分開建檔。</p><div class="row"><input id="customMove" placeholder="例如：百裂千擊・末段" maxlength="45" style="width:70%"><button id="addMove">加入</button></div></details>
+<div class="fields"><label>場景（紀錄用）<select id="scene"><option>切磋</option><option>幫戰</option><option>木樁</option><option>論武</option><option>其他</option></select></label><label>等傷害段數<input id="hits" type="number" min="1" max="100"></label></div>
+<div class="fields" id="skill"></div>
+<p>若技能只顯示單段基礎傷害，可將它填入「固定傷害」，其餘兩個倍率填 0。請勿填入已扣防的實戰跳字。戰場倍率與 K 值共用，場景不會自動改係數。</p>
+<details><summary>實測紀錄 · 比對普通命中</summary>
+<p>同一目標、同一段、相同增益，建議打 5～10 次。排除會心、格擋、影子與額外觸發。數字不要加千分位逗號。更換裝備前先儲存一組。</p>
+<label>普通命中數字<input id="samples" placeholder="例如 12500 12830 12100" maxlength="2000"></label><p id="review"></p>
+<div class="row"><button id="trial" class="fill">儲存並清空輸入</button><button id="export">匯出紀錄</button></div><small style="white-space:pre-line" id="history"></small><p>僅儲存在此瀏覽器。匯出 JSON 含雙方流派、屬性、特質、招式和數據，不含角色名稱。</p></details>
+<details><summary>估算公式與校正參數</summary>
+<p>這是自訂簡化模型，所有預設係數均為示例。輸入對應內／外功的攻擊、防禦和已換算的機率。角色名稱僅供辨識。</p>
+<p>攻擊段＝平均攻擊 × 技能倍率＋固定傷害。攻擊段與元素段各乘 K ÷（K＋剩餘防禦或抗性），破防和忽抗最多扣到零。元素段＝元素攻擊 × 元素倍率。</p>
+<p>普通命中＝兩段合計 ×（1＋增傷）×（1－減傷）× 戰場倍率。會心倍率扣除會傷減免後最低 100%。有效會心率＝會心率－抗會心率，有效命中率＝命中率－閃避率，皆限 0～100%。</p>
+<p>每擊期望＝命中率 ×〔普通命中 ×（1－會心率）＋會心命中 × 會心率〕。特質欄自填的增減傷分別與面板加總，技能減傷依台服規則請僅計最高一項。未命中算零，不模擬格擋、護盾、技能連段或觸發時序。可用相同條件下的實測平均值 ÷ 預估值調整戰場倍率。換對手後須重新驗證。</p>
+<div id="params" class="fields"></div></details></section>
+<div class="cols" id="actors"></div>
+
+<section><h2>詞條收益排行</h2><p>固定對手，每次只增加一項。增幅相對於原面板，未依詞條成本換算。</p><div id="bars"></div></section>
+</article>
+<article hidden><section><h2>同一對手，兩套配裝</h2><p>以攻防試算的攻擊方為底。填入換裝後的淨變化，可填負數。已含在原面板的加成請勿重複計入。名稱僅供註記。交換攻守後，兩套差值會套用至新攻方。</p></section><div id="sets" class="cols"></div><section id="diff"></section></article>
+<article hidden><section><h2>養成圖鑑</h2><p>台服 3.1.1 部分條目，非完整清單。技能與特質為名稱索引，包含分支與輔助招式，未逐項確認台服開放狀態。資料參考<a href="https://www.swordofjustice.com/zh-cht/news/update/20261126/40325_1321079.html" target="_blank" rel="noopener">台服公告</a>、<a href="https://www.swordofjustice.com/zh-cht/news/skill/20261113/41996_1319572.html">滄瀾介紹</a>、<a href="https://news.17173.com/content/07142025/131205889.shtml">陸服攻略（待核對）</a>及<a href="https://www.youtube.com/watch?v=42DS_DbcVes" target="_blank" rel="noopener">仁仔的內功介紹</a>。數值請以遊戲內百科與實際面板為準。</p><p>新賽年內功最多 6 顆，其中稀有最多 3 顆。千機紀年內功預定於 3.1.3 停用。</p><div class="fields"><input id="query" placeholder="搜尋名稱、效果或部位" aria-label="搜尋圖鑑"><select id="type" aria-label="分類"><option>全部</option></select></div><small id="count"></small></section><div id="cards"></div></article>
+<footer>隨緣客棧　·　非官方玩家工具　／　資料查核 2026.12.19<br>僅在本機瀏覽器儲存輸入資料。試算結果供比較，實戰請以戰鬥紀錄為準。</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), clamp=(n,max=100)=>Math.min(max,Math.max(0,n)),fmt=n=>String(Math.round(n)),pct=n=>n.toFixed(2)+'%',gain=(x,y)=>y?(x>y?'+':'')+pct((x/y-1)*100):'—'
+const off=['最小攻擊','最大攻擊','破防','元素攻擊','忽視元素抗性','會心率 %','會心傷害 %','命中率 %','總增傷 %'],def=['氣血','防禦','元素抗性','抗會心率 %','會傷減免 %','閃避率 %','總減傷 %'],sk=['技能倍率 %','固定傷害','元素倍率 %','戰場倍率 %','防禦 K','元素抗性 K']
+const initial=()=>({a:[12000,16000,4800,2400,600,45,170,100,15,160000,9000,1800,10,10,5,12],b:[9500,13000,3700,1700,500,32,160,100,8,210000,12500,2500,15,15,8,20],s:[150,800,100,100,10000,5000],x:Array(9).fill(0),y:Array(9).fill(0),names:{a:'碎夢',b:'鐵衣',x:'逢虛',y:'熔甲'}})
+let d=initial()
+try{d=JSON.parse(localStorage.getItem('tide311'))||d}catch{}
+const book={
+碎夢:'荊軻現匕 月輪 百裂千擊 流星追月 剎那 斬滅 無盡·閃 無盡·絕 無盡·滅 無盡·寂滅 影攝魂 夢隱 入夢之光 碧血丹青 入夢·掠影步 影攝魂·虛 影攝魂·遁 影攝魂·反照 剎那·回斬 月輪·鎖魂 荊軻·影絕',
+龍吟:'吟風 驚雷 龍飛九天 劍蕩八荒 蔽日 破空 白虹 逐星陣 雷龍天翔 誅邪 青龍怒 止戈為武 劍意·吟風 雷龍·震闕 龍飛·雲躍 逐星·禦天 誅邪·借天劍 劍蕩·不盡鋒 吟風·風朔 誅邪·建武 雷龍·霜徹 吟風·劍自來 驚雷·怒劍 白虹·貫日',
+鐵衣:'開山拳 升龍拳 旋風腿 一以貫之 金剛鐵壁 怒目金剛 獅吼 擒龍 無影拳 力劈 破軍 疾風·震九州 橫掃 橫掃·塵罡 鐵壁·聚鳴 開山拳·戰天下 一以貫之·辟靈 旋風腿·掃境 擒龍·催陣 鐵壁·擎岳',
+九靈:'破夢 長風散魂 靈犀三現 如夢令 引靈陣 攝神追命 刺魂擊 環靈訣 幽火如晝 逐影同塵 青燈焚骨 聚蠱 蠱身祭命 破夢·殘星 逐影·醉夢 幽火·焚天 幽火如晝·妄 鬼鳶·冥誅 無夢·幽夢影 長風·噬魂 攝神·鎮煞 如夢令·鳶夢 刺魂擊·歸魄 引靈陣·獄靈',
+玄機:'鷹掠 歸燕 千機如至 萬象玄樞 驟雨狂瀾 赤壁金烏 九宮八卦 千擊蝶 七擒索 星河落瀑 萬象輪轉 傘·無懈 巡隼千獵 千機如至·天襲 萬象·縛攻 鷹掠·摧羽 歸燕·千鴻 歸燕·追魄 歸燕·掠芒 九宮·火禦 驟雨·急流 赤壁·流火矢 千擊蝶·迅翎 伏龍·雲翼',
+血河:'刺 挑 掃六合 丹心飲意 鐵畫銀鉤 追 蛟龍震海 凌雲躍 鐵騎 定魂 熾焰焚天 碧血旗 槍籠 驟雨槍法 焱槍在野 鐵騎·追 鐵騎·定風波 凌雲躍·金槍 震海·龍騁 掃六合·行誅 鐵畫·掠如火',
+神相:'陽關三疊 平沙落雁 百鳥朝鳳 御風 羽碎 廣陵散 凌波微步 碧澗流泉 急曲 高山流水 劍膽琴心 旋風燕舞 鳳凰展翅 有鳳來儀 瀟湘水雲 泛滄浪 入陣曲 廣陵散·必聞 凌波·無塵 洞庭·凝滯 羽碎·護野',
+素問:'飄絮 翩飛 江月見重山 雪靈狐 花間 花漸隱 落霞 約定 清風垂露 扶風 彩翼 初綻 化羽 黯然 風搖箏 江月·遺光 化羽·靈護 翩飛·舞絛 清風·華筵 約定·聚霓 星海·天隕',
+潮光:'水刃 汐海遙歌 鑄鏡 浮生泡影 浪湧三疊 蒼虯浪湧 碧海靈佑 水月鏡花 驚濤 飛鯊 傾河 珠雨 清泉 劍光如潮 碧劍·破霄 水月·幻身 戲浪·聚音 驚濤·裂浪 鑄鏡·流影 汐歌·故夢謠 傾河·卷浪 滄溟遠·化刃 珠雨·飛流',
+滄瀾:'蕩狂瀾 鎮四海 千波斬 斷滄浪 疾流 狂濤 麟甲 立闕 嘯海 水闕 噬浪 雲艦征渡',
+江湖與百家:'千刃一念 攬雀尾 四大皆空 天火伏雷 古刃千鋒 不攻 善惡斷·白 善惡斷·黑 無敵領域 鈞天浩意 乾坤一擲 如封似閉 萬劍訣·落英 殘心三絕劍 金剛通臂·匡世 有悔刀法 鐵山靠 鐵山靠·止隱 荒城劍氣 鏡天照影 風雪載途·同歸 紅蓮焚夜 追風連蹴 心眼無量 移步生塵 千峰斷雲 千峰斷雲·歸魂 千刃歸心 萬夫不敵',
+群俠與絕技:'尺斷驚濤 意氣相傾 燼海焚蓮 奪魄寶典 冰火絕滅 百步飛劍 終焉裁決 劍霄飛流 九天雷引 騰龍躍淵 狂發一怒 大鬧天宮'
+}
+const schools=Object.keys(book).slice(0,10),traits={
+碎夢:'一夢千一 夢燼千一 蝕殘月 刀意',龍吟:'龍泉鳴 龍泉聽濤 劍骨淩 狂霆溯空 劍心',鐵衣:'反擊風暴 反擊乾坤 百戰金甲 禦日吞天',九靈:'爆靈 爆蠱焚神 聚靈 催魂蠱 役魂術',玄機:'穿雲滅 穿雲驚魄 藏巧 裂星',血河:'天傷 天傷·血戰 血盾 堅骨靈根 熾骨焚城 烈焰槍',神相:'丹焰凝冰 冰焰鳴決 妙音入神',素問:'素心 天問 聖心天沐 不負東籬 清輝抱玉',潮光:'瀚海流深 瀚海無極',滄瀾:'麟佑',江湖與賽季:'弈策制變 雲中夢隱 金鼓博徒 孤身破陣 一線牽 絕聖棄智',其他待核對:'向天歌 雪魄 逐浪 握樞'}
+const notes={夢燼千一:'擊殺後縮短夢隱冷卻，短暫減傷。',龍泉聽濤:'換劍後增強技能，另有 5% 減傷忽視。',反擊乾坤:'御姿態減傷，破姿態增傷。',爆蠱焚神:'強化召喚持續傷害，對玩家有週期性傷害。',穿雲驚魄:'延後化物遊心衰減，鷹掠回復輕功。', '天傷·血戰':'消耗槍魂增加攻擊及元素攻擊。',冰焰鳴決:'消耗音符時提高會心及會心抗性。',聖心天沐:'氣血健康時提高全技能增強及抵禦。',瀚海無極:'劍鋒增加流派克制，沐澤增加防禦。',瀚海流深:'公告列出流派技能增傷 8%，劍鋒或沐澤狀態另有條件，請按面板核對。'}
+const split=s=>s.split(' '),opt=(a,v)=>a.map(x=>'<option'+(x===v?' selected':'')+'>'+x+'</option>').join('')
+const roster=Object.entries(traits).flatMap(([g,s])=>split(s).map(name=>({name,g})))
+const hero=job=>({job,group:job,move:'通用試算',items:[],profiles:{},custom:[]})
+function initHeroes(){
+if(!d.aHero){d.aHero=hero('碎夢');d.bHero=hero('鐵衣');d.aHero.profiles['碎夢/通用試算']={s:d.s.slice(0,3)}}
+d.records??=[];d.scene??='切磋'
+}
+function profile(){let a=d.aHero;return a.profiles[a.group+'/'+a.move]??={s:a.move==='通用試算'?[150,800,100]:[0,0,0]}}
+function jobPanel(k){
+let h=d[k+'Hero']
+return '<label>角色流派<select id="job'+k+'">'+opt(schools,h.job)+'</select></label><details><summary>特質配置 · '+h.items.length+' 項</summary><p>可跨派選取潛學。只填面板尚未計入的增減傷，預設 0%。攻擊、會心等其他變化請直接改面板。不檢查遊戲槽位。</p><label>加入特質<select id="pick'+k+'"><option value="">請選擇特質</option>'+Object.entries(traits).map(([g,s])=>'<optgroup label="'+g+'">'+opt(split(s))+'</optgroup>').join('')+'</select></label><div class="row"><input style="width:65%" maxlength="32" id="new'+k+'" placeholder="自訂特質"><button id="add'+k+'">加入</button></div><div id="items'+k+'"></div></details>'
+}
+function bindHero(k){
+let h=d[k+'Hero']
+$('job'+k).onchange=e=>{let old=h.job;h.job=e.target.value;if(d.names[k]===old)d.names[k]=h.job;h.group=h.job;h.move='通用試算';render()}
+let fast=$('fast'+k.toUpperCase());fast.innerHTML=opt(schools,h.job);fast.onchange=$('job'+k).onchange
+function addTrait(n){if(!n||h.items.some(t=>t.name===n))return;h.items.push({name:n,v:0});render();$('pick'+k).closest('details').open=true}
+$('pick'+k).onchange=e=>addTrait(e.target.value)
+$('add'+k).onclick=()=>addTrait($('new'+k).value.trim())
+h.items.forEach((t,i)=>{
+let box=document.createElement('div');box.className='trait'
+box.innerHTML='<div class="row"><strong></strong><button>移除</button></div><small></small><label>額外'+(k==='a'?'增傷':'減傷')+' %<input type="number" step="any" min="0" max="100"></label>'
+box.querySelector('strong').textContent=t.name
+box.querySelector('small').textContent=notes[t.name]||'依技能說明或實測填寫。'
+let input=box.querySelector('input');input.value=t.v;input.oninput=()=>{t.v=clamp(+input.value);update()}
+box.querySelector('button').onclick=()=>{h.items.splice(i,1);render();$('pick'+k).closest('details').open=true}
+$('items'+k).append(box)
+})
+}
+function bindSkill(){
+const a=d.aHero,p=profile()
+d.s.splice(0,3,...p.s)
+$('group').innerHTML=opt(Object.keys(book),a.group)
+$('group').onchange=e=>{a.group=e.target.value;a.move='通用試算';render()}
+let list=['通用試算',...split(book[a.group]),...a.custom.filter(t=>t.g===a.group).map(t=>t.n)]
+$('move').replaceChildren(...list.map(n=>new Option(n,n,false,n===a.move)))
+$('move').onchange=e=>{a.move=e.target.value;render()}
+$('addMove').onclick=()=>{let n=$('customMove').value.trim();if(!n)return;if(!list.includes(n))a.custom.push({n,g:a.group});a.move=n;$('customMove').value='';render()}
+$('scene').value=d.scene;$('scene').onchange=e=>{d.scene=e.target.value;render()}
+$('hits').value=p.hits||1;$('hits').oninput=e=>{p.hits=Math.max(1,Math.floor(clamp(+e.target.value,100)));update()}
+$('samples').value=p[d.scene]||'';$('samples').oninput=e=>{p[d.scene]=e.target.value;update()}
+$('trial').onclick=saveTrial
+$('export').onclick=()=>{let url=URL.createObjectURL(new Blob([JSON.stringify(d.records,null,2)],{type:'application/json'}));let link=document.createElement('a');link.href=url;link.download='隨緣客棧-實測.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+}
+function sample(){
+let values=$('samples').value.trim().split(/[，,、\s]+/).map(Number)
+if(values.some(v=>!Number.isFinite(v)||v<=0||v>1e10))return null
+return {values,mean:values.reduce((a,b)=>a+b,0)/values.length}
+}
+function saveTrial(){
+let m=sample();if(!m){$('review').textContent='請先輸入大於零的傷害數字。';return}
+let a=d.aHero,b=d.bHero
+let record={時間:new Date().toISOString(),場景:d.scene,攻方:a.job,守方:b.job,技能:a.group+'/'+a.move,攻方屬性:Object.fromEntries([...off,...def].map((n,i)=>[n,d.a[i]])),守方屬性:Object.fromEntries([...off,...def].map((n,i)=>[n,d.b[i]])),攻方特質:a.items,守方特質:b.items,參數:Object.fromEntries(sk.map((n,i)=>[n,d.s[i]])),段數:profile().hits||1,普通單段:m.values,平均:m.mean,模型:calc()?.normal??null}
+d.records.push(JSON.parse(JSON.stringify(record)));$('samples').value='';profile()[d.scene]='';update()
+}
+function extra(h){return h.items.reduce((n,t)=>n+t.v,0)}
+function empirical(m){
+let [, , , , ,crit,cd,hit]=d.a,[anti,reduce,dodge]=d.b.slice(12)
+return m.mean*clamp(hit-dodge)/100*(1+clamp(crit-anti)/100*(Math.max(1,(cd-reduce)/100)-1))
+}
+function review(r){
+let a=d.aHero,p=profile(),m=sample()
+p.s=d.s.slice(0,3)
+$('guidance').textContent=(a.group!==a.job?'跨派模擬，請確認遊戲中能否裝配。':'')+(a.move==='通用試算'?'通用試算使用範例係數。':'未內建此招倍率。填入單段數值後會依招式保存。輔助、治療招式只計有傷害的部分。')
+$('total').textContent=r?'整招期望 '+fmt(r.avg*(p.hits||1))+'　·　'+(p.hits||1)+' 段等傷害':'尚無整招估值'
+$('review').textContent=m?m.values.length+' 次普通命中，平均 '+fmt(m.mean)+'　依目前命中與會心推算每段期望 '+fmt(empirical(m))+'（限原測試條件）'+(r?.normal?'　實測相對模型 '+gain(m.mean,r.normal):'　待填倍率'):'請用空格分隔每次普通命中的單段傷害。'
+$('export').textContent='匯出紀錄（'+d.records.length+'）';$('export').disabled=!d.records.length
+$('history').textContent=d.records.slice(-3).reverse().map(t=>t.場景+' · '+t.技能+' → '+t.守方+'　平均 '+fmt(t.平均)).join('\n')
+}
+
+function fields(k,list,start=0){return list.map((t,i)=>'<label>'+t+'<input type="number" step="any" data-k="'+k+'" data-i="'+(i+start)+'" aria-label="'+k+t+'"></label>').join('')}
+function panel(k,i,set=false){
+return '<section><div class="row"><span class="tag '+(i?'red':'')+'">'+(set?('方案 '+(i?'B':'A')):(i?'守方':'攻方'))+'</span><input class="name" maxlength="24" data-name="'+k+'" aria-label="'+k+'名稱"></div>'+(set?'<strong id="res'+k+'"></strong><div class="fields">'+fields(k,off)+'</div>':jobPanel(k)+'<div class="fields">'+(i?fields(k,def,9):fields(k,off))+'</div><details><summary>'+(i?'反擊屬性':'防守屬性')+' · 交換後使用</summary><div class="fields">'+(i?fields(k,off):fields(k,def,9))+'</div></details>')+'</section>'}
+function render(){
+initHeroes()
+bindSkill()
+$('actors').innerHTML=panel('a',0)+panel('b',1)
+bindHero('a');bindHero('b');$('sets').innerHTML=panel('x',0,true)+panel('y',1,true)
+$('skill').innerHTML=fields('s',sk.slice(0,4));$('params').innerHTML=fields('s',sk.slice(4),4)
+document.querySelectorAll('[data-k]').forEach(el=>el.value=d[el.dataset.k][el.dataset.i])
+document.querySelectorAll('[data-name]').forEach(el=>el.value=d.names[el.dataset.name])
+update()}
+function calc(delta=[]){
+let [lo,hi,pen,ele,ignore,crit,cd,hit,bonus]=d.a.map((n,i)=>n+(delta[i]||0)),[hp,armor,res,anti,reduce,dodge,dr]=d.b.slice(9),[scale,base,es,mode,k,l]=d.s
+bonus+=extra(d.aHero);dr=clamp(dr+extra(d.bHero),1e9)
+if(d.aHero.move!=='通用試算'&&!scale&&!base&&!es)return null
+if(lo>hi||[lo,hi,pen,ele,ignore,crit,cd,hit,bonus,hp,armor,res,anti,reduce,dodge,dr,...d.s].some(v=>!Number.isFinite(v)||v<0||v>1e9)||!k||!l||dr>100||cd<100||!hp)return null
+let normal=(((lo+hi)/2*scale/100+base)*k/(k+Math.max(0,armor-pen))+ele*es/100*l/(l+Math.max(0,res-ignore)))*(1+bonus/100)*(1-dr/100)*mode/100
+let burst=normal*Math.max(1,(cd-reduce)/100),p=clamp(crit-anti)/100,h=clamp(hit-dodge)/100,avg=(normal*(1-p)+burst*p)*h
+return {normal,burst,avg,hp,p,h}}
+function update(){
+const r=calc();review(r)
+try{localStorage.setItem('tide311',JSON.stringify(d));$('status').textContent='已儲存於本機'}catch{$('status').textContent='本機儲存不可用'}
+$('match').textContent=(d.names.a||'攻方')+'　→　'+(d.names.b||'守方')+'　｜　'+d.aHero.group+' · '+d.aHero.move+'　單段估算'
+$('notice').textContent=r?'':d.aHero.move!=='通用試算'&&!d.s.slice(0,3).some(Boolean)?'待實測 · 請填入下方技能倍率或固定傷害，也可以直接記錄實測。':'請確認攻擊上下限、會傷至少 100%、減傷不超過 100%、氣血與 K 大於零，面板不可為負。'
+$('scores').innerHTML=['每擊期望傷害','普通命中','會心命中','期望傷害 / 氣血'].map((v,i)=>'<div><small>'+v+'</small><b>'+(r?[fmt(r.avg),fmt(r.normal),fmt(r.burst),pct(r.avg/r.hp*100)][i]:'—')+'</b></div>').join('')
+let [x,y]=['x','y'].map(k=>{let z=calc(d[k]);$('res'+k).textContent=z&&r?'期望 '+fmt(z.avg)+'　相對原面板 '+gain(z.avg,r.avg):'請檢查加成後的面板';return z})
+$('diff').textContent=x&&y&&r?'方案 B 相對 A　'+gain(y.avg,x.avg)+'　｜　每擊差異 '+(y.avg>x.avg?'+':'')+fmt(y.avg-x.avg):'請檢查數值'
+$('bars').innerHTML=''
+if(!r||!r.avg){$('bars').textContent='原始期望傷害須大於零才能計算收益。';return}
+let rows=['攻擊上下限 +100','破防 +100','元素攻擊 +100','忽抗 +100','會心率 +1%','會傷 +1%','命中率 +1%','增傷 +1%'].map((name,i)=>{let a=Array(9).fill(0);a[i+1]=i<4?100:1;if(!i)a[0]=100;return [name,((calc(a)?.avg??r.avg)/r.avg-1)*100]}).sort((a,b)=>b[1]-a[1])
+$('bars').innerHTML='<p>有效命中 '+pct(r.h*100)+'　有效會心 '+pct(r.p*100)+'</p>'+rows.map(([name,v])=>'<div class="bar">'+name+'<i><span style="width:'+clamp(v/Math.max(rows[0][1],.00001)*100)+'%"></span></i><b>+'+pct(v)+'</b></div>').join('')}
+document.addEventListener('input',e=>{let {k,i,name}=e.target.dataset;if(k)d[k][i]=Number(e.target.value);else if(name)d.names[name]=e.target.value;else return;update()})
+$('swap').onclick=()=>{[d.aHero,d.bHero]=[d.bHero,d.aHero];[d.a,d.b]=[d.b,d.a];[d.names.a,d.names.b]=[d.names.b,d.names.a];render()}
+$('reset').onclick=()=>{if(confirm('重設雙方、招式與配裝？保留已儲存的實測紀錄。')){let records=d.records;d=initial();d.records=records;render()}}
+const nav=[...document.querySelectorAll('nav button')]
+nav.forEach((b,i)=>b.onclick=()=>{nav.forEach((n,j)=>n.classList.toggle('active',i===j));document.querySelectorAll('article').forEach((a,j)=>a.hidden=i!==j);$('top').hidden=i===2})
+const db=[]
+function add(type,names,note){names.split(' ').forEach(n=>db.push([type,n,note]))}
+add('內功','逢虛','六枚萬能元素優先補高階周天。提高傷害與治療，戰鬥時再增加攻擊及元素攻擊。')
+add('內功','熔甲','依套路走元素傷害與忽抗，或內外功傷害與破防。兩條路線擇一計入。')
+add('內功','破霄摧星','稀有。施放技能有機會強化會心並追加最多四次傷害，靈韻可延長時間及增加次數。')
+add('內功','蕩江鬥','至多開啟兩種周天時，依主元素強化會傷、流派傷害、治療、攻擊或減傷。')
+add('內功','破戟 嘯淩雲 珠明','新增普通內功。效果與數值待遊戲內百科核對。')
+add('內功','貫山月 汲川 梵鈴訣','攻略提及，特性與數值待台服實測。')
+add('裝備','巫陵·淩淵溯潮槍 千弈·連橫同契珞 藍無意·風月盡歡顏','通用獨珍。請比對穿戴前後的面板差值。')
+add('裝備','鳴鑼瑞獅·繡眼金睛 朱顏·卻火神翎','副本獨珍。僅在副本生效的增益勿計入幫戰。')
+add('裝備','無常·亦有道 孟別緒·寄音離弦帶','競技獨珍。常駐與觸發後的數值可分別放入兩套方案。')
+add('周天','金周天','三級增益期間可觸發三次額外 65% 會傷，勿直接當常駐。')
+add('周天','木周天','一級提高流派技能傷害，二級調整真實傷害上限並追加對怪傷害。')
+add('周天','水周天','三級延長增益時間，治療收益不列入攻擊試算。')
+add('周天','火周天','一級加首領克制，三級有常駐傷害及治療加成，戰鬥越久另有增益。')
+add('周天','土周天','三級增加常駐防禦和全技能減免，受到攻擊另有增益。')
+add('打造','青刃掠森','武器。提高全元素攻擊與首領克制，對怪物可觸發木傷害。')
+add('打造','層巒蘊力','武器。每五秒蓄一層，上限四層，攻擊消耗蓄力追加土傷並提升攻擊與克制。')
+add('打造','倚嶽擎虹','武器。強化技能可增益附近隊友及自己，附近無隊友時自身收益加倍。')
+add('打造','疊瑛償露','護腕／甲胄。增加防禦，每五秒累積一次受重擊回血機會，最多兩次。')
+add('打造','逐潮凝鎧','護腕／甲胄。受擊產生護盾，護盾消失時依剩餘時間增加技能減免。')
+add('打造','承念抵厄','護腕／甲胄。提供減傷，戰鬥中每六秒隨機增加防禦或全元素抗性，也可能同時增加。')
+add('特質','弈策制變','將部分溢出命中或低收益會心轉為攻擊或元素攻擊。請使用轉換後面板。')
+add('特質','雲中夢隱','江湖特質，取代縹緲訣。實際加成待核對。')
+add('其他','赤霄熔金','六部位依序提升打造基礎屬性，每個部位一次，限本賽季。')
+add('其他','戒指玉魄','四孔的力量或氣海加成提高。請填轉換後的攻擊。')
+add('其他','清溪·熔金砂','新賽年強化材料。套裝與部位加成依強化後面板計入。')
+for(const {name,g} of roster)if(!db.some(x=>x[1]===name))add('特質',name,g+' · '+(notes[name]||'名稱索引，版本與適用條件請核對遊戲說明。'))
+for(const [g,names] of Object.entries(book))add('技能',names,g+' · 技能或分支，請依遊戲說明設定數值。')
+for(let t of new Set(db.map(r=>r[0])))$('type').add(new Option(t))
+function search(){
+let q=$('query').value.trim().replace('融甲','熔甲'),t=$('type').value
+let entries=db.filter(row=>(t==='全部'||row[0]===t)&&row.join('').includes(q))
+$('count').textContent='符合 '+entries.length+' 筆 ／ 共 '+db.length+' 筆'
+$('cards').innerHTML=entries.map(([t,n,note])=>'<section><div class="row"><h2>'+n+'</h2><span class="tag">'+t+'</span></div><p>'+note+'</p>'+(t==='技能'?'<button data-move="'+n+'">用這招試算</button>':t==='特質'?'<button data-trait="a">加入攻方</button> <button data-trait="b">加入守方</button>':'<button data-pick="x">設為 A 名稱</button> <button data-pick="y">設為 B 名稱</button>')+'</section>').join('')||'找不到條目，可直接在配裝比較填入名稱與差值。'
+}
+$('cards').onclick=e=>{let {move,trait}=e.target.dataset
+if(move||trait){
+if(move){d.aHero.group=Object.keys(book).find(g=>split(book[g]).includes(move));d.aHero.move=move}
+if(trait){let name=e.target.closest('section').querySelector('h2').textContent,h=d[trait+'Hero'];if(!h.items.some(t=>t.name===name))h.items.push({name,v:0})}
+render();nav[0].click();if(trait){$('pick'+trait).closest('details').open=true;$('job'+trait).scrollIntoView()}else scrollTo(0,0);return}
+let k=e.target.dataset.pick;if(k){d.names[k]=e.target.closest('section').querySelector('h2').textContent;render();nav[1].click();scrollTo(0,0)}}
+$('query').oninput=$('type').onchange=search
+render();search()
+</script></html>
