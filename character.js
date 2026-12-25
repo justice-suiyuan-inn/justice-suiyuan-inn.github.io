@@ -243,6 +243,11 @@ const shoeArts=[
  {name:'九曜裂宇',type:'競技 · 攻擊',blue:true,fixed:q=>({流派克制:1100+300*q,'會心傷害%':2+2*q})}
 ]
 const necklaceArts={
+ 鐵衣:[
+  {name:'百才通鳴',skill:'橫掃',branches:['橫掃·塵罡']},
+  {name:'眾象共嶸',skill:'旋風腿',branches:['旋風腿·掃境']},
+  {name:'江野化錦',skill:'開山拳',branches:['開山拳·戰天下']}
+ ],
  碎夢:[
   {name:'百才通鳴',skill:'百裂千擊',branches:['百裂千擊·連擊']},
   {name:'眾象共嶸',skill:'荊軻現匕',branches:['荊軻·影絕','荊軻現匕·連擊','荊軻三現']},
@@ -251,8 +256,9 @@ const necklaceArts={
 }
 function necklaceSlot(job){
  const arts=(necklaceArts[job]||[]).map(a=>({...a,blue:true}))
- return {job,slot:7,arts,rolls:{最小攻擊:['22～404','336～785'],最大攻擊:['27～494','411～960'],會心抗性:['34～616','513～1197']},
- note:job+'專用，切換職業會分開保存。'+(arts.length?'技能請填未含打造的基礎等級，項鍊加級自動套用，指定技能增傷另計。':'此職業特技與範圍待補，可先填寫加成。')}
+ const iron=job==='鐵衣'
+ return {job,slot:7,arts,rolls:iron?{最小攻擊:['8～139','116～271'],最大攻擊:['9～170','142～331'],會心抗性:['12～217','180～421']}:{最小攻擊:['22～404','336～785'],最大攻擊:['27～494','411～960'],會心抗性:['34～616','513～1197']},
+ note:(iron?'沙與海之歌・攻防能力（攻）0.39%～0.78%，僅供參考。抗內功與抗外功會心同值，填寫一次即可。':'')+job+'專用，切換職業會分開保存。'+(arts.length?'技能請填未含打造的基礎等級，項鍊加級自動套用，指定技能增傷另計。':'此職業特技與範圍待補，可先填寫加成。')}
 }
 const craftSlots={
  weapon:{slot:6,arts:weaponArts,rolls:weaponRolls,note:'最小與最大攻擊各填一次，全職業共用。'},
