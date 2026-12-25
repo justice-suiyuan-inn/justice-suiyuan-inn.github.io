@@ -272,6 +272,7 @@ const stages41=new Map([
 const main41=n=>n==='荊軻·影絕'?'荊軻現匕':stages41.get(n)||n
 const merged41=n=>['百裂千擊','月輪','荊軻現匕','剎那','入夢之光'].includes(main41(n))
 // 只合併百家名錄中已存在的同系招式。善惡斷的無後綴紀錄是分支說明。
+skillCatalogue.百家['善惡斷·伶音']='介紹'
 const baiFamilies=new Map()
 for(const n of Object.keys(skillCatalogue.百家)){
  const root=n.split('·')[0]
@@ -280,7 +281,7 @@ for(const n of Object.keys(skillCatalogue.百家)){
 }
 for(const [root,items] of baiFamilies){
  if(items.length<2){baiFamilies.delete(root);continue}
- if(root==='善惡斷')items.splice(0,items.length,'善惡斷·白','善惡斷·黑')
+ if(root==='善惡斷')items.splice(0,items.length,'善惡斷·黑','善惡斷·伶音','善惡斷·白')
  else items.sort((a,b)=>Number(b===root)-Number(a===root)||a.localeCompare(b,'zh-TW'))
 }
 const baiVersions=n=>Object.hasOwn(skillCatalogue.百家,n)?baiFamilies.get(n.split('·')[0]):undefined
