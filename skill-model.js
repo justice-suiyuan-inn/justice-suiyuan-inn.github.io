@@ -373,8 +373,9 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  if(page43){
   if(n==='花繁凌波'||n==='長歌獻君'||n==='狂發一怒'||n==='流風輕雲')return page43.rows.map(([k,v])=>line(k,v)).join('')
   if(ult53[n]||page43===gate57){
-   const stats=ratio?null:total()
-   return page43.rows.map(([label,value,rate,suffix=''])=>line(label,rate?(ratio?(n==='流風千刃'?Math.round(rate):rate)+'%傷害倍率':fmt(skillParts(stats,{name:n,rate,elem:rate,flat:0}).panel)+'傷害')+suffix:value)).join('')+(stats?'<small>按目前面板估算，攻擊與元素暫用相同倍率。</small>':'')
+   const stats=ratio&&n!=='劍破乾坤'?null:total()
+   const caps=n==='劍破乾坤'?skillGrowth.wanjun(stats,lv):null
+   return page43.rows.map(([label,value,rate,suffix='',capKey])=>caps&&capKey?line(label,fmt(caps[capKey])+'（推估）'):line(label,rate?(ratio?(n==='流風千刃'?Math.round(rate):rate)+'%傷害倍率':fmt(skillParts(stats,{name:n,rate,elem:rate,flat:0}).panel)+'傷害')+suffix:value)).join('') +(!ratio?'<small>按目前面板估算，攻擊與元素暫用相同倍率。</small>':'')
   }
   if(page43.study){
    if(!shared)return '<small>尚無潛學倍率，不套用本家數值。</small>'

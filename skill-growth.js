@@ -2,12 +2,19 @@
 const skillGrowth=(()=>{
  const revised='等級成長（修正版推估）',original='等級成長（原版推估）'
  const active=z=>z.面板校正===revised||z.面板校正===original
- const base=(lv,z)=>81.6*lv-(z.面板校正===original?301:301.1)
+ const base=(lv,z)=>81.6*lv-(z.面板校正===original?301:300.63)
  const display=(v,z)=>Math.max(0,z.面板校正===original?Math.round(v+1e-9):Math.ceil(v-1e-9))
+ // 萬鈞只看較高的未取整均攻，與一般傷害分開估算。
+ function wanjun(a,lv){
+  const means=['','內功','外功'].map(k=>(a[k+'最小攻擊']+a[k+'最大攻擊'])/2).filter(Number.isFinite)
+  const value=Math.max(0,Math.max(0,...means)+81.6*lv-300.53)
+  return {boss:Math.floor(value*31.801+1e-9),other:Math.floor(value*11.55+1e-9)}
+ }
  const nonDamage=new Set(['夢隱','無盡·閃','影攝魂·遁','花繁凌波','長歌獻君','流風輕雲','狂發一怒','其餘傷害'])
  function estimate(a,m,z,level){
   if(!active(z)||!m.name||nonDamage.has(m.name)||m.mode==='圖 5 參照'||m.flat||!(m.rate>0))return null
-  const attack=(a.最小攻擊+a.最大攻擊)/2
+  const mean=(a.最小攻擊+a.最大攻擊)/2
+  const attack=z.面板校正===revised?Math.floor(mean):mean
   const atkRate=m.rate/100,elemRate=(m.elem||0)/100
   const {element,elementValue}=skillElement(a,m)
   const elemental=elementValue*elemRate
@@ -20,8 +27,8 @@ const skillGrowth=(()=>{
  }
  function preview(x){
   const gain=x.next-x.panel
-  const warning=x.level<=3?'基值為負，低等級估值不可靠。':![53,54,55,60,61].includes(x.level)?'此等級缺少截圖驗證。':''
-  return '<div>'+(x.element||'元素')+'攻擊<b>'+Number(x.elementValue.toFixed(1))+'</b></div><div>等級基值<b>'+x.base.toFixed(1)+'</b></div><div>每級理論增量<b>+'+Number(x.step.toFixed(6))+'</b></div>'+
+  const warning=x.level<=3?'基值為負，低等級估值不可靠。':![53,54,55,60,61,62].includes(x.level)?'此等級缺少截圖驗證。':''
+  return '<div>'+(x.element||'元素')+'攻擊<b>'+Number(x.elementValue.toFixed(1))+'</b></div><div>等級基值<b>'+x.base.toFixed(2)+'</b></div><div>每級理論增量<b>+'+Number(x.step.toFixed(6))+'</b></div>'+
    '<div>下級預估 · '+(x.level+1)+' 級<b>'+x.next+'（+'+gain+'）</b></div><small>'+x.model+' · '+warning+'實際增量受取整影響。</small>'
  }
  function info(n,lv,m){
@@ -40,7 +47,22 @@ const skillGrowth=(()=>{
     }).join('')+'</details>'
   }
   if(!x)return note+(candidate.flat?'<small>已填固定傷害，保留原值，不另加等級基值。</small>':'')
-  return '<div class="moveBrief" data-growth-preview><div>'+lv+' 級 · 單段面板推估<b>'+x.panel+'</b></div>'+preview(x)+note+'</div>'
+  const u=ult53[n]
+  let stages=''
+  if(u?.element&&d.calc.面板校正===revised){
+   const a=total()
+   const pair=(label,v,w)=>'<p>'+esc(label)+'　'+v+' → '+w+'（+'+(w-v)+'）</p>'
+   const rows=u.rows.filter(r=>r[2]).map(([label,,rate])=>{
+    const y=estimate(a,{name:n,rate,elem:rate},d.calc,lv)
+    return pair(label,y.panel,y.next)
+   })
+   if(n==='劍破乾坤'){
+    const v=wanjun(a,lv),w=wanjun(a,lv+1)
+    rows.push(pair('萬鈞・首領上限',v.boss,w.boss),pair('萬鈞・其他上限',v.other,w.other))
+   }
+   stages='<details class="growth62"><summary>絕技各段 · '+lv+' → '+(lv+1)+' 級</summary>'+rows.join('')+'<small>依目前面板與各段原始倍率推估，不含額外增傷。</small></details>'
+  }
+  return stages+'<div class="moveBrief" data-growth-preview><div>'+lv+' 級 · 單段面板推估<b>'+x.panel+'</b></div>'+preview(x)+note+'</div>'
  }
- return {revised,original,active,estimate,preview,info}
+ return {revised,original,active,estimate,preview,info,wanjun}
 })()
