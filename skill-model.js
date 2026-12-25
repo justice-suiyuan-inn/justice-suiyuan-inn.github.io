@@ -21,8 +21,8 @@ const tier67=x=>native67(x)?2:1
 const row67=(f,x)=>f[10].find(r=>String(r[0])===String(tier67(x)))||f[10].find(r=>r[0]==='一致')
 const book=[...data.skills,...data.guides.map(([g,n,s,a,b],i)=>({g,n,s,a,b,k:'u'+i,w:'尚未與遊戲編號核對',tags:['具名介紹'],fields:[],static:[],cond:[],ev:[],state:'待配對',guide:true}))];
 const byKey=new Map(book.map(x=>[String(x.k),x]));
-const extraGroups={'百家':'百家','群俠':'群俠線索','探索':'江湖線索','絕技':'絕技'};
-data.classes.splice(11,4,'百家','群俠線索','絕技','江湖線索','普通攻擊','追加效果','共用特質','未定類別','語音代碼');
+const extraGroups={育寵:'育寵','百家':'百家','群俠':'群俠線索','探索':'江湖線索','絕技':'絕技'};
+data.classes.splice(11,4,'百家','育寵','群俠線索','絕技','江湖線索','普通攻擊','追加效果','共用特質','未定類別','語音代碼');
 data.ref['錄']=['資料庫 · 招式名錄',null];data.ref['索']=['資料庫 · 取得與出場索引',null];
 const extraRow=(g,k,n,a,s='錄')=>{const x={g,k,n,a,s,b:'',guide:typeof k==='string',tags:[],fields:[],static:[],cond:[],ev:[],state:'僅有索引'};book.push(x);byKey.set(String(k),x);return x};
 skillCatalogue.素問.驚羽='名錄'
@@ -100,6 +100,29 @@ function skillNumbers(x,compact=false){
 const throwHits=[['第1次命中','100%'],['第2次命中','50%'],['第3次起每次命中','10%']]
 const throwNote='增量符合 81.6 × 攻擊係數的取整範圍。沿用反推面板時，等級減 4 可吻合五個分支的 16 筆傷害。原因待核，未推算其他等級。'
 const baiCards={
+ '寵追萌打·絕':{
+  petLevel:53,shot:'1322～1325',motto:'寶貝，揍他！',cd:75,tags:'單體 召喚',range:'自身',shape:'circle46',
+  intro:['寵物進入協同攻擊狀態，對目標發起攻擊，對怪物造成額外傷害。',['流星與衝鋒','在協同攻擊狀態下，寵物將自主釋放流星攻擊，當距離敵人較遠時會發起衝鋒。'],['火焰與旋風','玩家釋放技能時，寵物將轉為釋放火焰或旋風攻擊。'],'該技能與心鋒、千刃一念共用冷卻時間。在部分場景，寵物將隱藏實體。',['貼貼怪、乖乖寶性格加成','20%機率普通攻擊額外發射1個子彈，每20秒只能觸發一次。']],
+  formulaId:'962843',sampleBases:{53:4105.78,54:4187.38},petMonster:5,
+  damage:[['流星／衝鋒攻擊傷害','金',26405,26453,58,58.16448],['火焰攻擊傷害','火',80517,80663,180,179.52],['旋風攻擊傷害','風',80517,80663,180,179.52]],
+  rows:[['火焰與旋風攻擊冷卻時間','10秒'],['協同攻擊狀態持續時間','35秒'],['對怪物傷害提高至','500%']],
+  review:'係數表 962843。修正版僅依 53、54 級截圖校準。',calcHint:'副本怪物傷害為 5 倍。分段選算，性格觸發與共用冷卻請自行調整次數。'
+ },
+ '山萌海誓·絕':{
+  petLevel:54,shot:'1326～1328',motto:'不許！欺負主人！',cd:18.75,tags:'群體',range:'半徑為6的扇形',shape:'fan43',
+  intro:['寵物躍向敵人怒吼造成傷害，每第3次使用此技能時，寵物發射飛彈轟擊敵人。',['山萌','對非建築怪物造成傷害大幅提高。'],['海誓','寵物為主人提高首領克制和首領抵禦。'],'該技能與心鋒、千刃一念共用冷卻時間。',['傲嬌、貼貼怪性格加成','20%機率減少冷卻時間1秒。']],
+  formulaId:'962796',petMonster:5,targetRule:{pveOnly:true,label:'怪物類型',factors:{非建築怪物:1,建築:0.2}},
+  damage:[['總傷害','火',71636,71766,160,159.72]],
+  rows:[['對非建築怪物傷害增加','400%'],['首領克制','3%'],['首領抵禦','2%'],['增益持續時間','18秒']],
+  calcHint:'預設非建築怪物傷害為 5 倍。只計總傷害，未另加飛彈、性格觸發及共用冷卻。'
+ },
+ '無敵領域·絕':{
+  petLevel:52,shot:'1329～1331',motto:'關鍵時刻，我最可靠！',cd:25,tags:'持續 減傷',range:'自身',shape:'circle46',
+  intro:['寵物為自己施加護盾，獲得減傷和移動攻擊類技能減免，並持續吸收自身周圍的飛行物體（上限2個），護盾承受一定量的傷害後將破裂造成範圍傷害。',['憨憨、天然呆性格加成','20%機率護盾承受量提高3%。'],'小隊內使用人數大於等於3人時，將會有額外20秒的冷卻時間（僅比武大會和幫會聯賽玩法中生效）。'],
+  observedOnly:true,damageAt:4,damage:[['護盾破裂傷害','火',98672,98852,100,100]],
+  rows:[['護盾承受傷害總量',53142,54428],['獲得減傷','15%'],['移動攻擊類傷害減免','15%'],['護盾持續時間','8秒']],
+  review:'護盾及破裂傷害僅記錄 52、53 級。木樁只按破裂倍率試算，請填實際破盾次數。'
+ },
  與子同袍:{
   shot:'1313～1315',motto:'豈曰無衣？與子同袍',cd:30,tags:'單體 解控 輔助',range:'24距離內的單體目標',shape:'single43',
   intro:['對隊友施加援護之印。再次施放時立即獲得霸體，衝向隊友，回復其氣血並驅散所有減益，同時傷害並擊倒周圍敵人。',['破竹','援護之印存在時，自身與目標免疫非人型召喚物的控制，並減少來自這類召喚物的傷害。'],'戰鬥中再次施放會直接衝向印記目標，僅非戰鬥時可更換目標。'],
@@ -677,15 +700,29 @@ for(const [name,c] of Object.entries(baiCards)){
  // 倍率可單獨選用。只有兩級都驗算吻合的分段才開啟等級成長。
  c.parts=c.formulaId?c.rates:[]
  c.source=c.release?'台服 · 未解鎖預覽':c.onlyLevel?'台服初傳 · '+c.onlyLevel+' 級截圖':'台服初傳 · 54 級與 55 級預覽'
+ if(c.petLevel)c.source='台服育寵初傳 · '+c.petLevel+' → '+(c.petLevel+1)+' 級'
  c.hasSamples=c.rows.some(row=>row[2]!==undefined)
  const effects=c.rows.map(row=>row[0]+' '+baiEffect(row))
  if(c.effectNote)effects.push(c.effectNote)
  const hits=(c.damage||[]).map(([k,type,a,b,r])=>k+' '+a+' → '+b+'（+'+(b-a)+'）外功'+type+'傷害（'+r+'%）')
  skillNotes[name]=[c.tags,c.intro[0],c.intro.slice(1).map(v=>Array.isArray(v)?v.join(' · '):v).join(' '),'',[]]
  skillRecords[name]={bai:true,ids:[],shot:c.shot,sample:c.fixedNote||c.review||(c.sampleBases?'係數表 '+c.formulaId+'。54、55 級依截圖校準，未取得逐級原值。':c.observedOnly?'倍率符合係數表 '+c.rateSource+'。'+(c.growthNote||'截圖增量與 81.6 × 攻擊係數不符，僅記錄 54、55 級。'):c.onlyLevel?'僅記錄 '+c.onlyLevel+' 級，未推算其他等級。':c.parts.length?'係數表 '+c.formulaId+' · '+c.parts.map(r=>r.element+' '+r.p+'%').join('、')+'。同角色推算面板代入修正版，54、55 級各段皆吻合。':c.hasSamples?'僅記錄 54、55 級的變化，未套用傷害公式。':'54 → 55 級各欄顯示值未變。'),stat:c.source+' · 冷卻 '+c.cd+' 秒 · '+[...hits,...effects,c.range].filter(Boolean).join('、')}
- skillSources[name]=['台服百家技能','']
+ skillSources[name]=[c.petLevel?'台服育寵技能':'台服百家技能','']
 }
 function baiFigures(name,c,lv,ratio,line){
+ if(c.petLevel){
+  const a=c.petLevel,levels=a+' → '+(a+1)+' 級',stats=total()
+  const rows=c.rows.map(r=>line(r[0],baiEffect(r)))
+  const hits=c.damage.map(([label,type,v,w,r])=>line(label+' · '+type,ratio?r+'%傷害倍率':baiEffect([label,v,w])))
+  rows.splice(c.damageAt||0,0,...hits)
+  const ref='<small>截圖對照 · '+levels+'</small>'+rows.join('')
+  if(ratio)return ref+(c.formulaId?'<small>精確倍率 · '+c.rates.map(r=>r.p+'%').join(' ／ ')+'</small>':'')
+  if(!c.parts.length||!skillGrowth.active(d.calc)||c.sampleBases&&!skillGrowth.useSamples(c,d.calc,lv))return ref+'<small>'+e(c.review||'')+'</small>'
+  return '<small>目前角色 · '+lv+' 級傷害推估</small>'+c.parts.map(({element,p,q},i)=>{
+   const y=skillGrowth.estimate(stats,{name,element,rate:p,elem:q},d.calc,lv)
+   return line(c.damage[i][0]+' · '+element,y.next==null?String(y.panel):baiEffect(['',y.panel,y.next]))
+  }).join('')+ref
+ }
  const at=c.damageAt||0
  const effects=c.rows.map(row=>c.healRatio&&ratio&&row[4]?line(row[0],row[4]):row[2]===undefined?line(row[0],row[1]):
   '<div class="s38row" style="flex-wrap:wrap"><span>'+e(row[0])+' · 54 → 55 級</span><span style="margin-left:auto">'+gold38(baiEffect(row))+'</span></div>')
@@ -1026,7 +1063,7 @@ show.picker=(m,p)=>{
  const brief=(info?.calcHint||'')+rules+(info?.observedOnly?'本招只帶入倍率，不加等級成長。截圖總傷害不直接套用。':'')+prompt+(rows.length?'':hint)+missing
  if(!rows.length)return brief?'<small>'+brief+'</small>':''
  if(m.mode==='圖 5 參照'||isRuin(x.n)||isSoul(x.n)||charged(x.n))return ''
- return (foreign?'<small>'+hint+'</small>':'')+'<details '+(!m.rate&&!m.elem?'open ':'')+'class="dbPanel" id="db'+p.replaceAll('.','')+'"><summary>資料庫倍率 · '+rows.length+' 筆可選</summary><small>'+brief+'每次只帶入一個說明欄的攻擊及元素倍率，保留固定傷害和段數。查表值未補齊，效果、治療與分段欄不代表整招傷害。</small><label>倍率欄位<select aria-label="資料庫倍率">'+rows.map((o,i)=>choice(i,o.desc,(!!rule||info?.sampleBases||info?.heldRate||info?.playerRate||info?.formulaId==='960420'||info?.observedOnly)&&m.rate===o.p&&m.elem===o.q&&(m.name!=='千刃一念'||o.p!==198||i===(m.skySword?4:1))&&(m.name!=='大風起'||i===(m.windParticipant?1:0))&&(m.name!=='攬芳相攜'||o.p!==802.032||i===(m.jadeShadow?2:1))&&(m.name!=='移步生塵'||o.p!==59.4||i===(m.floatTick?2:0)))).join('')+'</select></label><button type="button" data-dbapply="'+p+'">帶入所選倍率</button></details>'+condition
+ return (foreign?'<small>'+hint+'</small>':'')+'<details '+(!m.rate&&!m.elem?'open ':'')+'class="dbPanel" id="db'+p.replaceAll('.','')+'"><summary>資料庫倍率 · '+rows.length+' 筆可選</summary><small>'+brief+'每次只帶入一個說明欄的攻擊及元素倍率，保留固定傷害和段數。查表值未補齊，效果、治療與分段欄不代表整招傷害。</small><label>倍率欄位<select aria-label="資料庫倍率">'+rows.map((o,i)=>choice(i,o.desc,(!!rule||info?.petLevel||info?.sampleBases||info?.heldRate||info?.playerRate||info?.formulaId==='960420'||info?.observedOnly)&&m.rate===o.p&&m.elem===o.q&&(m.name!=='千刃一念'||o.p!==198||i===(m.skySword?4:1))&&(m.name!=='寵追萌打·絕'||o.p!==179.52||o.element===(m.petWind?'風':'火'))&&(m.name!=='大風起'||i===(m.windParticipant?1:0))&&(m.name!=='攬芳相攜'||o.p!==802.032||i===(m.jadeShadow?2:1))&&(m.name!=='移步生塵'||o.p!==59.4||i===(m.floatTick?2:0)))).join('')+'</select></label><button type="button" data-dbapply="'+p+'">帶入所選倍率</button></details>'+condition
 }
 const families38=`荊軻現匕 荊軻·影絕
 無盡·滅 無盡·寂滅
@@ -1398,6 +1435,7 @@ show.growthRows=n=>{
  return optionsFor(x).filter(r=>r.p>0&&Number.isFinite(r.q))
 }
 show.elementOf=m=>{
+ if(m.name==='寵追萌打·絕'&&m.rate===179.52)return m.petWind?'風':'火'
  if(m.name==='大風起')return m.windParticipant?'土':'風'
  if(borrowed(m.name)&&study54[m.name]?.element)return study54[m.name].element
  if(ult53[m.name]?.element)return ult53[m.name].element
@@ -1459,12 +1497,13 @@ show.applyRow=b=>{
  if(!row)return
  if(row.desc.startsWith('候選')&&!confirm(row.desc+'\n名稱與用途仍待核對。要用這一欄取代目前的攻擊與元素倍率嗎？'))return
  if(m.name==='千刃一念')m.skySword=row.desc.startsWith('天門墜')
+ if(m.name==='寵追萌打·絕')m.petWind=row.element==='風'
  if(m.name==='大風起')m.windParticipant=row.element==='土'
  if(m.name==='攬芳相攜')m.jadeShadow=row.desc.includes('玉女')
  if(m.name==='移步生塵')m.floatTick=row.desc.startsWith('浮空')
  Object.assign(m,{rate:row.p,elem:row.q,mode:'手填倍率'})
  if(p==='duel')d.manual[manualKey(m.name)]={...m}
- else if(d.group==='攜帶技能'&&selected()===m&&!d.manual[manualKey(m.name)])Object.assign(d.duel,{rate:m.rate,elem:m.elem,...(m.name==='千刃一念'?{skySword:m.skySword}:{}),...(m.name==='大風起'?{windParticipant:m.windParticipant}:{})})
+ else if(d.group==='攜帶技能'&&selected()===m&&!d.manual[manualKey(m.name)])Object.assign(d.duel,{rate:m.rate,elem:m.elem,...(m.name==='千刃一念'?{skySword:m.skySword}:{}),...(m.name==='寵追萌打·絕'?{petWind:m.petWind}:{}),...(m.name==='大風起'?{windParticipant:m.windParticipant}:{})})
  render();save()
  if(p!=='duel'){const opt=$('moveOptions'+p.split('.')[2]);if(opt)opt.open=true}
  const box=$('db'+p.replaceAll('.',''))

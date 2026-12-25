@@ -1,6 +1,6 @@
 const blankMove=()=>({...timing,mods:[],...move('',1)})
-const lanes=[['百家','群俠'],['百家','群俠'],['絕技'],...array(4,()=>['本家','潛學']),['本家','潛學','百家']]
-const sharedSkills=Object.fromEntries(['百家','群俠','絕技'].map(k=>[k,Object.keys(skillCatalogue[k])]))
+const lanes=[['百家','育寵','群俠'],['百家','育寵','群俠'],['絕技'],...array(4,()=>['本家','潛學']),['本家','潛學','百家','育寵']]
+const sharedSkills=Object.fromEntries(['百家','育寵','群俠','絕技'].map(k=>[k,Object.keys(skillCatalogue[k])]))
 function dbMove(n,count=0,arena=false){
  if(nativeGate(n))return {...move(n,count),...gateDefaults()}
  if(ult53[n])return {...move(n,count),...ultParams(n)}
@@ -383,7 +383,9 @@ function levelKey(n){
 }
 function unified63(){return d.hero.skillLevels['lv:all:base']}
 function skillLevel(n){return base63(n)+craftLevel63(n)}
-function base63(n){if(n==='千機馭器'||n==='千機馭器·迅')return d.hero.skillLevels[levelKey(n)]??1
+function base63(n){const pet=window.showSuiyuanAtlas?.baiRecord?.(n)?.petLevel
+ if(pet)return unified63()??d.hero.skillLevels[levelKey(n)]??pet
+ if(n==='千機馭器'||n==='千機馭器·迅')return d.hero.skillLevels[levelKey(n)]??1
  return unified63()??d.hero.skillLevels[levelKey(n)]??(window.showSuiyuanAtlas?.baiRecord?.(baiBase(n))||window.showSuiyuanAtlas?.baiRecord?.(n)?54:window.showSuiyuanAtlas?.companionLevel?.(n))??ult53[n]?.refLevel??(ult53[n]||n==='追魂'||borrowed(n)&&study54[n]?54:53)}
 
 
@@ -564,6 +566,7 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
    else if(heart&&part>0)normal*=1.1
   }
  }
+ if(pve&&card?.petMonster&&card.rates.some(r=>r.p===m.rate&&r.q===m.elem)&&!m.flat&&m.mode!=='圖 5 參照')normal*=card.petMonster
  if(card?.guaranteedCrit)c=1
  const hits=card?.falloff?Math.min(m.hits,1)+.5*cap(m.hits-1)+.1*Math.max(0,m.hits-2):m.hits
  let crit=normal*Math.max(1,(a['會心傷害%']-f(t,'會心防禦%'))/100),avg=h*(normal+(crit-normal)*c)*hits

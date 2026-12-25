@@ -268,7 +268,7 @@ function safe(x,model){
    if(k==='procs'&&out[k].some(m=>!procNames.includes(m.name)&&!specialProc(m)))throw Error()
   }else out[k]=safe(x[k],model[k])
  }
- if('baseCount' in model&&['本家','百家','群俠','絕技','潛學'].includes(x.customType)){
+ if('baseCount' in model&&['本家','百家','育寵','群俠','絕技','潛學'].includes(x.customType)){
   out.customType=x.customType;out.customJob=schools.includes(x.customJob)?x.customJob:''
  }
  if(model.mods&&typeof x.id==='string')out.id=safe(x.id,'')

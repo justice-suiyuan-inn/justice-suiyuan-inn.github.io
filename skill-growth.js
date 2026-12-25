@@ -33,12 +33,12 @@ const skillGrowth=(()=>{
   const physical=value(level),panel=display(physical+elemental,z)
   const next=bai?.sampleBases&&!useSamples(bai,z,level+1)?null:display(value(level+1)+elemental,z)
   return {growth:true,studySlash,level,attack,atkRate,elemRate,elementValue,element,base:levelBase(level),
-   fixed:levelBase(level)*atkRate,physical,elemental,panel,next,sampled:!!bai?.sampleBases,step:(bai?.sampleBases?+(bai.sampleBases[55]-bai.sampleBases[54]).toFixed(6):81.6)*atkRate,
+   fixed:levelBase(level)*atkRate,physical,elemental,panel,next,sampled:!!bai?.sampleBases,step:(bai?.sampleBases?+(Object.values(bai.sampleBases)[1]-Object.values(bai.sampleBases)[0]).toFixed(6):81.6)*atkRate,
    levelDelta:bai?.sampleBases?null:panel-display(value(53)+elemental,z),companion,sharedBase,model:z.面板校正}
  }
  function preview(x){
   if(x.sampled)return '<div>'+x.element+'攻擊<b>'+Number(x.elementValue.toFixed(1))+'</b></div><div>樣本推估基值<b>'+x.base.toFixed(1)+'</b></div>'+
-   (x.next==null?'':'<div>55 級推估<b>'+x.next+'（+'+(x.next-x.panel)+'）</b></div>')+'<small>僅 54、55 級依截圖推估，其他等級不加基值。</small>'
+   (x.next==null?'':'<div>'+(x.level+1)+' 級推估<b>'+x.next+'（+'+(x.next-x.panel)+'）</b></div>')+'<small>僅截圖所示兩級依樣本推估，其他等級不加基值。</small>'
   const gain=x.next-x.panel
   const warning=x.studySlash?'潛學試套原版，僅 54、55 級有截圖，面板為反推。':x.level<=3?'基值為負，低等級估值不可靠。':!(x.sharedBase?[54]:[53,54,55,60,61,62]).includes(x.level)?'此等級缺少截圖驗證。':''
   return '<div>'+(x.element||'元素')+'攻擊<b>'+Number(x.elementValue.toFixed(1))+'</b></div><div>等級基值<b>'+x.base.toFixed(2)+'</b></div><div>每級理論增量<b>+'+Number(x.step.toFixed(6))+'</b></div>'+
