@@ -421,6 +421,7 @@ document.addEventListener('change',ev=>{
  if(ev.target.id==='query62'){ev.stopPropagation();query62=ev.target.value;$('table62').innerHTML=growthTable62(query62)}
 },true)
 function growth62(n,lv,m){
+ if(window.showSuiyuanAtlas?.baiRecord?.(n)&&!m)return ''
  const family=skillFamily(n),rec=files53[n]||files53[family]
  const k=nativeGate(n)?923500:studyOwners.has(n)&&borrowed(n)!==!!study54[n]?null:rec?.[0]||(d.hero.job==='碎夢'?n==='碎影'?'911000':null:null)
  const formulas=k?increments62(k,window.showSuiyuanAtlas.native67(n)):''
@@ -435,7 +436,8 @@ function growth62(n,lv,m){
 function levelPicker(n,m){
  if(!n)return ''
  const lv=skillLevel(n),family=skillFamily(n),dagger=d.hero.job==='碎夢'&&isDagger(n)
- const note=window.showSuiyuanAtlas?.baiRecord?.(n)?'百家初傳 · 技能卡依 54、55 級截圖顯示。':skillGrowth.active(d.calc)?(family!==n?'與'+esc(family)+'共用等級 · ':'')+'依有效等級與攻擊係數推估，特殊效果另計。':n==='荊軻·影絕'?'與荊軻現匕共用等級 · 53、60 級有截圖，固定項待補':dagger?(lv===53||lv===54?'53 → 54 級實測 +224':'超出 53～54 級，沿用每級 +224 線性推估'):(family!==n?'與'+esc(family)+'共用 · ':'')+'缺逐級原值，沿用原倍率與參考數值'
+ const bai=window.showSuiyuanAtlas?.baiRecord?.(n)
+ const note=bai?(bai.parts.length&&skillGrowth.active(d.calc)?'切到「數」可看各段成長。木樁只計選用的倍率。':'百家初傳 · 54 → 55 級截圖對照。'):skillGrowth.active(d.calc)?(family!==n?'與'+esc(family)+'共用等級 · ':'')+'依有效等級與攻擊係數推估，特殊效果另計。':n==='荊軻·影絕'?'與荊軻現匕共用等級 · 53、60 級有截圖，固定項待補':dagger?(lv===53||lv===54?'53 → 54 級實測 +224':'超出 53～54 級，沿用每級 +224 線性推估'):(family!==n?'與'+esc(family)+'共用 · ':'')+'缺逐級原值，沿用原倍率與參考數值'
  const bonus=craftLevel63(n),base=base63(n)
  const extra=bonus?'<strong class="up63">'+base+' ＋ 打造 '+bonus+' ＝ '+lv+' 級</strong>':''
  if(unified63())return '<div class="skillLevel"><span>'+esc(n)+' · '+lv+' 級</span>'+extra+'<small>'+note+'</small>'+(tab!==5&&window.showSuiyuanAtlas.has(d.hero.job,n)?'<button type="button" data-guide-name="'+esc(n)+'">查圖鑑</button>':'')+'</div>'+growth62(n,lv,m)

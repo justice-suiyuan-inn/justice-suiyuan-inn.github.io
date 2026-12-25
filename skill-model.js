@@ -116,11 +116,13 @@ const baiCards={
  天火伏雷:{
   shot:'1073～1075',motto:'槍挑烈火，劍動驚雷',cd:24,tags:'爆發 強控 位移',range:'長12寬4的矩形',shape:'rect51',
   intro:['獲得免控並旋轉打擊至目標處，施展火焰橫掃。',['再次施放','獲得免控並瞬移至目標處，投擲火槍雷劍攻擊，造成擊倒。'],['烈火驚雷','技能動作期間獲得減傷。同一目標在短時間內只能被天火伏雷擊倒一次。']],
+  // 960560 的均攻與元素係數相同。末兩欄分別為遊戲顯示和實算百分比。
+  formulaId:'960560',
   damage:[
-   ['一段旋風連斬總傷害','雷',39950,40021,88],
-   ['一段火焰橫掃傷害','火',126300,126530,282],
-   ['二段火槍投擲傷害','火',82490,82640,184],
-   ['二段雷劍爆炸傷害','雷',153805,154081,339]
+   ['一段旋風連斬總傷害','雷',39950,40021,88,88],
+   ['一段火焰橫掃傷害','火',126300,126530,282,281.6],
+   ['二段火槍投擲傷害','火',82490,82640,184,183.92],
+   ['二段雷劍爆炸傷害','雷',153805,154081,339,338.8]
   ],
   rows:[['擊倒時間','1秒'],['自身減傷','25%']]
  }
@@ -128,18 +130,34 @@ const baiCards={
 for(const [name,c] of Object.entries(baiCards)){
  c.grade='初傳'
  c.ranks=[]
+ c.parts=c.formulaId?c.damage.map(([label,element,,,,p])=>({element,p,q:p,order:0,desc:label+' · 攻擊 '+p+'% ／ '+element+' '+p+'%'})):[]
  c.source='台服初傳 · 54 級與 55 級預覽'
  const effects=c.rows.map(([k,v])=>k+' '+v)
- const hits=(c.damage||[]).map(([k,type,a,b,r])=>k+' '+a+' → '+b+' 外功'+type+'傷害（'+r+'%）')
+ const hits=(c.damage||[]).map(([k,type,a,b,r])=>k+' '+a+' → '+b+'（+'+(b-a)+'）外功'+type+'傷害（'+r+'%）')
  skillNotes[name]=[c.tags,c.intro[0],c.intro.slice(1).map(([k,v])=>k+' · '+v).join(' '),'',[]]
- skillRecords[name]={bai:true,ids:[],shot:c.shot,stat:c.source+' · 冷卻 '+c.cd+' 秒 · '+[...hits,...effects,c.range].join('、')}
+ skillRecords[name]={bai:true,ids:[],shot:c.shot,sample:c.parts.length?'係數表 '+c.formulaId+' · '+c.parts.map(r=>r.element+' '+r.p+'%').join('、')+'。同角色推算面板代入修正版，54、55 級各段皆吻合。':'54 → 55 級各欄顯示值未變。',stat:c.source+' · 冷卻 '+c.cd+' 秒 · '+[...hits,...effects,c.range].join('、')}
  skillSources[name]=['台服百家技能','']
 }
-function baiFigures(c,lv,ratio,line){
- const note=lv===54||lv===55?'':'<small>本級無截圖，以下為 54、55 級紀錄。</small>'
- const hits=c.damage?.map(([k,type,a,b,r])=>line(k,ratio?r+'%傷害倍率':(lv===55?b:a+' → '+b)+' 外功'+type+'傷害')).join('')||''
- const hint=c.damage?(ratio?'54、55 級倍率相同':(lv===55?'55 級預覽':'54 → 55 級')+' · 截圖角色傷害'):'54、55 級效果相同'
- return note+'<small>'+hint+'</small>'+hits+c.rows.map(([k,v])=>line(k,v)).join('')
+function baiFigures(name,c,lv,ratio,line){
+ const effects=c.rows.map(([k,v])=>line(k,v)).join('')
+ const note=lv===54||lv===55?'':'<small>本級無截圖，非傷害效果僅供參照。</small>'
+ if(!c.damage)return note+'<small>54 → 55 級 · 各欄顯示增量均為 0</small>'+effects
+ if(ratio)return '<small>54、55 級顯示倍率相同</small>'+c.damage.map(([k,,,,r])=>line(k,r+'%傷害倍率')).join('')+effects+note
+ const pair=(a,b)=>a+' → '+b+'（+'+(b-a)+'）'
+ const sample=c.damage.map(([label,type,a,b],i)=>{
+  const part=c.parts[i]
+  return '<p>'+e(label)+' · '+type+'<br>'+pair(a,b)+(part?'<br>精確倍率 '+part.p+'% · 每級約 +'+Number((81.6*part.p/100).toFixed(6)):'')+'</p>'
+ }).join('')
+ const title='截圖對照 · 54 → 55 級'
+ if(!c.parts.length||!skillGrowth.active(d.calc))return '<small>'+title+'</small>'+sample+effects+note
+ const stats=total()
+ const rows=c.parts.map(({p,q,element},i)=>{
+  const y=skillGrowth.estimate(stats,{name,rate:p,elem:q,element},d.calc,lv)
+  return line(c.damage[i][0]+' · '+element,pair(y.panel,y.next))
+ }).join('')
+ return '<small>目前角色 · '+lv+' → '+(lv+1)+' 級傷害推估（增量）</small>'+rows+effects+
+  '<small>'+d.calc.面板校正+' · '+(lv<4?'低等級基值為負，估值不可靠。':'各段分別取整。')+'</small>'+note+
+  '<details class="growth62"><summary>'+title+'</summary>'+sample+'<small>僅驗證修正版的 54、55 級。其他等級為推估。</small></details>'
 }
 const companionCards={
  流月無痕:{
@@ -386,7 +404,8 @@ function slotFor(x){
  return h.skills.findIndex((m,i)=>!equipped(m)&&!m.name&&!m.mods.length&&permits(h.skills,i,k,h.job)&&allowSoul(name,i)&&allowRuin(name,i)&&(!isBlade(name)||!hasOtherBlade(i)))
 }
 function optionsFor(x){
- if(borrowed(x.n)||baiCards[x.n])return []
+ if(borrowed(x.n))return []
+ if(baiCards[x.n])return baiCards[x.n].parts
  if(companionCards[x.n]?.parts.length)return companionCards[x.n].parts
  const tier=tier67(x),out=[]
  for(const item of byName.get(x.n)||[]){
@@ -414,7 +433,7 @@ function optionsFor(x){
 const show=typeof createSkillPage==="function"?createSkillPage({data,e,cls,$,catalogueRows,index41,book,choice,filt,btn,byKey,skillRecords,n,lookup,title,rowNote,display,card38,tag,native67,profileHTML,sources,skillNumbers,tier67,table,note,mono,shots,extraGroups,kpis,sign,row67,label,Fval,unlocked,slotFor}):{}
 show.picker=(m,p)=>{
  const x=lookup(d.hero.job,m.name);if(!x?.cat)return ''
- if(baiCards[m.name])return baiCards[m.name].damage?'<small>截圖傷害僅供對照。木樁採用進階設定，不自動合計不同元素的傷害。</small>':''
+ if(baiCards[m.name]&&!baiCards[m.name].parts.length)return ''
  const foreign=x.cat!==d.hero.job&&!extraGroups[x.cat]
  const rows=optionsFor(x)
  const prompt=x.src==='語音'?'語音名稱待核。':''
@@ -622,7 +641,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const intro=n==='一夢千一'?'觸發千一時提高外功攻擊與元素攻擊。斬滅是強化版的一夢千一，無須另外裝配。':spec?.desc?.split('｜')[1]|| (shadow?'向前方斬擊，造成範圍傷害並附帶重創和流血效果。':x?.profile?.[1]||x?.a||(n==='普通攻擊'?'使用目前流派的基本攻擊。':'尚無技能說明。'))
  const line=(k,v)=>'<div class="s38row"><span>'+e(k)+'</span><span>'+gold38(v)+'</span></div>'
  function figures39(ratio){
- if(baiCards[n])return baiFigures(page43,lv,ratio,line)
+ if(baiCards[n])return baiFigures(n,page43,lv,ratio,line)
  if(companionCards[n])return companionFigures(n,page43,lv,ratio,line)
  if(page43){
   if(n==='花繁凌波'||n==='長歌獻君'||n==='狂發一怒'||n==='流風輕雲')return page43.rows.map(([k,v])=>line(k,v)).join('')
