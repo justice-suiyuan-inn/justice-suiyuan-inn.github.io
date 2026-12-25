@@ -274,8 +274,9 @@ const merged41=n=>['百裂千擊','月輪','荊軻現匕','剎那','入夢之光
 // 只合併百家名錄中已存在的同系招式。善惡斷的無後綴紀錄是分支說明。
 skillCatalogue.百家['善惡斷·伶音']='介紹'
 skillCatalogue.百家.天魔嘯='介紹'
-const throwBranches=['乾坤一擲','乾坤一擲·刃','乾坤一擲·金']
+const throwBranches=['乾坤一擲','乾坤一擲·刃','乾坤一擲·金','乾坤一擲·鴆','乾坤一擲·羽']
 for(const n of throwBranches)skillCatalogue.百家[n]='介紹'
+skillCatalogue.百家.鳴梟指='介紹'
 const baiFamilies=new Map()
 for(const n of Object.keys(skillCatalogue.百家)){
  const root=n.split('·')[0]

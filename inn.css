@@ -826,3 +826,6 @@ body:has(#combatDialog[open]){overflow:hidden}
 .s38 .stage64~.s38body .rank43[data-locked=true]{color:#bdcdd6}
 .s38 .s38body small.ref64{color:#ffe0a1;margin-bottom:6px}
 @container (max-width:265px){.s38 .stage64>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.s38foot:has(button:nth-of-type(5)){gap:1.5%;padding-right:4px}
+.s38foot:has(button:nth-of-type(5)) button{width:min(56px,calc(18.5% - 7px));height:auto;aspect-ratio:1}

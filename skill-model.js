@@ -98,8 +98,30 @@ function skillNumbers(x,compact=false){
 }
 // 百家「數」以截圖欄位為準。只有同時記錄傷害與倍率時才提供切換。
 const throwHits=[['第1次命中','100%'],['第2次命中','50%'],['第3次起每次命中','10%']]
-const throwNote='增量符合 81.6 × 攻擊係數的取整範圍。沿用反推面板時，等級減 4 才吻合兩級傷害，原因待核，未推算其他等級。'
+const throwNote='增量符合 81.6 × 攻擊係數的取整範圍。沿用反推面板時，等級減 4 可吻合五個分支的 16 筆傷害。原因待核，未推算其他等級。'
 const baiCards={
+ '乾坤一擲·鴆':{
+  shot:'1118～1120',motto:'長風一蓑，乾坤一擲',cd:8,tags:'群體 遠程',range:'半徑為13的扇形',shape:'fan43',
+  intro:['天下一擲定乾坤，向前拋擲 5 枚毒鴆。著地後依次爆炸，造成範圍傷害。',['掠影','毒鴆爆炸附帶減速效果，並對非玩家敵人造成額外傷害。'],['乾坤未定','可切換技能風格，拋擲不同類型的武器。']],
+  observedOnly:true,rateSource:'960366',growthNote:throwNote,falloff:true,monsterBonus:{rate:165,pct:50},
+  damage:[['拋擲毒鴆傷害','水',19591,19627,44,44],['毒鴆爆炸傷害','水',73466,73600,165,165]],
+  rows:[['毒鴆爆炸對怪物額外傷害','50%'],...throwHits,['爆炸減速效果','75%／4秒']]
+ },
+ '乾坤一擲·羽':{
+  shot:'1121～1123',motto:'長風一蓑，乾坤一擲',cd:8,tags:'群體 弱控 遠程',range:'半徑為13的扇形',shape:'fan43',
+  intro:['天下一擲定乾坤，向前拋擲 5 支羽毛，短暫停留後召回。',['掠影','召回過程中，被 2 支或以上羽毛命中的敵人會短暫減速。'],['乾坤未定','可切換技能風格，拋擲不同類型的武器。']],
+  observedOnly:true,rateSource:'960364',growthNote:throwNote,falloff:true,
+  damage:[['拋擲羽毛傷害','火',19591,19627,44,44],['召回羽毛傷害','火',86200,86358,194,193.6]],
+  rows:throwHits,effectNote:'召回時命中至少 2 支羽毛可使敵人短暫減速。'
+ },
+ 鳴梟指:{
+  shot:'1126、1128～1129',motto:'夜梟食母，飛指奪魂',cd:1,tags:'單體 碎盾',range:'20距離內的單體目標',shape:'single43',
+  intro:['快速朝前方打出鳴梟指勁，追蹤目標造成傷害。超過一定距離時，傷害更高，並額外造成碎盾效果。'],
+  observedOnly:true,rateSource:'962062、962237、962513（三組係數相同）',candidateStep:40.8,
+  growthNote:'54 → 55 級增量符合 40.8 × 攻擊係數的取整範圍，約為通用公式的一半。基值仍待確認，未推算其他等級。',
+  damage:[['近距離指勁傷害','冰',35861,35897,88,88],['遠距離指勁傷害','冰',71721,71793,176,176]],
+  rows:[['遠距離碎盾上限','目標最大氣血16%'],['充能時間','12秒'],['最大累積次數','2次']]
+ },
  乾坤一擲:{
   shot:'1109～1111',motto:'長風一蓑，乾坤一擲',cd:20,tags:'單體 遠程',range:'半徑為9的圓形',shape:'circle46',
   intro:['拋擲大量暗器造成傷害。',['乾坤未定','可切換技能風格，拋擲不同類型的武器。'],'在效能最佳化場景下，傷害次數降低，總傷害不變。'],
@@ -270,7 +292,7 @@ function baiFigures(name,c,lv,ratio,line){
   const observed=c.damage.map(([label,type,a,b])=>line(label+' · '+type,pair(a,b)))
   return '<small>截圖對照 · 54 → 55 級（增量）</small>'+combine(observed)+
    '<small>'+e(c.growthNote||'截圖增量約為通用公式的一半，未推算其他等級。')+'</small>'+
-   (c.growthNote?'<details class="growth62"><summary>原始倍率與每級理論增量</summary>'+c.rates.map((r,i)=>'<p>'+e(c.damage[i][0])+' · '+r.p+'%<br>每級約 +'+Number((81.6*r.p/100).toFixed(6))+'</p>').join('')+'</details>':'')
+   (c.growthNote?'<details class="growth62"><summary>原始倍率與每級理論增量</summary>'+c.rates.map((r,i)=>'<p>'+e(c.damage[i][0])+' · '+r.p+'%<br>每級約 +'+Number(((c.candidateStep??81.6)*r.p/100).toFixed(6))+'</p>').join('')+'</details>':'')
  }
  const sample=c.damage.map(([label,type,a,b],i)=>{
   const part=c.parts[i]
@@ -568,7 +590,7 @@ show.picker=(m,p)=>{
  const hint=foreign?'沿用'+e(d.hero.job)+'面板模擬'+e(x.cat)+'招式。':''
  const missing=!m.rate&&!m.elem&&!m.flat&&!dreamForm(m.name)?(rows.length?'尚未帶入倍率，請選擇下方資料庫欄位或手填。':'未確認傷害公式，新配置預設為 0，可手填。'):''
  const info=baiCards[m.name]
- const rules=info?.falloff?'「每次段數」填同一目標命中次數，依序按 100%、50%、第 3 次起各 10% 計算。'+(info.guaranteedCrit?'金幣爆炸命中必會心。':'拋擲和回收分開選算，未另計減防。'):''
+ const rules=info?.falloff?'「每次段數」填同一目標命中次數，依序按 100%、50%、第 3 次起各 10% 計算。'+(info.guaranteedCrit?'金幣爆炸命中必會心。':info.monsterBonus?'只有毒鴆爆炸對副本怪物增傷 50%。':m.name==='乾坤一擲·羽'?'拋擲和召回分開選算。':'拋擲和回收分開選算，未另計減防。'):''
  const brief=rules+(info?.observedOnly?'本招只帶入倍率，不加等級成長。截圖總傷害不直接套用。':'')+prompt+(rows.length?'':hint)+missing
  if(!rows.length)return brief?'<small>'+brief+'</small>':''
  if(m.mode==='圖 5 參照'||isRuin(x.n)||isSoul(x.n)||charged(x.n))return ''
@@ -629,7 +651,7 @@ const families38=`荊軻現匕 荊軻·影絕
 傾河 傾河·卷浪
 珠雨 珠雨·飛流
 善惡斷·黑 善惡斷·伶音 善惡斷·白
-乾坤一擲 乾坤一擲·刃 乾坤一擲·金
+乾坤一擲 乾坤一擲·刃 乾坤一擲·金 乾坤一擲·鴆 乾坤一擲·羽
 打狗棍 打狗棍·絆 打狗棍·戳
 金剛通臂 金剛通臂·匡世
 鐵山靠 鐵山靠·止隱

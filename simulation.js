@@ -376,7 +376,8 @@ function levelKey(n){
  const family=skillFamily(n)
  // 善惡斷舊存檔的共用等級以白分支為鍵，保留既有值。
  // 天魔嘯原先只收錄希聲，沿用既有存檔的等級。
- const saved=family==='天魔嘯'?'天魔嘯·希聲':family==='善惡斷·黑'?'善惡斷·白':family
+ // 鳴梟指沿用原有唳天分支的等級。
+ const saved=family==='鳴梟指'?'鳴梟指·唳天':family==='天魔嘯'?'天魔嘯·希聲':family==='善惡斷·黑'?'善惡斷·白':family
  return 'lv:'+d.hero.job+':'+saved
 }
 function unified63(){return d.hero.skillLevels['lv:all:base']}
@@ -537,6 +538,8 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  normal*=(1+neck/100)*(1+woodBonus(a,m)/100)*north
  // 每次只試算選定的傷害欄位。命中次數按同一目標計算。
  const card=window.showSuiyuanAtlas?.baiRecord?.(m.name)
+ const bonus=card?.monsterBonus
+ if(pve&&bonus&&m.rate===bonus.rate&&m.elem===bonus.rate)normal*=1+bonus.pct/100
  if(card?.guaranteedCrit)c=1
  const hits=card?.falloff?Math.min(m.hits,1)+.5*cap(m.hits-1)+.1*Math.max(0,m.hits-2):m.hits
  let crit=normal*Math.max(1,(a['會心傷害%']-f(t,'會心防禦%'))/100),avg=h*(normal+(crit-normal)*c)*hits
