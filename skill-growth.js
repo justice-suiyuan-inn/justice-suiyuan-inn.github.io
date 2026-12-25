@@ -13,6 +13,8 @@ const skillGrowth=(()=>{
  const nonDamage=new Set(['夢隱','無盡·閃','影攝魂·遁','花繁凌波','長歌獻君','流風輕雲','狂發一怒','其餘傷害'])
  function estimate(a,m,z,level){
   if(!active(z)||!m.name||nonDamage.has(m.name)||m.mode==='圖 5 參照'||m.flat||!(m.rate>0))return null
+  const bai=window.showSuiyuanAtlas?.baiRecord?.(m.name)
+  if(bai?.observedOnly)return null
   const mean=(a.最小攻擊+a.最大攻擊)/2
   const attack=z.面板校正===revised?Math.floor(mean):mean
   const atkRate=m.rate/100,elemRate=(m.elem||0)/100
@@ -20,7 +22,7 @@ const skillGrowth=(()=>{
   const elemental=elementValue*elemRate
   const companion=sharedSkills.群俠.includes(m.name)
   // 只對已核對的百家傷害使用群俠的修正值。心鋒持續攻擊在 54 級差 1 點。
-  const sharedBase=companion||!!window.showSuiyuanAtlas?.baiRecord?.(m.name)?.parts.length
+  const sharedBase=companion||!!bai?.parts.length
   const levelBase=lv=>sharedBase&&z.面板校正===revised?81.6*lv-300.62:base(lv,z)
   const value=lv=>(attack+levelBase(lv))*atkRate
   const physical=value(level),panel=display(physical+elemental,z)

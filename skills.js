@@ -56,6 +56,7 @@ function sync(){
  if(['技能名錄','已對照檔案','有數值紀錄','數值待核','爆發','控制','位移','解控','減傷','護盾','召喚','武蘊','分支','舊版','待核'].includes(filter))valid=valid.filter(x=>catalogueRows.includes(x));
  valid=[...new Set(valid.map(index41).filter(Boolean))]
  const exactBai=Object.keys(skillCatalogue.百家).find(n=>n===term&&baiVersions(n))
+ if(!key&&term==='希聲')key=lookup('百家','天魔嘯·希聲')?.k
  if(!key&&term==='伶音')key=lookup('百家','善惡斷·伶音')?.k
  if(exactBai&&!key)key=lookup('百家',term==='善惡斷'?baiBase(term):exactBai)?.k
  if(!key&&['影絕','荊軻·影絕','911620'].includes(term)){

@@ -375,7 +375,9 @@ function skillFamily(n){
 function levelKey(n){
  const family=skillFamily(n)
  // 善惡斷舊存檔的共用等級以白分支為鍵，保留既有值。
- return 'lv:'+d.hero.job+':'+(family==='善惡斷·黑'?'善惡斷·白':family)
+ // 天魔嘯原先只收錄希聲，沿用既有存檔的等級。
+ const saved=family==='天魔嘯'?'天魔嘯·希聲':family==='善惡斷·黑'?'善惡斷·白':family
+ return 'lv:'+d.hero.job+':'+saved
 }
 function unified63(){return d.hero.skillLevels['lv:all:base']}
 function skillLevel(n){return base63(n)+craftLevel63(n)}
@@ -441,7 +443,7 @@ function levelPicker(n,m){
  if(!n)return ''
  const lv=skillLevel(n),family=skillFamily(n),dagger=d.hero.job==='碎夢'&&isDagger(n)
  const bai=window.showSuiyuanAtlas?.baiRecord?.(n)
- const note=bai?.onlyLevel?'百家初傳 · 僅有 '+bai.onlyLevel+' 級紀錄。':bai?(bai.parts.length&&skillGrowth.active(d.calc)?'切到「數」可看各段成長。木樁只計選用的倍率。':'百家初傳 · 54 → 55 級截圖對照。'):skillGrowth.active(d.calc)?(family!==n?'與'+esc(family)+'共用等級 · ':'')+'依有效等級與攻擊係數推估，特殊效果另計。':n==='荊軻·影絕'?'與荊軻現匕共用等級 · 53、60 級有截圖，固定項待補':dagger?(lv===53||lv===54?'53 → 54 級實測 +224':'超出 53～54 級，沿用每級 +224 線性推估'):(family!==n?'與'+esc(family)+'共用 · ':'')+'缺逐級原值，沿用原倍率與參考數值'
+ const note=bai?.observedOnly?'54 → 55 級僅供截圖對照。木樁只計選用倍率，不加等級成長。':bai?.onlyLevel?'百家初傳 · 僅有 '+bai.onlyLevel+' 級紀錄。':bai?(bai.parts.length&&skillGrowth.active(d.calc)?'切到「數」可看各段成長。木樁只計選用的倍率。':'百家初傳 · 54 → 55 級截圖對照。'):skillGrowth.active(d.calc)?(family!==n?'與'+esc(family)+'共用等級 · ':'')+'依有效等級與攻擊係數推估，特殊效果另計。':n==='荊軻·影絕'?'與荊軻現匕共用等級 · 53、60 級有截圖，固定項待補':dagger?(lv===53||lv===54?'53 → 54 級實測 +224':'超出 53～54 級，沿用每級 +224 線性推估'):(family!==n?'與'+esc(family)+'共用 · ':'')+'缺逐級原值，沿用原倍率與參考數值'
  const bonus=craftLevel63(n),base=base63(n)
  const extra=bonus?'<strong class="up63">'+base+' ＋ 打造 '+bonus+' ＝ '+lv+' 級</strong>':''
  if(unified63())return '<div class="skillLevel"><span>'+esc(n)+' · '+lv+' 級</span>'+extra+'<small>'+note+'</small>'+(tab!==5&&window.showSuiyuanAtlas.has(d.hero.job,n)?'<button type="button" data-guide-name="'+esc(n)+'">查圖鑑</button>':'')+'</div>'+growth62(n,lv,m)

@@ -98,6 +98,25 @@ function skillNumbers(x,compact=false){
 }
 // 百家「數」以截圖欄位為準。只有同時記錄傷害與倍率時才提供切換。
 const baiCards={
+ 天魔嘯:{
+  shot:'1099～1101',motto:'困魔嘯天，此恨難絕',cd:25,tags:'持續 強控 霸體 驅散',range:'半徑為6的圓形',shape:'circle46',
+  intro:['咆哮對周圍造成持續傷害，持續施加減速、封脈效果。技能期間獲得霸體。',['破膽','每一擊驅散敵人 1 個有利效果。'],['終結一擊','使敵人暈眩。技能結束時自身也會力竭暈眩。']],
+  observedOnly:true,rateSource:'960385、962516（兩組係數相同）',damageSlots:[0,3],
+  damage:[['持續每擊總傷害','雷',158992,159149,385,385],['最終一擊傷害','雷',104480,104584,253,253]],
+  rows:[['每擊減速效果','40%，持續2秒'],['每擊封脈效果','2秒'],['最終一擊造成暈眩','1秒'],['自身暈眩時間','0.75秒']]
+ },
+ '天魔嘯·希聲':{
+  shot:'1102～1105',motto:'天魔餘嘯，萬籟俱寂',cd:55,tags:'爆發 霸體',
+  intro:['解除控制狀態和負面效果，獲得霸體並咆哮，對周圍造成持續傷害。自身氣血比例較高時，會力竭虛弱。',['嘯聲回轉','期間自身氣血不會低於一定比例。觸發最低氣血效果或自身重傷瀕危時，對極大範圍內的敵人造成巨額傷害。最低氣血效果觸發後，240 秒內無法再次觸發。'],['嘯聲恐懼','每擊施加 1 層恐懼，每層使目標受到的天魔嘯·希聲傷害提高 7.5%，最多 10 層。與其他玩家施加的恐懼共同疊加。']],
+  observedOnly:true,rateSource:'960924',damageSlots:[0,1,3],
+  damage:[['持續每擊總傷害','雷',158992,159149,385,385],['最終一擊傷害','雷',104480,104584,253,253],['重傷瀕危傷害','雷',136279,136413,330,330]],
+  rows:[['自身虛弱時間','2秒'],['嘯聲恐懼額外傷害','7.5%／層，最多10層'],['天魔嘯·回轉','持續20秒'],['回轉最低氣血比例','35%'],['最低氣血效果冷卻時間','240秒']]
+ },
+ 打虎一式:{
+  shot:'1124～1125',motto:'有心無畏，誅心之虎',cd:30,tags:'單體 強化 嘲諷',range:'自身',shape:'circle46',
+  intro:['提高自身對怪物造成的傷害（怪物克制包含首領克制和建築克制），同時增加自身受到的怪物傷害，大幅提高仇恨。','效果可被驅散。',['共用冷卻時間','蜜語含香、善惡斷·伶音、醉攬月、雲影濯香、流月無痕。']],
+  rows:[['對怪物傷害增加','12%'],['受到怪物傷害增加','5%'],['仇恨增加','150%'],['效果持續時間','15秒']]
+ },
  凜月如鉤:{
   shot:'1092～1094',motto:'月冷十冬，刀碎一夢',cd:18,tags:'爆發 蓄力 驅散',range:'長13寬4的矩形',shape:'rect51',
   intro:['以拔刀架勢蓄力，依蓄力時間恢復戰鬥資源。隨後打出氣刃，造成傷害並擊退敵人。蓄力越久，氣刃威力越大。',['碎空','蓄力越久，可驅散的敵方增益越多。氣刃飛行時可以摧毀其他子彈。']],
@@ -195,14 +214,16 @@ function baiEffect([,a,b,prefix='']){
 for(const [name,c] of Object.entries(baiCards)){
  c.grade='初傳'
  c.ranks=[]
- c.parts=c.formulaId?c.damage.map(([label,element,,,,p])=>({element,p,q:p,order:0,desc:label+' · 攻擊 '+p+'% ／ '+element+' '+p+'%'})):[]
+ c.rates=c.damage?c.damage.map(([label,element,,,,p])=>({element,p,q:p,order:0,desc:label+' · 攻擊 '+p+'% ／ '+element+' '+p+'%'})):[]
+ // 倍率可單獨選用。只有兩級都驗算吻合的分段才開啟等級成長。
+ c.parts=c.formulaId?c.rates:[]
  c.source=c.onlyLevel?'台服初傳 · '+c.onlyLevel+' 級截圖':'台服初傳 · 54 級與 55 級預覽'
  c.hasSamples=c.rows.some(row=>row[2]!==undefined)
  const effects=c.rows.map(row=>row[0]+' '+baiEffect(row))
  if(c.effectNote)effects.push(c.effectNote)
  const hits=(c.damage||[]).map(([k,type,a,b,r])=>k+' '+a+' → '+b+'（+'+(b-a)+'）外功'+type+'傷害（'+r+'%）')
  skillNotes[name]=[c.tags,c.intro[0],c.intro.slice(1).map(v=>Array.isArray(v)?v.join(' · '):v).join(' '),'',[]]
- skillRecords[name]={bai:true,ids:[],shot:c.shot,sample:c.onlyLevel?'僅記錄 '+c.onlyLevel+' 級，未推算其他等級。':c.parts.length?'係數表 '+c.formulaId+' · '+c.parts.map(r=>r.element+' '+r.p+'%').join('、')+'。同角色推算面板代入修正版，54、55 級各段皆吻合。':c.hasSamples?'僅記錄 54、55 級的變化，未套用傷害公式。':'54 → 55 級各欄顯示值未變。',stat:c.source+' · 冷卻 '+c.cd+' 秒 · '+[...hits,...effects,c.range].join('、')}
+ skillRecords[name]={bai:true,ids:[],shot:c.shot,sample:c.observedOnly?'倍率符合係數表 '+c.rateSource+'。截圖增量與 81.6 × 攻擊係數不符，僅記錄 54、55 級。':c.onlyLevel?'僅記錄 '+c.onlyLevel+' 級，未推算其他等級。':c.parts.length?'係數表 '+c.formulaId+' · '+c.parts.map(r=>r.element+' '+r.p+'%').join('、')+'。同角色推算面板代入修正版，54、55 級各段皆吻合。':c.hasSamples?'僅記錄 54、55 級的變化，未套用傷害公式。':'54 → 55 級各欄顯示值未變。',stat:c.source+' · 冷卻 '+c.cd+' 秒 · '+[...hits,...effects,c.range].filter(Boolean).join('、')}
  skillSources[name]=['台服百家技能','']
 }
 function baiFigures(name,c,lv,ratio,line){
@@ -221,6 +242,11 @@ function baiFigures(name,c,lv,ratio,line){
  if(!c.damage)return note+(c.hasSamples?'':'<small>54 → 55 級 · 各欄顯示增量均為 0</small>')+combine([])
  if(ratio)return '<small>54、55 級顯示倍率相同</small>'+combine(c.damage.map(([k,,,,r])=>line(k,r+'%傷害倍率')))+note
  const pair=(a,b)=>a+' → '+b+'（+'+(b-a)+'）'
+ if(c.observedOnly){
+  const observed=c.damage.map(([label,type,a,b])=>line(label+' · '+type,pair(a,b)))
+  return '<small>截圖對照 · 54 → 55 級（增量）</small>'+combine(observed)+
+   '<small>截圖增量約為通用公式的一半，未推算其他等級。</small>'
+ }
  const sample=c.damage.map(([label,type,a,b],i)=>{
   const part=c.parts[i]
   return '<p>'+e(label)+' · '+type+'<br>'+pair(a,b)+(part?'<br>精確倍率 '+part.p+'% · 每級約 +'+Number((81.6*part.p/100).toFixed(6)):'')+'</p>'
@@ -482,7 +508,7 @@ function slotFor(x){
 }
 function optionsFor(x){
  if(borrowed(x.n))return []
- if(baiCards[x.n])return baiCards[x.n].parts
+ if(baiCards[x.n])return baiCards[x.n].rates
  if(companionCards[x.n]?.parts.length)return companionCards[x.n].parts
  const tier=tier67(x),out=[]
  for(const item of byName.get(x.n)||[]){
@@ -510,13 +536,13 @@ function optionsFor(x){
 const show=typeof createSkillPage==="function"?createSkillPage({data,e,cls,$,catalogueRows,index41,book,choice,filt,btn,byKey,skillRecords,n,lookup,title,rowNote,display,card38,tag,native67,profileHTML,sources,skillNumbers,tier67,table,note,mono,shots,extraGroups,kpis,sign,row67,label,Fval,unlocked,slotFor}):{}
 show.picker=(m,p)=>{
  const x=lookup(d.hero.job,m.name);if(!x?.cat)return ''
- if(baiCards[m.name]&&!baiCards[m.name].parts.length)return ''
+ if(baiCards[m.name]&&!baiCards[m.name].rates.length)return ''
  const foreign=x.cat!==d.hero.job&&!extraGroups[x.cat]
  const rows=optionsFor(x)
  const prompt=x.src==='語音'?'語音名稱待核。':''
  const hint=foreign?'沿用'+e(d.hero.job)+'面板模擬'+e(x.cat)+'招式。':''
  const missing=!m.rate&&!m.elem&&!m.flat&&!dreamForm(m.name)?(rows.length?'尚未帶入倍率，請選擇下方資料庫欄位或手填。':'未確認傷害公式，新配置預設為 0，可手填。'):''
- const brief=prompt+(rows.length?'':hint)+missing
+ const brief=(baiCards[m.name]?.observedOnly?'本招只帶入倍率，不加等級成長。截圖總傷害不直接套用。':'')+prompt+(rows.length?'':hint)+missing
  if(!rows.length)return brief?'<small>'+brief+'</small>':''
  if(m.mode==='圖 5 參照'||isRuin(x.n)||isSoul(x.n)||charged(x.n))return ''
  return (foreign?'<small>'+hint+'</small>':'')+'<details '+(!m.rate&&!m.elem?'open ':'')+'class="dbPanel" id="db'+p.replaceAll('.','')+'"><summary>資料庫倍率 · '+rows.length+' 筆可選</summary><small>'+brief+'每次只帶入一個說明欄的攻擊及元素倍率，保留固定傷害和段數。查表值未補齊，效果、治療與分段欄不代表整招傷害。</small><label>倍率欄位<select aria-label="資料庫倍率">'+rows.map((o,i)=>choice(i,o.desc,false)).join('')+'</select></label><button type="button" data-dbapply="'+p+'">帶入所選倍率</button></details>'
@@ -875,7 +901,7 @@ document.addEventListener('click',ev=>{
 
 show.growthRows=n=>{
  const x=lookup(d.hero.job,n)
- if(!x||x.trait||borrowed(n))return []
+ if(!x||x.trait||borrowed(n)||baiCards[n]?.observedOnly)return []
  return optionsFor(x).filter(r=>r.p>0&&Number.isFinite(r.q))
 }
 show.elementOf=m=>{
