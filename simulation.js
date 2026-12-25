@@ -383,7 +383,7 @@ function levelKey(n){
 }
 function unified63(){return d.hero.skillLevels['lv:all:base']}
 function skillLevel(n){return base63(n)+craftLevel63(n)}
-function base63(n){if(n==='千機馭器')return d.hero.skillLevels[levelKey(n)]??1
+function base63(n){if(n==='千機馭器'||n==='千機馭器·迅')return d.hero.skillLevels[levelKey(n)]??1
  return unified63()??d.hero.skillLevels[levelKey(n)]??(window.showSuiyuanAtlas?.baiRecord?.(baiBase(n))||window.showSuiyuanAtlas?.baiRecord?.(n)?54:window.showSuiyuanAtlas?.companionLevel?.(n))??ult53[n]?.refLevel??(ult53[n]||n==='追魂'||borrowed(n)&&study54[n]?54:53)}
 
 

@@ -60,6 +60,7 @@ const combat=(()=>{
       effect('劍舞與雙蝶齊飛','按當前階段選一項。雙蝶齊飛限比武大會，無敵與解控不換算為減傷。',0,known?[['劍舞期間',{'傷害減免%':35}],['雙蝶齊飛結束後霸體',{'傷害減免%':35}],['雙蝶齊飛冷卻期間',{'傷害減免%':3}]]:{},{off59:true,unknownLevel:!known})
       break
      }
+     case '千機馭器·迅':
      case '千機馭器':{
       const known=[1,2].includes(skillLevel(S))
       effect('千機玄甲','玄甲狀態期間，仍可被擊落。非副本延長時間未列。',15,known?{'傷害減免%':25}:{},{off59:true,unknownLevel:!known})
