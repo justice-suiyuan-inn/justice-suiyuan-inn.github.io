@@ -14,6 +14,7 @@ const skillGrowth=(()=>{
  // 由初傳面板反推的等效基值，只使用有截圖的兩級。
  const useSamples=(bai,z,lv)=>z.面板校正===revised&&Number.isFinite(bai?.sampleBases?.[lv])
  function estimate(a,m,z,level){
+  if(m.name==='剎那'&&borrowed(m.name))return null
   if(!active(z)||!m.name||nonDamage.has(m.name)||m.mode==='圖 5 參照'||m.flat||!(m.rate>0))return null
   const bai=window.showSuiyuanAtlas?.baiRecord?.(m.name)
   if(bai?.heldRate&&bai.heldRate===m.rate||bai?.observedOnly||bai?.sampleBases&&!useSamples(bai,z,level))return null
@@ -42,6 +43,7 @@ const skillGrowth=(()=>{
    '<div>下級預估 · '+(x.level+1)+' 級<b>'+x.next+'（+'+gain+'）</b></div><small>'+x.model+' · '+warning+'實際增量受取整影響。</small>'
  }
  function info(n,lv,m){
+  if(n==='剎那'&&borrowed(n))return '<small>潛學剎那僅核對 54、55 級截圖，試算未加等級基值。</small>'
   if(!active(d.calc))return ''
   const reference=m?.mode==='圖 5 參照'
   const candidate=m&&!reference?m:dbMove(n,0,true)

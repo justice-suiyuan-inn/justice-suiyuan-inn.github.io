@@ -109,7 +109,7 @@ function arrangeSkills(x){
  h.blades=Number.isInteger(h.blades)&&h.blades>=0&&h.blades<=5?h.blades:5
  for(const m of [...old,...h.reserve,x.duel])if(m&&studyOwners.has(m.name)){
   const cross=borrowed(m.name,h.job)
-  if(cross&&(m.studyMode!=='潛學'||(['蔽日','攝神追命','飛鯊','立闕為牢'].includes(m.name)&&!m.rate&&!m.elem&&!m.flat&&!m.ref)))Object.assign(m,studyDefaults(m.name),{interval:0,file56:true})
+  if(cross&&(m.studyMode!=='潛學'||(['蔽日','攝神追命','飛鯊','立闕為牢','剎那'].includes(m.name)&&!m.rate&&!m.elem&&!m.flat&&!m.ref)))Object.assign(m,studyDefaults(m.name),{interval:0,file56:true})
   if(!cross&&m.studyMode==='潛學')Object.assign(m,move(m.name,m.count),{rate:0,elem:0,interval:0},m.name==='立闕為牢'?gateDefaults():{})
  }
  for(const m of [...old,...h.reserve,x.duel])if(m&&ult53[m.name]&&m.rate===100&&m.elem===100&&!m.flat&&!m.ref&&m.hits===1&&!x.manual?.['m:'+m.name])Object.assign(m,ultParams(m.name))
@@ -431,7 +431,7 @@ document.addEventListener('change',ev=>{
 function growth62(n,lv,m){
  if(window.showSuiyuanAtlas?.baiRecord?.(n)&&!m)return ''
  const family=skillFamily(n),rec=files53[n]||files53[family]
- const k=nativeGate(n)?923500:studyOwners.has(n)&&borrowed(n)!==!!study54[n]?null:rec?.[0]||(d.hero.job==='碎夢'?n==='碎影'?'911000':null:null)
+ const k=n==='剎那'?(borrowed(n)?null:911080):nativeGate(n)?923500:studyOwners.has(n)&&borrowed(n)!==!!study54[n]?null:rec?.[0]||(d.hero.job==='碎夢'?n==='碎影'?'911000':null:null)
  const formulas=k?increments62(k,window.showSuiyuanAtlas.native67(n)):''
  let result='<div data-level-growth>'+skillGrowth.info(n,lv,m)+'</div>'
  if(!skillGrowth.active(d.calc)&&d.hero.job==='碎夢'&&isDagger(n)){

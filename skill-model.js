@@ -1071,7 +1071,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const icon=(a,y)=>sojPics.skill(y)||art93('技能',a,job)||'<span>'+e(a.split('·').at(-1)[0])+'</span>'
  const isStudy=borrowed(n),shared=study54[n],nativePage=baiCards[n]||companionCards[n]||(nativeGate(n)?gate57:ult53[n]||(job==='碎夢'||ultimateOwners.has(n))&&pages43[n])
  const family=isStudy?[]:(baiVersions(n)||families38.find(f=>f.includes(n))||[]).map(a=>lookup(job,a)).filter(y=>y?.cat&&y.cat===job)
- const page43=isStudy?{...(shared||{}),study:true,grade:'初傳',refLevel:shared?54:lv,shape:shared?.shape||'circle46',motto:shared?.motto||nativePage?.motto||'',tags:shared?.tags||nativePage?.tags||'',ranks:[],intro:shared?.intro||nativePage?.intro||[x?.profile?.[1]||x?.a||'介紹待補。'],source:shared?'潛學初傳・54級，與本家數值分開。':'潛學數值待補。'}:nativePage
+ const page43=isStudy?{...(shared||{}),study:true,grade:'初傳',refLevel:shared?54:lv,shape:shared?.shape||'circle46',motto:shared?.motto||nativePage?.motto||'',tags:shared?.tags||nativePage?.tags||'',ranks:[],intro:shared?.intro||nativePage?.intro||[x?.profile?.[1]||x?.a||'介紹待補。'],source:shared?.sample||(shared?'潛學初傳・54級，與本家數值分開。':'潛學數值待補。')}:nativePage
  const cd=page43?page43.cd:n==='入夢之光'?'14.55':shadow?'7.76':({'無盡·絕':'0','無盡·閃':'0.2'}[n]||r.stat?.match(/冷卻\s*([\d.]+)\s*秒/)?.[1]||shots[n]?.[1].match(/^([\d.]+) 秒冷卻/)?.[1])
  const intro=n==='一夢千一'?'觸發千一時提高外功攻擊與元素攻擊。斬滅是強化版的一夢千一，無須另外裝配。':spec?.desc?.split('｜')[1]|| (shadow?'向前方斬擊，造成範圍傷害並附帶重創和流血效果。':x?.profile?.[1]||x?.a||(n==='普通攻擊'?'使用目前流派的基本攻擊。':'尚無技能說明。'))
  const line=(k,v)=>'<div class="s38row"><span>'+e(k)+'</span><span>'+gold38(v)+'</span></div>'
@@ -1087,6 +1087,10 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
   }
   if(page43.study){
    if(!shared)return '<small>尚無潛學倍率，不套用本家數值。</small>'
+   if(shared.sample){
+    if(![54,55].includes(lv))return '<small>此等級待補，僅有 54、55 級截圖。</small>'
+    return line('傷害',ratio?'180%傷害倍率':(lv===54?'27129':'27276')+'外功金傷害')+shared.rows.slice(1).map(([k,v])=>line(k,v)).join('')+'<small>截圖對照值，非目前角色試算。</small>'
+   }
    const stats=!ratio&&studyRates(n).length?total():null
    return shared.rows.map(([label,value,rate,suffix=''])=>line(label,!rate?value:(ratio?rate+'%傷害倍率':fmt(skillParts(stats,{name:n,rate,elem:rate,flat:0}).panel)+'傷害')+suffix)).join('')+(stats?'<small>按目前面板估算，攻擊與元素暫用同一倍率。</small>':'')
   }
@@ -1238,6 +1242,7 @@ show.growthRows=n=>{
  return optionsFor(x).filter(r=>r.p>0&&Number.isFinite(r.q))
 }
 show.elementOf=m=>{
+ if(borrowed(m.name)&&study54[m.name]?.element)return study54[m.name].element
  if(ult53[m.name]?.element)return ult53[m.name].element
  const x=lookup(d.hero.job,m.name)
  if(x&&!borrowed(m.name)){
