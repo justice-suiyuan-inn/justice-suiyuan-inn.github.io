@@ -14,7 +14,7 @@ function enemyLoadout(t){
 function duelChoices(group){
  const entries=split(book[group])
  if(group!=='江湖與百家')return entries
- return unique([...entries,...sharedSkills.百家.filter(n=>window.showSuiyuanAtlas.baiRecord(n))])
+ return unique([...entries,...sharedSkills.百家.filter(n=>window.showSuiyuanAtlas.baiRecord(n))]).filter(n=>!window.showSuiyuanAtlas.baiRecord(n)?.release)
 }
 function duelForm(){
  let carry=d.group==='攜帶技能',hidden=d.hero.job==='碎夢'&&['夢隱','無盡·閃'].includes(d.duel.name)

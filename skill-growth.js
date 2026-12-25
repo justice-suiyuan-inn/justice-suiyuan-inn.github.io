@@ -16,7 +16,7 @@ const skillGrowth=(()=>{
  function estimate(a,m,z,level){
   if(!active(z)||!m.name||nonDamage.has(m.name)||m.mode==='圖 5 參照'||m.flat||!(m.rate>0))return null
   const bai=window.showSuiyuanAtlas?.baiRecord?.(m.name)
-  if(bai?.observedOnly||bai?.sampleBases&&!useSamples(bai,z,level))return null
+  if(bai?.heldRate&&bai.heldRate===m.rate||bai?.observedOnly||bai?.sampleBases&&!useSamples(bai,z,level))return null
   const mean=(a.最小攻擊+a.最大攻擊)/2
   const attack=z.面板校正===revised?Math.floor(mean):mean
   const atkRate=m.rate/100,elemRate=(m.elem||0)/100

@@ -286,6 +286,7 @@ for(const n of ['珠落玉盤','五氣朝元','有悔刀法'])skillCatalogue.百
 for(const n of ['酣飲忘塵·獨醒','荒旋風·鐵颶'])skillCatalogue.百家[n]='介紹'
 for(const n of ['風雪載途·同歸','善惡斷·白'])skillCatalogue.百家[n]='介紹'
 for(const n of ['換生訣','鐵山靠'])skillCatalogue.百家[n]='介紹'
+for(const n of ['鐵山靠·木曜','鐵山靠·三戈'])skillCatalogue.百家[n]='介紹'
 const baiFamilies=new Map()
 for(const n of Object.keys(skillCatalogue.百家)){
  const root=n.split('·')[0]
@@ -294,7 +295,8 @@ for(const n of Object.keys(skillCatalogue.百家)){
 }
 for(const [root,items] of baiFamilies){
  if(items.length<2){baiFamilies.delete(root);continue}
- if(root==='善惡斷')items.splice(0,items.length,'善惡斷·黑','善惡斷·伶音','善惡斷·白')
+ if(root==='鐵山靠')items.splice(0,items.length,'鐵山靠','鐵山靠·木曜','鐵山靠·止隱','鐵山靠·三戈')
+ else if(root==='善惡斷')items.splice(0,items.length,'善惡斷·黑','善惡斷·伶音','善惡斷·白')
  else if(root==='乾坤一擲')items.sort((a,b)=>throwBranches.indexOf(a)-throwBranches.indexOf(b))
  else items.sort((a,b)=>Number(b===root)-Number(a===root)||a.localeCompare(b,'zh-TW'))
 }
