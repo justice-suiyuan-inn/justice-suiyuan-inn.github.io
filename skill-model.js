@@ -97,6 +97,15 @@ function skillNumbers(x,compact=false){
  return body?'<div class="atData">'+body+'</div>':''
 }
 const companionCards={
+ 流月無痕:{
+  grade:'絕塵',shot:'54級對照',cd:35,tags:'群體 無敵 位移',intro:skillNotes.流月無痕.slice(1,2),ranks:[],
+  rows:[['暗器傷害','66%傷害倍率，共6次'],['減傷效果','35%／0.4秒'],['無敵持續時間','1.6秒'],['施放時移速增加','100%／1.5秒'],['首領克制提升','2.5%＋556／40秒'],['閃身周圍傷害','92%傷害倍率'],['閃身後減傷效果','40%／3秒'],['閃身回復效果','2000點氣血'],['對怪物傷害提升','300%'],['對霸體玩家傷害提升','50%'],['多人重複命中玩家目標時','傷害大幅降低']]
+ },
+ 碧雲問笛:{
+  grade:'登峰',shot:'54級對照',cd:35,tags:'群體 霸體 治療 輔助',intro:skillNotes.碧雲問笛.slice(1,3),
+  rows:[['吹奏總傷害','826%傷害倍率'],['吹奏總治療','230741氣血值'],['風捲減速','35%，持續時間較短'],['回音笛初始傷害','147%傷害倍率'],['自身減傷','25%'],['自身移動速度增加','20%']],
+  ranks:[['神行','根據身法提升技能傷害和治療','約4%到7%'],['旋曲','每次治療提升友方內外功','3%']]
+ },
  孤刀斬影:{
   shot:'0991～0994',motto:'月影無所追，霜刀鋒前明。',cd:20,tags:'爆發',
   intro:['朝目標投刀，造成3道斬擊與1次收尾傷害，期間不可選中。',['碎魄','技能無法會心，每點會心均會轉化為釋放孤刀斬影的技能增強值。'],['馭刃','釋放時若有4個及以上的流派技能處於冷卻狀態，將短暫蓄力後釋放孤刀斬影，造成更高傷害。流派技能若替換為江湖技能，預設為冷卻狀態。']],
@@ -234,7 +243,44 @@ const companionCards={
   ranks:[['摧破','依力量／氣海提升技能傷害','約4%到7%'],['斷惡','終結重拳傷害提高','25%'],['重巒','釋放後會心提高','120點',[['持續時間','30秒']]],['春溪','釋放期間獲得近戰傷害減免','50%'],['破鼎','釋放後爆發技能與單體技能傷害提升400點，持續30秒。無法加成普通攻擊。']]
  }
 }
+// 按傷害欄順序保存未取整的百分比。不同段、不同條件不自動相加。
+const companionRates={
+ 萌虎出擊:['火',183.6,826.2],龍馳雷淵:['雷',238.68,312.12],
+ 濯塵斬浪:['水',67.7484,67.7484,82.62],彤光飛虹:['火',40.392,146.88,183.6,220.32],
+ 雲影濯香:['木',46.2672,277.6032],流月無痕:['雷',66.096,91.8],
+ 碧雲問笛:['風',826.2,146.88],拳撼山嶽:['土',150.0012],尺斷驚濤:['水',99.72300096,674.2634724],
+ 貫破連城:['土',65.4075,192.78],輝雪寒瑛:['火',95.17824,277.6032],
+ 自在飛花:['木',73.44,220.32],素雪流輝:['木',275.4],一醉歸:['風',374.544,330.48],
+ 雲闕天流:['風',18.36],孤刀斬影:['金',102.816,205.632]
+}
+const companionSamples={
+ 蜜語含香:{0:'855'},雲影濯香:{4:'5%＋470'},流月無痕:{4:'2.5%＋564／40秒'},碧雲問笛:{1:'231307氣血值'}
+}
+function companionFigures(name,page,lv,ratio,line){
+ const calc=page.parts.length&&skillGrowth.active(d.calc)&&!ratio
+ const stats=calc?total():null
+ const header=calc?'<small>'+lv+' → '+(lv+1)+' 級 · '+page.parts[0].element+'傷害推估（增量）'+(lv<4?' · 低等級基值為負，估值不可靠':'')+'</small>':''
+ const rows=page.rows.map(([k,v],i)=>{
+  const part=page.parts.find(p=>p.index===i)
+  if(part){
+   if(!stats)return line(k,v.replace(/[0-9.]+%/,part.p+'%'))
+   const y=skillGrowth.estimate(stats,{name,rate:part.p,elem:part.q,element:part.element},d.calc,lv)
+   return line(k,v.replace(/[0-9.]+%傷害倍率/,y.panel+' → '+y.next+'（+'+(y.next-y.panel)+'）'))
+  }
+  const sample=companionSamples[name]?.[i]
+  if(sample)return line(k,lv===54?v+' → '+sample+'（55級）':lv===55?sample:'54級 '+v+'／55級 '+sample)
+  return line(k,v)
+ }).join('')
+ return header+rows+(calc?'<small>依目前面板與固定倍率估算，未計額外升階增傷。</small>':'')+(lv!==54?'<small>未換算的效果沿用54級紀錄。</small>':'')
+}
 for(const [name,c] of Object.entries(companionCards)){
+ const [element,...rates]=companionRates[name]||[]
+ c.parts=[]
+ c.rows.forEach(([label,v],index)=>{
+  if(!v.includes('%傷害倍率'))return
+  const p=rates[c.parts.length]
+  if(p)c.parts.push({index,p,q:p,element,order:0,desc:label+' · 攻擊 '+p+'% ／ '+element+' '+p+'%'})
+ })
  c.grade??='凌雲'
  c.source='54 級'+c.grade+' · 依遊戲畫面列出，升階效果分列。覺版僅特效不同。'
  skillNotes[name]=[c.tags,c.intro[0],c.intro.slice(1).map(([k,v])=>k+' · '+v).join(' '),'',[]]
@@ -296,6 +342,7 @@ function slotFor(x){
 }
 function optionsFor(x){
  if(borrowed(x.n))return []
+ if(companionCards[x.n]?.parts.length)return companionCards[x.n].parts
  const tier=tier67(x),out=[]
  for(const item of byName.get(x.n)||[]){
   if(item.cat!==x.cat)continue
@@ -529,7 +576,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const intro=n==='一夢千一'?'觸發千一時提高外功攻擊與元素攻擊。斬滅是強化版的一夢千一，無須另外裝配。':spec?.desc?.split('｜')[1]|| (shadow?'向前方斬擊，造成範圍傷害並附帶重創和流血效果。':x?.profile?.[1]||x?.a||(n==='普通攻擊'?'使用目前流派的基本攻擊。':'尚無技能說明。'))
  const line=(k,v)=>'<div class="s38row"><span>'+e(k)+'</span><span>'+gold38(v)+'</span></div>'
  function figures39(ratio){
- if(companionCards[n])return (lv===54?'':'<small>以下為54級'+page43.grade+'紀錄，未換算至目前等級。</small>')+page43.rows.map(([k,v])=>line(k,v)).join('')
+ if(companionCards[n])return companionFigures(n,page43,lv,ratio,line)
  if(page43){
   if(n==='花繁凌波'||n==='長歌獻君'||n==='狂發一怒'||n==='流風輕雲')return page43.rows.map(([k,v])=>line(k,v)).join('')
   if(ult53[n]||page43===gate57){
@@ -592,6 +639,17 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  }
  const values=spec?.stats?spec.stats.filter(z=>z[0]!=='冷卻').map(([k,v])=>line(k,v.replace(/,(?=\d{3})/g,''))).join('')+'<small>'+e(spec.note||'')+'</small>':
  [r.stat||shots[n]?.[1],r.effect||shots[n]?.[2],detail,r.sample].filter(Boolean).flatMap(t=>t.split('。').filter(Boolean)).map(t=>line('',t)).join('')||(x?.fields?.length?x.fields.map(f=>line(label(f),Fval(f,x))).join(''):'<small>尚無可核對的技能數值。</small>')
+ if(!ratio&&x?.cat==='群俠'&&skillGrowth.active(d.calc)){
+  const seen=new Set(),stats=total()
+  const parts=optionsFor(x).filter(r=>r.p>0&&Number.isFinite(r.q)).map(r=>{
+   const key=[r.desc.split(' · ').slice(0,2),r.p,r.q,r.element].join('/')
+   if(seen.has(key))return ''
+   seen.add(key)
+   const y=skillGrowth.estimate(stats,{name:n,rate:r.p,elem:r.q,element:r.element},d.calc,lv)
+   return line(r.desc.split(' · ').slice(0,2).join(' · ')+' '+r.element,y.panel+' → '+y.next+'（+'+(y.next-y.panel)+'）')
+  }).join('')
+  if(parts)return '<small>'+lv+' → '+(lv+1)+' 級 · 檔案候選分段推估，未合計</small>'+parts+values
+ }
  if(!ratio||shadow)return values
  const rows=x?.cat?optionsFor(x).filter(v=>!v.desc.startsWith('候選')&&v.order<=1&&(v.p||v.q)):[]
  const coeff=[...new Set(rows.map(v=>v.desc))].map(v=>line('',v.replace(/^\d+ · /,''))).join('')
@@ -607,7 +665,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(page43?.branchOnly?'':'<b>'+lv+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(stage?'<i class="picked64 tier'+stage.index+'">'+stage.label+'</i>'+(page43?.motto?'<small>'+e(page43.motto)+'</small>':''):page43?(page43.branchOnly?'':page43.study?'<i class="study51">初傳</i>':page43.grade?'<i class="ultimate50"'+(page43.grade==='絕塵'?' style="background:#934e9d;color:white"':'')+'>'+e(page43.grade)+'</i>':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(slotFor(x)>=0?'<button data-equip="1">'+(d.hero.skills.some(m=>equipped(m)&&m.name===n)?'已裝配':baiVersions(n)&&occupiedElsewhere(d.hero.skills,-1,n)?'切換':'裝配')+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
  '<div class="s38bar">'+(cd?'<span>◷ '+cd+'秒</span>':'')+(spec?.desc?.split('｜')[0]||page43?.tags||tags38[n]||'').split(/[ ·]+/).filter(Boolean).map(v=>'<span>'+e(v)+'</span>').join('')+'<div>'+['簡','數'].map((v,j)=>'<button type="button" data-view38="'+j+'" aria-pressed="'+(!!j===num)+'">'+v+'</button>').join('')+'</div></div>'+
  (stage?.html||'')+(preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body">'+(stage?.reference||'')+(!stage&&native67(x)?'<small class="native67">本家 · 2 階</small>':'')+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+ (shadow?compare65(lv):'')+formula53(n)+end43:page43?simple43(page43):shared?simple43({intro:shared.intro}):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
- (num&&!companionCards[n]?'<label class="s38pct">顯示百分比數值<input type="checkbox" data-pct38 '+(percent?'checked':'')+'></label>':'')+'</div>'
+ (num&&(!companionCards[n]||companionCards[n].parts.length)?'<label class="s38pct">顯示百分比數值<input type="checkbox" data-pct38 '+(percent?'checked':'')+'></label>':'')+'</div>'
 }
 document.addEventListener('change',ev=>{
  const check=ev.target.closest('input[data-pct38]')
@@ -698,7 +756,7 @@ show.default67=n=>{
  return {rate:rows[0].p,elem:rows[0].q}
 }
 show.has=(job,name)=>name!=='普通攻擊'&&!!lookup(job,name)
-show.companionLevel=n=>companionCards[n]?54:undefined
+show.companionLevel=n=>lookup(d.hero.job,n)?.cat==='群俠'?54:undefined
 show.equippedIntro=(m,i)=>card38(m.name,i,undefined,'',numericCards.has(m.name))
 show.extra38=n=>{const x=lookup(d.hero.job,n);return x?.cat?skillNumbers(x,true):''}
 

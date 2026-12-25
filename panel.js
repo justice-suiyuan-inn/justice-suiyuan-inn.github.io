@@ -4,7 +4,7 @@ function homeFile(name){
  if(!homeFiles.has(name)){
   const script=document.createElement('script')
   const task=new Promise((resolve,reject)=>{
-   script.src=name+'.js'+(name==='home-math'?'?v=growth55':name==='home-combat'?'?v=wind54':['home-moves','home-stat-fields','home-details'].includes(name)?'?v=elem14':'')
+   script.src=name+'.js'+(name==='home-math'?'?v=heroes65':name==='home-combat'?'?v=wind54':['home-moves','home-stat-fields','home-details'].includes(name)?'?v=elem14':'')
    script.onload=()=>resolve()
    script.onerror=()=>{
     homeFiles.delete(name)

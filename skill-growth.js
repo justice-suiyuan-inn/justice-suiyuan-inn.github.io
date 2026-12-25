@@ -18,16 +18,18 @@ const skillGrowth=(()=>{
   const atkRate=m.rate/100,elemRate=(m.elem||0)/100
   const {element,elementValue}=skillElement(a,m)
   const elemental=elementValue*elemRate
-  const value=lv=>(attack+base(lv,z))*atkRate
+  const companion=sharedSkills.群俠.includes(m.name)
+  const levelBase=lv=>companion&&z.面板校正===revised?81.6*lv-300.62:base(lv,z)
+  const value=lv=>(attack+levelBase(lv))*atkRate
   const physical=value(level),panel=display(physical+elemental,z)
   const next=display(value(level+1)+elemental,z)
-  return {growth:true,level,attack,atkRate,elemRate,elementValue,element,base:base(level,z),
-   fixed:base(level,z)*atkRate,physical,elemental,panel,next,step:81.6*atkRate,
-   levelDelta:panel-display(value(53)+elemental,z),model:z.面板校正}
+  return {growth:true,level,attack,atkRate,elemRate,elementValue,element,base:levelBase(level),
+   fixed:levelBase(level)*atkRate,physical,elemental,panel,next,step:81.6*atkRate,
+   levelDelta:panel-display(value(53)+elemental,z),companion,model:z.面板校正}
  }
  function preview(x){
   const gain=x.next-x.panel
-  const warning=x.level<=3?'基值為負，低等級估值不可靠。':![53,54,55,60,61,62].includes(x.level)?'此等級缺少截圖驗證。':''
+  const warning=x.level<=3?'基值為負，低等級估值不可靠。':!(x.companion?[54]:[53,54,55,60,61,62]).includes(x.level)?'此等級缺少截圖驗證。':''
   return '<div>'+(x.element||'元素')+'攻擊<b>'+Number(x.elementValue.toFixed(1))+'</b></div><div>等級基值<b>'+x.base.toFixed(2)+'</b></div><div>每級理論增量<b>+'+Number(x.step.toFixed(6))+'</b></div>'+
    '<div>下級預估 · '+(x.level+1)+' 級<b>'+x.next+'（+'+gain+'）</b></div><small>'+x.model+' · '+warning+'實際增量受取整影響。</small>'
  }
