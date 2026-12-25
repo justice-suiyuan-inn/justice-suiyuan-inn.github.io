@@ -60,6 +60,18 @@ const combat=(()=>{
       effect('劍舞與雙蝶齊飛','按當前階段選一項。雙蝶齊飛限比武大會，無敵與解控不換算為減傷。',0,known?[['劍舞期間',{'傷害減免%':35}],['雙蝶齊飛結束後霸體',{'傷害減免%':35}],['雙蝶齊飛冷卻期間',{'傷害減免%':3}]]:{},{off59:true,unknownLevel:!known})
       break
      }
+     case '與子同袍':{
+      const known=[54,55].includes(skillLevel(S))
+      effect('破竹','援護之印期間，限非人型召喚物的傷害與控制。',0,known?{'非人型召喚物減傷%':70}:{},{off59:true,unknownLevel:!known});break
+     }
+     case '龍騰水嘯':{
+      const known=[54,55].includes(skillLevel(S))
+      effect('解除浮空','成功解除浮空後獲得霸體與減傷。',3.6,known?{'傷害減免%':25}:{},{off59:true,unknownLevel:!known});break
+     }
+     case '咚咚跳台':{
+      const known=[54,55].includes(skillLevel(S))
+      effect('友方彈射','友方踩中跳台，彈射約 1 秒期間獲得霸體減傷。',1,known?{'傷害減免%':25}:{},{off59:true,unknownLevel:!known});break
+     }
      case '千機馭器·迅':
      case '千機馭器':{
       const known=[1,2].includes(skillLevel(S))
@@ -319,7 +331,7 @@ const combat=(()=>{
   const b=calculate(a,data.groups)
   const active=data.groups.filter(x=>!x.reason)
   const value=(o,k)=>k==='攻擊'?(o.最小攻擊+o.最大攻擊)/2:o[k]||0
-  const rows=['攻擊',...statGroups.flatMap(r=>r[1]),'持續與群體技能減傷%','受到玩家傷害降低%','霸體或無敵敵人減傷%','受控減傷%','自身重創%'].map(k=>{
+  const rows=['攻擊',...statGroups.flatMap(r=>r[1]),'持續與群體技能減傷%','受到玩家傷害降低%','霸體或無敵敵人減傷%','受控減傷%','非人型召喚物減傷%','自身重創%'].map(k=>{
    const start=value(a,k),end=value(b,k)
    return {k,start,end,delta:end-start,changed:Math.abs(end-start)>1e-8}
   })
