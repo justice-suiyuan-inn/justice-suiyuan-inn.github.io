@@ -34,6 +34,12 @@ const combat=(()=>{
     if(d.buff.增傷&&[S,S+'·悟'].includes(d.buff.名稱.replace(/（.*?）/g,'').trim()))effect('木樁自訂增益','沿用自訂增傷，不套用平均覆蓋率',0,{'增傷%':d.buff.增傷})
     else if(S==='清泉'||S==='清泉·悟')effect('清泉·悟','副本設定的 53 級參考值',0,{'增傷%':1.2},{ref:true})
     switch(S){
+     case '奔雷震寰宇':
+     case '大風起':{
+      const known=[54,55].includes(skillLevel(S)),wind=S==='大風起'
+      effect(wind?'引風減傷':'憑雷勢',wind?'兩人協力期間生效。來自霸體或無敵敵人的條件減傷 20% 另計。':'揮刀前生效，揮刀後關閉。',0,known?{'傷害減免%':wind?35:25}:{},{...cast,off59:true,unknownLevel:!known})
+      break
+     }
      case '攬芳相攜':{
       const known=[54,55].includes(skillLevel(S))
       effect('劍舞與雙蝶齊飛','按當前階段選一項。雙蝶齊飛限比武大會，無敵與解控不換算為減傷。',0,known?[['劍舞期間',{'傷害減免%':35}],['雙蝶齊飛結束後霸體',{'傷害減免%':35}],['雙蝶齊飛冷卻期間',{'傷害減免%':3}]]:{},{off59:true,unknownLevel:!known})
