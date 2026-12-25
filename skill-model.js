@@ -1088,8 +1088,11 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
   if(page43.study){
    if(!shared)return '<small>尚無潛學倍率，不套用本家數值。</small>'
    if(shared.sample){
-    if(![54,55].includes(lv))return '<small>此等級待補，僅有 54、55 級截圖。</small>'
-    return line('傷害',ratio?'180%傷害倍率':(lv===54?'27129':'27276')+'外功金傷害')+shared.rows.slice(1).map(([k,v])=>line(k,v)).join('')+'<small>截圖對照值，非目前角色試算。</small>'
+    const known=lv===54||lv===55
+    const x=skillGrowth.estimate(total(),{name:n,rate:180,elem:180,flat:0},d.calc,lv)
+    const value=x?fmt(x.panel)+'金傷害（推估）':known?(lv===54?'27129':'27276')+'外功金傷害（截圖）':'未開啟成長估算'
+    const note=x?'依目前角色試套原版公式，均攻保留小數。下級預估 '+x.next+'（+'+(x.next-x.panel)+'）。':'成長估算已關閉。'
+    return line('傷害',ratio?(known?'180%傷害倍率':'180%（假設倍率）'):value)+(known?shared.rows.slice(1).map(([k,v])=>line(k,v)).join(''):'<small>此等級缺少截圖，固定效果待核。</small>')+'<small>'+note+'</small>'
    }
    const stats=!ratio&&studyRates(n).length?total():null
    return shared.rows.map(([label,value,rate,suffix=''])=>line(label,!rate?value:(ratio?rate+'%傷害倍率':fmt(skillParts(stats,{name:n,rate,elem:rate,flat:0}).panel)+'傷害')+suffix)).join('')+(stats?'<small>按目前面板估算，攻擊與元素暫用同一倍率。</small>':'')

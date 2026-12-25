@@ -222,7 +222,7 @@ const study54={
  剎那:{motto:'剎那，即是永恆',tags:'群體 無敵 反擊',cd:'8',range:'半徑為4的圓形',element:'金',
  intro:['向前突進環繞一圈，回到原地，將環繞的圓形範圍內的敵人全部聚攏，造成傷害和封脈。',['剎那','在這一剎那，自身處於無敵狀態並可以反擊。']],
  rows:[['傷害',null,180],['封脈時間','3秒'],['無敵時間','0.5秒'],['反擊時間','0.32～1秒']],
- sample:'碎夢潛學初傳｜截圖外功金傷害 54 級 27129 → 55 級 27276（+147）。兩級均為 180%，角色面板待核。'},
+ sample:'碎夢潛學初傳｜截圖外功金傷害 54 級 27129 → 55 級 27276（+147）。兩級均為 180%。原版反推均攻＋金攻擊為 10966.5，尚無實測面板。'},
 
  蔽日:{motto:'揮劍破日，鋒芒驚世',tags:'單體 格擋 反擊',cd:'16',range:'自身',shape:'self46',
  intro:['架起重劍，期間獲得格擋和傷害減免效果。',['看破','攜帶技能後，若【蔽日】可用，受到單人為目標的強控技能攻擊時可自動發動蔽日。',true],['劍意・蔽日','格擋結束後可追加劍意追擊，保留減免效果前衝旋斬，獲得霸體且無法被格擋。',true],['破日','成功格擋攻擊，劍意追擊可提前啟動，並強化附帶反擊和擊飛效果。',true],['霽日','架劍期間受到多人攻擊時減少技能冷卻時間。',true],['重劍技能','武器切換為重劍。',true]],
@@ -266,7 +266,7 @@ function manualKey(n){return 'm:'+(borrowed(n)?'潛學:':'')+n}
 function studyControls(m,p){
  const rows=studyRates(m.name)
  if(!rows.length)return '<small>'+(m.name==='清風垂露'?'潛學治療，不計入傷害。':'潛學數值待補，未套用本家倍率。')+'</small>'
- if(m.name==='剎那')return '<div class="tabs"><button type="button" data-study51="0" data-move51="'+p+'" aria-pressed="'+(m.rate===180&&m.elem===180&&m.hits===1)+'">傷害 180%</button></div><small>潛學初傳・54～55 級，單段攻擊與金攻擊各 180%。未計等級基值。</small>'
+ if(m.name==='剎那')return '<div class="tabs"><button type="button" data-study51="0" data-move51="'+p+'" aria-pressed="'+(m.rate===180&&m.elem===180&&m.hits===1)+'">傷害 180%</button></div><small>潛學初傳・54～55 級，單段攻擊與金攻擊各 180%。開啟成長時，此招試用原版公式。</small>'
  const note=({飛鯊:'衝撞每次計算，對怪物額外傷害未計入。',攝神追命:'易傷未自動計入。',立闕為牢:'封閉持續傷害僅適用於敵方玩家。'})[m.name]||''
  return '<div class="tabs">'+rows.map(([label,,rate,suffix],i)=>'<button type="button" data-study51="'+i+'" data-move51="'+p+'" aria-pressed="'+(m.rate===rate&&m.elem===rate&&m.hits===1)+'">'+label+' '+rate+'%'+(suffix||'')+'</button>').join('')+'</div><small>'+(nativeGate(m.name)?'滄瀾本家':'潛學初傳 54 級')+'，每次按所選單段估算，攻擊與元素暫用同一倍率。'+note+'</small>'
 }
