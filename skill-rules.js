@@ -277,6 +277,8 @@ skillCatalogue.百家.天魔嘯='介紹'
 const throwBranches=['乾坤一擲','乾坤一擲·刃','乾坤一擲·金','乾坤一擲·鴆','乾坤一擲·羽']
 for(const n of throwBranches)skillCatalogue.百家[n]='介紹'
 skillCatalogue.百家.鳴梟指='介紹'
+skillCatalogue.百家.金鐘不壞='介紹'
+skillCatalogue.百家['金鐘不壞·法身']='介紹'
 const baiFamilies=new Map()
 for(const n of Object.keys(skillCatalogue.百家)){
  const root=n.split('·')[0]
