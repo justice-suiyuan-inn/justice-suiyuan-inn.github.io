@@ -97,6 +97,13 @@ function skillNumbers(x,compact=false){
  return body?'<div class="atData">'+body+'</div>':''
 }
 const companionCards={
+ 孤刀斬影:{
+  shot:'0991～0994',motto:'月影無所追，霜刀鋒前明。',cd:20,tags:'爆發',
+  intro:['朝目標投刀，造成3道斬擊與1次收尾傷害，期間不可選中。',['碎魄','技能無法會心，每點會心均會轉化為釋放孤刀斬影的技能增強值。'],['馭刃','釋放時若有4個及以上的流派技能處於冷卻狀態，將短暫蓄力後釋放孤刀斬影，造成更高傷害。流派技能若替換為江湖技能，預設為冷卻狀態。']],
+  rows:[['每段刀光傷害','103%傷害倍率，共3段'],['收尾傷害','206%傷害倍率'],['蓄力釋放時傷害提升','30%'],['命中玩家傷害降低','50%']],
+  ranks:[['神行','根據身法提升技能傷害','約4%到7%'],['化影','斬擊後獲得隱身，持續1.5秒。「雲中夢隱」冷卻時間縮短10秒。'],['孤刃','技能釋放時，每500點會心獲得100點全技能增強，最多獲得1200點，持續25秒。'],['斬魂','對血量低於30%的目標傷害提升15%，提升效果對怪物翻倍。'],['連招','於其他技能收招時施展，視跳過的收招時間，最多縮短4秒冷卻時間。']],
+  range:'15距離內的單體目標',shape:'single43'
+ },
  一醉歸:{
   shot:'0982～0985',motto:'把酒紅塵裡，且醉且疏狂',cd:2,tags:'單體 位移',
   intro:['施展劍舞，隨後向範圍內選中目標小幅度位移，對其造成一次傷害。',['蓮花','從不同方位命中目標時施加蓮花標記。三瓣蓮花完整點亮時，獲得對目標怪物的攻擊力和傷害增加效果。'],['共用冷卻','與打虎一式、蜜語含香、善惡斷黑、伶音共用冷卻時間。']],
@@ -493,8 +500,22 @@ function words43(text){
 function simple43(page){
  return '<div class="skillText body43">'+page.intro.map(v=>typeof v==='string'?words43(v):'<div><em>'+e(v[0])+'</em>'+(v[2]?'　':'<br>')+words43(v[1])+'</div>').join('')+'</div>'+(page.tale?'<p class="body43">'+e(page.tale)+'</p>':'')
 }
-function ranks43(page){
- return page.ranks.map(([title,desc,val,more=[]],i)=>'<div class="rank43"><div><span>'+title+'</span><span>'+(['進階','化境','登峰','絕塵','凌雲'][i])+(i>=(page.unlocked??5)?'後解鎖':'（已解鎖）')+'</span></div><div><span>'+words43(desc)+'</span>'+(val?'<span>'+val+'</span>':'')+'</div>'+more.map(([k,v])=>'<div><span>'+e(k)+'</span><span>'+e(v)+'</span></div>').join('')+'</div>').join('')
+const stages64=['初傳','進階','化境','登峰','絕塵','凌雲']
+// Reuse the hero's validated preference map. Store 1–6 so the first stage survives import.
+const stageKey64=name=>'lv:rank:'+commonName(name)
+function stage64(name,x,page){
+ if(page?.study||!(x?.cat==='群俠'||x?.cat==='絕技'||ultimateOwners.has(name)||companionCards[name]||ult53[name]))return null
+ const ref=stages64.indexOf(page?.grade)
+ const value=d.hero.skillLevels[stageKey64(name)]
+ const index=value>=1&&value<=6?value-1:Math.max(0,ref)
+ const count=page?.ranks?.length||0
+ const note=!count?'尚無升階效果資料，已保留階層設定。':
+   '已解鎖 '+Math.min(index,count)+'／'+count+' 項'+(index?' · '+page.ranks.slice(0,index).map(row=>e(row[0])).join('、'):'')
+ const html='<div class="stage64"><div role="group" aria-label="'+e(name)+'技能階層">'+stages64.map((label,j)=>'<button type="button" data-stage64="'+j+'" aria-pressed="'+(index===j)+'">'+label+'</button>').join('')+'</div><small aria-live="polite">'+note+'</small></div>'
+ return {index,html,label:stages64[index],reference:ref>=0&&index!==ref?'<small class="ref64">數值與冷卻沿用'+stages64[ref]+'紀錄，僅調整升階效果的解鎖狀態。</small>':''}
+}
+function ranks43(page,limit=page.unlocked??5){
+ return page.ranks.map(([title,desc,val,more=[]],i)=>'<div class="rank43" data-locked="'+(i>=limit)+'"><div><span>'+title+'</span><span>'+(['進階','化境','登峰','絕塵','凌雲'][i])+(i>=limit?'後解鎖':'（已解鎖）')+'</span></div><div><span>'+words43(desc)+'</span>'+(val?'<span>'+val+'</span>':'')+'</div>'+more.map(([k,v])=>'<div><span>'+e(k)+'</span><span>'+e(v)+'</span></div>').join('')+'</div>').join('')
 }
 const numericCards=new Set()
 function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
@@ -577,14 +598,15 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  if(coeff)return coeff+values
  return values+'<small>'+(values.includes('%')?'已顯示已知比例，其餘數值保留原單位。':'尚無可核對的百分比，保留原數值。')+'</small>'
  }
- const extra41=page43?ranks43(page43):''
+ const stage=stage64(n,x,page43)
+ const extra41=page43?ranks43(page43,stage?.index):''
  const end43=page43?(page43.range?'<div class="range43">'+page43.range+'<i class="'+(page43.shape||(n==='百裂千擊'?'fan43':'single43'))+'"></i></div>':'')+'<small>'+(page43.source?e(page43.source):page43.ruin?'倍率與檔案吻合，冷卻時間取自53級截圖。':n==='荊軻現匕'?'倍率採檔案原值，截圖為53級。精通已計入空裝面板。':'倍率優先採用檔案，固定傷害值取自53級截圖。')+'</small>':''
  const figures=num?[false,true].map(v=>'<div data-ratio39="'+v+'" '+(v===percent?'':'hidden')+'>'+figures39(v)+'</div>').join(''):''
  const active47=baiVersions(n)?(d.hero.skills.find(m=>equipped(m)&&samePick(n,m.name))?.name||n):isSoul(n)?(d.hero.skills.find(m=>equipped(m)&&isSoul(m.name)&&unlocked(m.name))?.name||'影攝魂'):n
  const branches=family.length>1?'<div class="s38foot"><b>技能分支</b>'+family.map(y=>'<button type="button" '+(y.n==='影攝魂·遁'&&!soulTalent(2)?'class="lock46" aria-description="武韻未解鎖，僅供預覽" ':'')+'data-var38="'+e(y.n)+'" data-active47="'+(y.n===active47)+'" aria-pressed="'+(y.n===n)+'" title="'+e(y.n)+'" aria-label="'+e(y.n)+'">'+icon(y.n,y)+'</button>').join('')+'</div>':''
- return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(page43?.branchOnly?'':'<b>'+lv+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(page43?(page43.branchOnly?'':page43.study?'<i class="study51">初傳</i>':page43.grade?'<i class="ultimate50"'+(page43.grade==='絕塵'?' style="background:#934e9d;color:white"':'')+'>'+e(page43.grade)+'</i>':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(slotFor(x)>=0?'<button data-equip="1">'+(d.hero.skills.some(m=>equipped(m)&&m.name===n)?'已裝配':baiVersions(n)&&occupiedElsewhere(d.hero.skills,-1,n)?'切換':'裝配')+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
+ return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(page43?.branchOnly?'':'<b>'+lv+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(stage?'<i class="picked64 tier'+stage.index+'">'+stage.label+'</i>'+(page43?.motto?'<small>'+e(page43.motto)+'</small>':''):page43?(page43.branchOnly?'':page43.study?'<i class="study51">初傳</i>':page43.grade?'<i class="ultimate50"'+(page43.grade==='絕塵'?' style="background:#934e9d;color:white"':'')+'>'+e(page43.grade)+'</i>':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(slotFor(x)>=0?'<button data-equip="1">'+(d.hero.skills.some(m=>equipped(m)&&m.name===n)?'已裝配':baiVersions(n)&&occupiedElsewhere(d.hero.skills,-1,n)?'切換':'裝配')+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
  '<div class="s38bar">'+(cd?'<span>◷ '+cd+'秒</span>':'')+(spec?.desc?.split('｜')[0]||page43?.tags||tags38[n]||'').split(/[ ·]+/).filter(Boolean).map(v=>'<span>'+e(v)+'</span>').join('')+'<div>'+['簡','數'].map((v,j)=>'<button type="button" data-view38="'+j+'" aria-pressed="'+(!!j===num)+'">'+v+'</button>').join('')+'</div></div>'+
- (preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body">'+(native67(x)?'<small class="native67">本家 · 2 階</small>':'')+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+ (shadow?compare65(lv):'')+formula53(n)+end43:page43?simple43(page43):shared?simple43({intro:shared.intro}):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
+ (stage?.html||'')+(preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body">'+(stage?.reference||'')+(!stage&&native67(x)?'<small class="native67">本家 · 2 階</small>':'')+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+ (shadow?compare65(lv):'')+formula53(n)+end43:page43?simple43(page43):shared?simple43({intro:shared.intro}):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
  (num&&!companionCards[n]?'<label class="s38pct">顯示百分比數值<input type="checkbox" data-pct38 '+(percent?'checked':'')+'></label>':'')+'</div>'
 }
 document.addEventListener('change',ev=>{
@@ -602,6 +624,27 @@ document.addEventListener('change',ev=>{
  }
 },true)
 document.addEventListener('click',ev=>{
+ const pick=ev.target.closest('button[data-stage64]')
+ if(pick){
+  ev.preventDefault();ev.stopPropagation()
+  const name=pick.closest('.s38').dataset.name38,index=Number(pick.dataset.stage64)
+  if(!stages64[index]||pick.getAttribute('aria-pressed')==='true')return
+  d.hero.skillLevels[stageKey64(name)]=index+1
+  save()
+  for(const card of document.querySelectorAll('.s38[data-name38]')){
+   if(card.dataset.name38!==name)continue
+   const i=Number(card.dataset.slot38),num=!!card.querySelector('[data-view38="1"][aria-pressed="true"]')
+   const x=i===-1?show.variant(pick,name,num):lookup(d.hero.job,name)
+   const warn=card.querySelector('.s38warn')?.textContent||''
+   const next=document.createElement('template')
+   next.innerHTML=card38(name,i,x,warn,num)
+   const fresh=next.content.firstElementChild
+   const focus=card.contains(pick)
+   card.replaceWith(fresh)
+   if(focus)fresh.querySelector('[data-stage64="'+index+'"]')?.focus({preventScroll:true})
+  }
+  return
+ }
  const b=ev.target.closest('[data-view38],[data-var38]')
  if(!b||!b.closest('.s38'))return
  ev.preventDefault();ev.stopPropagation()

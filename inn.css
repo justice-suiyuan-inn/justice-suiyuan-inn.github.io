@@ -813,3 +813,19 @@ body:has(#combatDialog[open]){overflow:hidden}
 #nav a:focus-visible{outline:2px solid #ffda8a;outline-offset:-3px}
 @media(max-width:600px){#nav a{font-size:13px}}
 #page:empty::before{content:'正在載入資料…';display:block;padding:24px;text-align:center}
+
+/* 群俠與絕技階層 */
+.s38 .stage64{margin:10px 4% 0;container-type:inline-size}
+.s38 .stage64>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.s38 .stage64 button[data-stage64]{min-width:0;width:100%;margin:0;padding:5px 0;min-height:36px;line-height:1.4;font-family:inherit;font-size:14px;background:#122f40;color:#d8f1f6;border:1px solid #557989;border-radius:5px;white-space:nowrap}
+.s38 .stage64 button[data-stage64][aria-pressed=true]{background:#ffe2a4;color:#342715;border-color:#fff0c6;font-weight:700;box-shadow:0 0 9px #ffd58433}
+.s38 .stage64 button:focus-visible{outline:2px solid white;outline-offset:1px}
+.s38 .stage64 small{margin-top:6px;color:#cce3eb}
+.s38 .s38head i.picked64{background:#366d80}
+.s38 .s38head i.tier4{background:#934e9d}
+.s38 .s38head i.tier5{background:#995d20}
+.s38 .stage64~.s38body .rank43[data-locked=true]>div:first-child{background:#263b4b;color:#c1cdd5}
+.s38 .stage64~.s38body .rank43[data-locked=true]>div:first-child span:before{color:#91a9b6}
+.s38 .stage64~.s38body .rank43[data-locked=true]{color:#bdcdd6}
+.s38 .s38body small.ref64{color:#ffe0a1;margin-bottom:6px}
+@container (max-width:265px){.s38 .stage64>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
