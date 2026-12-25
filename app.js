@@ -36,9 +36,10 @@ function render(preserve=true){
  let opened=preserve?[...document.querySelectorAll('details[open]')].map(x=>x.id):[]
  ensureDuel()
  if(tab===5||tab===6){renderPage();return}
- $('page').innerHTML=renderPage()+types.slice(0,3).concat('技能').map(t=>dl(t+'庫',t==='技能'?[...split(book[d.hero.job]),...listOf(t)]:listOf(t))).join('')
- if(tab===0){const v=$('skyView');v.scrollLeft=(v.scrollWidth-v.clientWidth)/2;v.scrollTop=(v.scrollHeight-v.clientHeight)/2}
+ const listsNeeded=tab===2?['特質','內功']:tab===3?['內功']:[]
+ $('page').innerHTML=(tab===0?renderPage(opened):renderPage())+listsNeeded.map(t=>dl(t+'庫',listOf(t))).join('')
  opened.forEach(id=>{if($(id))$(id).open=true})
+ if(tab===0)centerCompass()
  for(const listState of lists){
   const nextList=document.querySelector('.choices93[data-type93="'+listState.type+'"]')
   if(!nextList||listState.pos!==nextList.dataset.pos93)continue
@@ -56,13 +57,7 @@ function chooseTab(i){if(i!==tab)return visit(i);render(false);scrollTo(0,0)}
 function resetChoice(){d.choice=Math.max(0,d.hero.skills.findIndex(equipped));d.group=d.hero.skills.some(equipped)?'攜帶技能':d.hero.job;if(!d.hero.skills.some(equipped))d.duel=move(split(book[d.hero.job])[0]);ensureDuel()}
 function update(e){
  let el=e.target,p=el.dataset.path
- if(el.id==='allLevel63'){
-  if(e.type!=='change')return
-  const val=el.value===''?null:Math.min(1e9,Math.max(1,Math.trunc(el.valueAsNumber)))
-  if(val)d.hero.skillLevels['lv:all:base']=val
-  else delete d.hero.skillLevels['lv:all:base']
-  render();save();return
- }
+ if(el.id==='allLevel63')return setAllLevels(el,e)
  if(el.dataset.count42){
   if(!el.isConnected)return
   if(e.type==='change'&&el.valueAsNumber===d.counts42[el.dataset.count42])return
@@ -86,44 +81,9 @@ function update(e){
  if(levelBox){if(e.type==='change')changeLevel(levelBox,el.valueAsNumber);return}
  if(el.id==='veilSeconds'){veilSeconds=Math.max(1,Math.min(15,Math.trunc(+el.value)||1));$('result').innerHTML=veilReport();$('veilSeconds').focus({preventScroll:true});return}
  const id=p?.split('.')[2]
- if(p?.startsWith('hero.workshop.')&&craftIds.includes(id)){
-  const c=d.hero.workshop[id]
-  if(p.includes('.rolls.')){
-   const n=Math.min(1e9,Math.max(0,Math.trunc(+el.value||0)))
-   if(c.legacyPair)delete c.legacyPair[p.split('.').pop()]
-   put(p,n)
-   if(e.type==='change')el.value=n||''
-  }else{
-   put(p,el.value)
-   d.hero.workshop[id]=readCraft(c,id,d.hero.job)
-  }
-  refreshCraft(id,el)
-  save();return
- }
- if(el.dataset.oldJade){
-  const [i,j]=el.dataset.oldJade.split('-').map(Number)
-  d.hero.workshop.stones[i][j].useOld=el.checked
-  return refreshJades(i)
- }
- if(p?.startsWith('hero.workshop.stones.')){
-  const i=+p.split('.')[3]
-  if(p.endsWith('.name')&&el.value&&specialHole(i,+p.split('.')[4])!==(el.value===windJade)){el.value=path(p);return}
-  put(p,p.endsWith('.name')?jadeName(el.value):jadeLevel(+el.value))
-  if(e.type==='change')el.value=path(p)
-  return refreshJades(i)
- }
- if(el.dataset.stage!==undefined){
-  const i=+el.dataset.stage,levels=d.hero.workshop.stages[i].slice()
-  levels[+el.dataset.rank]=+el.value
-  if(+el.dataset.rank>=2&&+el.value&&!levels[0]&&!levels[1])levels[0]=levels[1]=100
-  return editStages(i,levels)
- }
- if(el.dataset.preset!==undefined){
-  const i=+el.dataset.preset,v=el.value
-  el.value=''
-  if(v!=='')editStages(i,observedStages[i][+v].levels)
-  return
- }
+ if(p?.startsWith('hero.workshop.')&&craftIds.includes(id))return changeCraft(p,id,el,e)
+ if(el.dataset.oldJade||p?.startsWith('hero.workshop.stones.'))return changeJade(p,el,e)
+ if(el.dataset.stage!==undefined||el.dataset.preset!==undefined)return changeStage(el)
  if(el.dataset.slot!==undefined){
   applySlot93(+el.dataset.slot,el.value)
   return
@@ -164,19 +124,11 @@ document.onclick=e=>{
  if(e.target.closest('#combatDialog'))return
  const pick93=e.target.closest('[data-put93]')
  if(pick93)return put93(pick93)
- if(training.action(e))return
+ if(typeof training!=='undefined'&&training.action(e))return
  const clearCraft=e.target.closest('[data-clear-rolls]')?.dataset?.clearRolls
- if(craftIds.includes(clearCraft)){
-  Object.assign(d.hero.workshop[clearCraft],{rolls:readCraft(null,clearCraft).rolls,legacyPair:{}})
-  const button=e.target.closest('[data-clear-rolls]')
-  button.closest('.weaponLayout').querySelectorAll('input[data-path]').forEach(input=>input.value='')
-  refreshCraft(clearCraft,button);save();return
- }
+ if(craftIds.includes(clearCraft))return clearCraftButton(clearCraft,e)
  const stageAction=e.target.closest('[data-clear-stage],[data-old-stage]')
- if(stageAction){
-  const {clearStage,oldStage}=stageAction.dataset
-  return editStages(Number(clearStage??oldStage),Array(6).fill(0),oldStage!==undefined)
- }
+ if(stageAction)return clearStageButton(stageAction)
  const ub=e.target.closest('[data-ult53]')
  if(ub){
   const p=ub.dataset.move51,m=path(p),params=ultParams(m.name,+ub.dataset.ult53)
@@ -207,11 +159,7 @@ document.onclick=e=>{
  }
  let command=e.target.closest('[data-act]')?.dataset.act;if(!command)return
  let [act,k,j]=command.split(':'),i=Number(k)
- if(act==='special'){
-  specialIndex=specialIndex===i?-1:i
-  $('specialBody').innerHTML=specialBody()
-  return
- }
+ if(act==='special')return toggleSpecial(i)
  if(act==='soul'){
   const m=d.hero.skills[i],name=soulNames[Number(j)]
   if(!m||!name||!isSoul(m.name)||m.name===name||!allowSoul(name,i))return
@@ -232,42 +180,16 @@ document.onclick=e=>{
   return
  }
  if(act==='zhouPick'||act==='zhouSet')return zhouChange(act,k)
- if(act==='cell'){
-  const pos=Number(j)
-  openCell[k]=openCell[k]===pos?-1:pos
-  const holder=$(k==='技能'?'moves':'hero'+k)
-  const more=$('extra'+k)?.open
-  holder.querySelector('.cellBlock').outerHTML=cellGrid(k)
-  if(more&&$('extra'+k))$('extra'+k).open=true
-  if(k==='技能'||tab===0)focusSkills(pos,false,k)
-  return
- }
+ if(act==='cell')return selectHomeCell(k,j)
  if(['dream','dreamCD','dreamAdd'].includes(act))return useDream(act,i,j)
  if(act==='equipSoul'){
   if(equipSoul(d.hero.workshop,i)){render();save()}
   return
  }
- if(act==='jadeSave'){
-  const work=d.hero.workshop
-  const [r]=jadeRecords([{name:$('jadeNew').value,kind:$('jadeKind').value,level:+$('jadeLevel').value,key:$('jadeKey').value,val:+$('jadeValue').value}])
-  if(!r){$('jadeError').textContent='請填玉石名稱與大於 0 的數值。';return}
-  const j=work.records.findIndex(a=>a.name===r.name&&a.level===r.level&&a.kind===r.kind)
-  if(j>=0)work.records[j]=r
-  else if(work.records.length<200)work.records.push(r)
-  else{$('jadeError').textContent='自訂資料已滿。';return}
-  render();save()
-  $('jadeNew').value=r.name;$('jadeKind').value=r.kind;$('jadeLevel').value=r.level;$('jadeKey').value=r.key
-  $('jadeError').textContent='已儲存並套用至相符的孔位。'
-  return
- }
+ if(act==='jadeSave')return saveJade()
  if(act==='jadeDrop')d.hero.workshop.records.splice(i,1)
  if(act==='star'||act==='stars')return starAction(act,k)
- if(act==='view'){
-  mode=k
-  render()
-  $('attrBar').querySelector('button[aria-pressed=true]').focus({preventScroll:true})
-  return
- }
+ if(act==='view')return switchHomeView(k)
  if(act==='suMode'&&d.hero.job==='素問'&&['天問','素心'].includes(k)){
   d.hero.suMode=k;d.hero.stats={...baseFor('素問')}
  }
@@ -416,10 +338,10 @@ function openSection(id){
 }
 function openPanelHash(){
  if(tab!==0)return
- if(location.hash==='#combat'){mode='入戰屬性';render(false);openSection('attrBar')}
+ if(location.hash==='#combat')switchHomeView('入戰屬性',true)
  if(location.hash==='#wuyun')openSection('wuyun')
 }
-function startPage(){
+async function startPage(){
  const cell=paramsPage.get('cell'),slot=Number(paramsPage.get('slot'))
  const focus=tab===0&&Object.hasOwn(openCell,cell)&&Number.isInteger(slot)&&slot>=0&&slot<(cell==='技能'?d.hero.skills:d.hero.load[cell]).length
  if(focus)openCell[cell]=slot
@@ -431,13 +353,13 @@ function startPage(){
  }
  render(false)
  if(focus){
-  const section=$(cell==='技能'?'moves':'hero'+cell)
-  section.open=true
-  if(slot>=7&&$('extra'+cell))$('extra'+cell).open=true
-  focusSkills(slot,true,cell)
+  if(await openHomeSection(cell==='技能'?'moves':'hero'+cell)){
+   if(slot>=7&&$('extra'+cell))$('extra'+cell).open=true
+   focusSkills(slot,true,cell)
+  }
  }
  if(tab===0&&paramsPage.has('moves'))openSection('moves')
- if(tab===0&&elements.includes(cycle)){$('hero內功').open=true;openSection('zhouPanel')}
+ if(tab===0&&elements.includes(cycle)&&await openHomeSection('hero內功'))openSection('zhouPanel')
  if(tab===3&&/^[01]$/.test(paramsPage.get('gem')))openSection('note'+paramsPage.get('gem'))
  if(tab===5&&(paramsPage.has('skill')||paramsPage.has('trait')))openSection('sdetail')
  openPanelHash()

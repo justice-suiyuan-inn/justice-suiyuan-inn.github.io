@@ -1,8 +1,21 @@
+function enemyLoadout(t){
+ if(t==='裝備')return equipmentList('enemy')
+ const p='enemy.load.'+t
+ const rows=path(p).map((x,i)=>{
+  const q=p+'.'+i
+  const name=field(q+'.name',t+' '+(i+1),t+'庫','placeholder="選擇或自行輸入"')
+  const gemInfo=x.gem?'<p>'+x.gem.lv+' 級 · '+active(x.gem)+' 條副詞條</p>'+btn('解除副詞條','detach:'+q):''
+  const changes=fold('屬性變化（'+x.mods.length+'）',mods(q+'.mods'),'mod'+q)
+  return '<div class="strip" id="slotenemy'+t+i+'">'+name+gemInfo+changes+'</div>'
+ }).join('')
+ const add=t==='特質'?btn('＋ 新增欄位','item:'+p):''
+ return fold(t+'　·　'+path(p).length+' 格','<p>只填尚未計入面板的差值。</p><div class="two">'+rows+'</div>'+add,'enemy'+t)
+}
 function duelForm(){
  let carry=d.group==='攜帶技能',hidden=d.hero.job==='碎夢'&&['夢隱','無盡·閃'].includes(d.duel.name)
  return '<section><h3>本次出招</h3><div class="two">'+field('group','技能來源',[...(d.hero.skills.some(equipped)?['攜帶技能']:[]),...Object.keys(book)])+(carry?'<label>技能<select id="chosen">'+d.hero.skills.map(liveBranch).map((s,i)=>!equipped(s)?'':'<option value="'+i+'" '+(i===d.choice?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></label>':field('duel.name','技能',split(book[d.group]).filter(n=>classAllowed(n,d.hero.job)&&!oldSoul(n)&&(n!==soulNames[1]||soulTalent(2))).filter(n=>n!==ruinNames[1]||ruinReady()).filter(n=>!isBlade(n)||n===(isBlade(d.duel.name)?d.duel.name:'荊軻現匕'))))+'</div>'+levelPicker(selected().name)+window.showSuiyuanAtlas.picker(d.duel,'duel')+soulBrief(selected().name)+chargeBrief(selected().name)+(selected().name==='荊軻·影絕'?'<p>刺秦 1 級 · 傷害 +15%，半血以下玩家 +30%。未擊殺後限時復斬 +50%。</p>':skillStatus(selected().name))+(d.hero.job==='碎夢'&&d.duel.name==='碧血丹青'?bloodControls():'')+(hidden||isSoul(d.duel.name)?'':charged(d.duel.name)?field('hero.draw','拔刀段次',[1,2,3]):dreamOptions(d.duel.name,'duel')+params('duel')+'<p>競技係數依招式保存。'+(isDagger(d.duel.name)?'攻擊與元素均填 273.9%、固定傷害填 0 時，可在下方試算公式選擇校正方式。':'副本的參照傷害不直接套入競技。')+'</p>')+'</section>'
 }
-function arena(){return '<div class="row"><h2>競技木樁</h2><small>攻方沿用首頁加總　·　'+heroLabel()+'</small></div>'+duelForm()+'<div id="result"></div><section><h3>對手面板</h3><div class="grid">'+field('enemy.job','職業',schools)+field('enemy.stats.氣血上限','氣血上限')+field('enemy.額外減傷','額外減傷 %')+field('enemy.額外元素抗性','額外元素抗性')+field('enemy.額外會心抗性','額外會心抗性')+'</div>'+group('enemy.stats',['外功防禦','內功防禦',...Object.keys(def).slice(1,15),'抵禦'])+'<p>防禦依攻方職業自動選用。格擋與會心抗性請填對應數值。職業供識別，控制抗性和怪物抵禦只作紀錄。</p></section>'+types.slice(0,3).map(t=>loadout('enemy',t)).join('')+settings()}
+function arena(){return '<div class="row"><h2>競技木樁</h2><small>攻方沿用首頁加總　·　'+heroLabel()+'</small></div>'+duelForm()+'<div id="result"></div><section><h3>對手面板</h3><div class="grid">'+field('enemy.job','職業',schools)+field('enemy.stats.氣血上限','氣血上限')+field('enemy.額外減傷','額外減傷 %')+field('enemy.額外元素抗性','額外元素抗性')+field('enemy.額外會心抗性','額外會心抗性')+'</div>'+group('enemy.stats',['外功防禦','內功防禦',...Object.keys(def).slice(1,15),'抵禦'])+'<p>防禦依攻方職業自動選用。格擋與會心抗性請填對應數值。職業供識別，控制抗性和怪物抵禦只作紀錄。</p></section>'+types.slice(0,3).map(enemyLoadout).join('')+settings()}
 function duelReport(){
  if(d.duel.name===soulNames[1])return veilReport()
  if(charged(d.duel.name)&&d.duel.name==='無盡·閃')return '<section><h3>無盡·閃 · 位移</h3><p>本招沒有直接傷害，減傷與移速效果請見上方。</p></section>'

@@ -258,14 +258,6 @@ const pairs=[['防禦','外功防禦','內功防禦'],['格擋','外功格擋','
 const observed={力量:{最大攻擊:1170,最小攻擊:836,破防:430},氣海:{最大攻擊:1170,最小攻擊:836,破防:430},根骨:{氣血上限:20640,氣血回復:71},身法:{格擋:179,命中:179,會心:344},耐力:{防禦:1290,會心抗性:172}}
 const unused=job=>attackKey(job)==='外功攻擊'?'氣海':'力量'
 const gains=(key,n)=>Object.entries(observed[key]).map(([stat,v])=>[stat,n*v/215])
-function gainText(key,n){
- const names={格擋:'內外功格擋各',防禦:'內外功防禦各',會心抗性:'抗外功會心、抗內功會心各',最大攻擊:key==='力量'?'最大外功':'最大內功',最小攻擊:key==='力量'?'最小外功':'最小內功'}
- return gains(key,n).map(([k,v])=>(names[k]||k)+' +'+fmt(v)).join('、')
-}
-function practice(){
- const skip=unused(d.hero.job)
- return fold('修行配點　·　'+attackKey(d.hero.job),'<p>依 215 點實測差值等比例估算。'+esc(d.hero.job)+'不套用'+skip+'的攻擊或破防加成，切換職業會保留配點。</p>'+Object.keys(observed).map(k=>'<div class="practice">'+field('hero.points.'+k,k,null,'min="0" '+(k===skip?'disabled':''))+'<div><small>每點　'+gainText(k,1)+'</small><div id="bonus'+k+'"></div></div></div>').join('')+'<p>此處僅列修行加成。面板另計裝備、內功等額外五維。氣血回復僅列已知加成，未計空裝基值。</p>','points')
-}
 function innerPassive37(s,slots){
  const pick=n=>slots.find(x=>x.name.trim()===n)
  const has=x=>spiritOn(x.lines?x:x.gem)
@@ -480,16 +472,6 @@ function panelLine(a,m,parts){
  return '<div class="moveBrief"><div>技能面板估值 · 單段<b>'+fmt(x.panel)+'</b></div>'+levelPreview(x)+'<div>平均攻擊 '+num(x.attack)+'<b>每點 +'+num(x.atkRate)+'</b></div><div>元素攻擊 '+num(a.元素攻擊)+'<b>每點 +'+num(x.elemRate)+'</b></div>'+
  (x.fixed?'<div>'+(x.calibrated||x.projected?'推估基礎傷害':'固定傷害')+'<b>'+num(x.fixed)+'</b></div>':'')+
  '<small>'+(x.calibrated?'依 53 級荊軻現匕校正，採檔案倍率 273.9%。'+(m.name==='荊軻現匕·連擊'?'連擊沿用同倍率推估。':''):x.projected?'沿用荊軻等效基值推估，尚無本招實測。':isDagger(m.name)?'依目前倍率試算，等級增幅未套用。':'依目前攻擊與元素倍率試算。')+'尚未套用目標防禦、抗性、命中、會心及額外增減傷。</small></div>'
-}
-function fitSettings(){
- if(d.hero.job!=='碎夢')return ''
- const samples=bladeSamples.map(([atk,e,y])=>{
-  const x=skillParts({最小攻擊:atk,最大攻擊:atk,元素攻擊:e},{...move('荊軻現匕'),rate:273.9,elem:273.9}, {面板校正:fitScopes[0]},53)
-  return '<div class="entry"><span>'+atk+'</span><span>'+e+'</span><span>'+y+'</span><strong>'+x.panel+'</strong></div>'
- }).join('')
- return field('calc.面板校正','技能面板校正',fitScopes)+'<p>53 級荊軻現匕的面板估值 ≈（平均攻擊 ＋ 元素攻擊 ＋ 4024）× 2.739，均攻向下取整，結果向上取整。4024 是依三組數據反推的等效基值，不加入角色屬性。連擊沿用本招。以基礎等級加上項鍊打造等級計算。53 級以外另加（等級 − 53）× 224，僅 53 → 54 級有實測。</p>'+
- '<div class="entry"><span>外功</span><span>元素</span><span>實測</span><span>校正試算</span></div>'+samples+
- '<p>上表固定展示 53 級校正模型。外功 9,901、元素 5,194 時，54 級實測為 52,591。若擴大套用，其他碎夢招式使用各自倍率乘以舊版等效基值 4031，屬推估。自訂倍率、非零固定傷害及圖 5 參照沿用原算法。木樁暫將推估基礎傷害歸在攻擊段，元素段另計抗性。</p>'
 }
 function hit(a,t,pve,m=move(),z=d.calc,single=true){
  if(borrowed(m.name)&&(m.studyMode!=='潛學'||m.name==='清風垂露'))m={...m,...studyDefaults(m.name)}
