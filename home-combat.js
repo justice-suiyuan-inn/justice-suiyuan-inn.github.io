@@ -60,6 +60,22 @@ const combat=(()=>{
       effect('劍舞與雙蝶齊飛','按當前階段選一項。雙蝶齊飛限比武大會，無敵與解控不換算為減傷。',0,known?[['劍舞期間',{'傷害減免%':35}],['雙蝶齊飛結束後霸體',{'傷害減免%':35}],['雙蝶齊飛冷卻期間',{'傷害減免%':3}]]:{},{off59:true,unknownLevel:!known})
       break
      }
+     case '流雲步':{
+      const known=[54,55].includes(skillLevel(S)),opts={off59:true,unknownLevel:!known}
+      effect('流雲步移速','流雲步狀態期間。受到無法格擋的技能攻擊時移除。',9,known?{'×移動速度':40}:{},opts)
+      effect('格擋後減傷','疾跑或燕迴風成功格擋時短暫生效，實際秒數未列。',0,known?{'傷害減免%':50}:{},opts)
+      break
+     }
+     case '古刃千鋒':{
+      const known=[54,55].includes(skillLevel(S))
+      effect('千鈞','僅技能動作期間生效。',0,known?{'傷害減免%':25}:{},{...cast,off59:true,unknownLevel:!known})
+      break
+     }
+     case '牽絲縛影':{
+      const known=[54,55].includes(skillLevel(S))
+      effect('自身受到影幢減益','敵對雙方在領域內且自身受影響時選擇實際層數。公平模式請關閉。領域持續 20 秒。',0,known?count(5,i=>({防禦:-200*i,元素抗性:-100*i})):{},{off59:true,unknownLevel:!known})
+      break
+     }
      case '如封似閉':{
       const known=[54,55].includes(skillLevel(S))
       effect('形意','屏障期間生效，高障持續 2.5 秒。',5.5,known?{'傷害減免%':25,'遠程抗性%':15}:{},{...cast,off59:true,unknownLevel:!known})
