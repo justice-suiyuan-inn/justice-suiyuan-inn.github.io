@@ -279,6 +279,7 @@ for(const n of throwBranches)skillCatalogue.百家[n]='介紹'
 skillCatalogue.百家.鳴梟指='介紹'
 skillCatalogue.百家.金鐘不壞='介紹'
 skillCatalogue.百家['金鐘不壞·法身']='介紹'
+skillCatalogue.百家.金剛通臂='介紹'
 const baiFamilies=new Map()
 for(const n of Object.keys(skillCatalogue.百家)){
  const root=n.split('·')[0]

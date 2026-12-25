@@ -100,6 +100,30 @@ function skillNumbers(x,compact=false){
 const throwHits=[['第1次命中','100%'],['第2次命中','50%'],['第3次起每次命中','10%']]
 const throwNote='增量符合 81.6 × 攻擊係數的取整範圍。沿用反推面板時，等級減 4 可吻合五個分支的 16 筆傷害。原因待核，未推算其他等級。'
 const baiCards={
+ 金剛通臂:{
+  shot:'1150～1152',motto:'震山裂穹，諸惡退散',cd:19,tags:'單體 強控 位移 減冷卻',range:'半徑為20的圓形',shape:'circle46',
+  intro:['迅速閃至目標身前並連續追至目標附近出拳造成傷害，最後打出終結一拳，擊飛前方的所有敵人。',['星流電轉','起手出拳後，對擊打目標施加【拳風印記】。帶有印記的目標快速移動時，依移動距離縮減施加者的【金剛通臂】冷卻時間。']],
+  observedOnly:true,rateSource:'960840、962510（兩組係數相同）',candidateStep:40.8,
+  growthNote:'兩段增量符合 40.8 × 攻擊係數的取整範圍。基值待確認，未推算其他等級。',
+  damage:[['連打總傷害','土',95479,95574,234,234.3],['終結一拳傷害','土',53791,53845,132,132]],
+  rows:[['終結一拳擊飛時間','約1.3秒'],['【拳風印記】持續時間','15秒']],
+  calcHint:'連打為總傷害，每次段數填 1。終結一拳另選。拳風印記依目標移動距離縮減冷卻，未自動換算。'
+ },
+ '金剛通臂·匡世':{
+  shot:'1153～1156',motto:'金剛佑世，肩承千鈞',cd:16,tags:'單體 強控 位移 減冷卻',range:'半徑為24的圓形',shape:'circle46',
+  intro:['迅速閃至目標身前打出渾厚一拳，同時對目標施加定身，並連續追至目標附近出拳造成傷害，最後打出終結一拳，擊飛前方的所有敵人。',['星流電轉','起手出拳後，對擊打目標施加【拳風印記】。帶有印記的目標快速移動時，依移動距離縮減施加者的【金剛通臂】冷卻時間。'],['拳風','初始一拳根據初始位移距離提升傷害。']],
+  observedOnly:true,rateSource:'960933、962311、962696（三組係數相同）',candidateStep:40.8,ratioSlots:[0,1,3],
+  growthNote:'三段增量符合 40.8 × 攻擊係數的取整範圍。基值待確認，未推算其他等級。',
+  damage:[['初始一拳最高傷害','土',90369,90459,222,221.76],['連打總傷害','土',59170,59229,145,145.2],['終結一拳傷害','土',53791,53845,132,132]],
+  rows:[['定身控制時間','2秒'],['終結一拳擊飛時間','約1.3秒'],['【拳風印記】持續時間','15秒']],
+  calcHint:'起手僅列最高傷害，實際傷害隨初始位移距離變動。連打已是總傷害，每次段數填 1。終結一拳另選，未自動換算印記減冷卻。'
+ },
+ 卜算天機:{
+  shot:'1157～1158',motto:'生死有命，富貴在天',cd:12,tags:'群體',gridCount:8,fixedNote:'54、55 級的卦象效果與吉凶機率相同。',
+  intro:['使用卜算天機，八卦會在 8 種卦象中輪轉。再次使用技能完成卜算，確定卦象，隨後會根據卦象產生對應的效果。','該技能獲得的增益類效果可被驅散。'],
+  rows:[['乾卦','浮空'],['兌卦','加速'],['離卦','傷害'],['震卦','昏迷'],['坤卦','免傷'],['艮卦','障礙'],['坎卦','治療'],['巽卦','擊退'],['大吉機率','20%'],['吉機率','65%'],['凶機率','15%']],
+  effectNote:'增益可被驅散。截圖未列各卦機率及效果量。'
+ },
  金鐘不壞:{
   shot:'1140～1141',motto:'恆嶽難摧，金鐘不壞',cd:55,tags:'單體 減傷 強化 反傷',range:'自身',shape:'circle46',
   intro:['施展後一段時間令全身強化為黃金之軀，獲得傷害減免，同時會近距離反彈一定比例的所受傷害。運功期間自身移動和攻擊速度大幅下降。','該效果可被驅散。'],
@@ -332,14 +356,16 @@ function baiFigures(name,c,lv,ratio,line){
   '<div class="s38row" style="flex-wrap:wrap"><span>'+e(row[0])+' · 54 → 55 級</span><span style="margin-left:auto">'+gold38(baiEffect(row))+'</span></div>')
  const combine=hits=>{
   const ordered=effects.slice()
-  hits.forEach((hit,i)=>ordered.splice(c.damageSlots?.[i]??(at+i),0,hit))
-  return ordered.join('')+
+  hits.forEach((hit,i)=>ordered.splice((ratio?c.ratioSlots?.[i]:undefined)??c.damageSlots?.[i]??(at+i),0,hit))
+  const first=c.gridCount||0
+  const grid=first?'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:6px">'+ordered.slice(0,first).join('')+'</div>':''
+  return grid+ordered.slice(first).join('')+
   (c.effectNote?'<small>'+e(c.effectNote)+'</small>':'')+
   (c.hasSamples?'<small>非傷害數值依 54、55 級截圖列出，未推算其他等級。</small>':'')
  }
  if(c.onlyLevel)return (lv===c.onlyLevel?'':'<small>本級無截圖，以下為 '+c.onlyLevel+' 級紀錄。</small>')+combine([])
  const note=c.hasSamples||lv===54||lv===55?'':'<small>本級無截圖，非傷害效果僅供參照。</small>'
- if(!c.damage)return note+(c.hasSamples?'':'<small>54 → 55 級 · 各欄顯示增量均為 0</small>')+combine([])
+ if(!c.damage)return note+(c.hasSamples?'':'<small>'+e(c.fixedNote||'54 → 55 級 · 各欄顯示增量均為 0')+'</small>')+combine([])
  if(ratio)return '<small>54、55 級顯示倍率相同</small>'+combine(c.damage.map(([k,,,,r])=>line(k,r+'%傷害倍率')))+note
  const pair=(a,b)=>a+' → '+b+'（+'+(b-a)+'）'
  if(c.observedOnly){
@@ -651,7 +677,7 @@ show.picker=(m,p)=>{
  const brief=(info?.calcHint||'')+rules+(info?.observedOnly?'本招只帶入倍率，不加等級成長。截圖總傷害不直接套用。':'')+prompt+(rows.length?'':hint)+missing
  if(!rows.length)return brief?'<small>'+brief+'</small>':''
  if(m.mode==='圖 5 參照'||isRuin(x.n)||isSoul(x.n)||charged(x.n))return ''
- return (foreign?'<small>'+hint+'</small>':'')+'<details '+(!m.rate&&!m.elem?'open ':'')+'class="dbPanel" id="db'+p.replaceAll('.','')+'"><summary>資料庫倍率 · '+rows.length+' 筆可選</summary><small>'+brief+'每次只帶入一個說明欄的攻擊及元素倍率，保留固定傷害和段數。查表值未補齊，效果、治療與分段欄不代表整招傷害。</small><label>倍率欄位<select aria-label="資料庫倍率">'+rows.map((o,i)=>choice(i,o.desc,(!!rule||info?.formulaId==='960420')&&m.rate===o.p&&m.elem===o.q)).join('')+'</select></label><button type="button" data-dbapply="'+p+'">帶入所選倍率</button></details>'+condition
+ return (foreign?'<small>'+hint+'</small>':'')+'<details '+(!m.rate&&!m.elem?'open ':'')+'class="dbPanel" id="db'+p.replaceAll('.','')+'"><summary>資料庫倍率 · '+rows.length+' 筆可選</summary><small>'+brief+'每次只帶入一個說明欄的攻擊及元素倍率，保留固定傷害和段數。查表值未補齊，效果、治療與分段欄不代表整招傷害。</small><label>倍率欄位<select aria-label="資料庫倍率">'+rows.map((o,i)=>choice(i,o.desc,(!!rule||info?.formulaId==='960420'||info?.observedOnly)&&m.rate===o.p&&m.elem===o.q)).join('')+'</select></label><button type="button" data-dbapply="'+p+'">帶入所選倍率</button></details>'+condition
 }
 const families38=`荊軻現匕 荊軻·影絕
 無盡·滅 無盡·寂滅

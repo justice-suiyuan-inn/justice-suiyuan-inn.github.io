@@ -377,7 +377,8 @@ function levelKey(n){
  // 善惡斷舊存檔的共用等級以白分支為鍵，保留既有值。
  // 天魔嘯原先只收錄希聲，沿用既有存檔的等級。
  // 鳴梟指沿用原有唳天分支的等級。
- const saved=family==='鳴梟指'?'鳴梟指·唳天':family==='天魔嘯'?'天魔嘯·希聲':family==='善惡斷·黑'?'善惡斷·白':family
+ // 金剛通臂原先只收錄匡世，兩個分支共用原有等級。
+ const saved=family==='金剛通臂'?'金剛通臂·匡世':family==='鳴梟指'?'鳴梟指·唳天':family==='天魔嘯'?'天魔嘯·希聲':family==='善惡斷·黑'?'善惡斷·白':family
  return 'lv:'+d.hero.job+':'+saved
 }
 function unified63(){return d.hero.skillLevels['lv:all:base']}
