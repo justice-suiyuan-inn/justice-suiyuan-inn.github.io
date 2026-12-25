@@ -97,6 +97,26 @@ function skillNumbers(x,compact=false){
  return body?'<div class="atData">'+body+'</div>':''
 }
 const companionCards={
+ 尺斷驚濤:{
+  shot:'0950～0953',motto:'分潮尺為鋒，驚濤四海平',cd:24,tags:'爆發',
+  intro:['凝聚力量於尺闕，發動斬擊並揮出劍氣，造成多段切割傷害，隨後爆炸造成額外傷害。期間獲得怪物減傷，切割未命中時退還部分冷卻。',['問瀾','鐵衣處於御姿態或滄瀾處於鎮海姿態時，施放技能獲得首領抵禦效果。'],['貫通','技能期間回復流派戰鬥資源。'],['乘風','技能對怪物傷害提升。']],
+  rows:[['切割傷害','100%傷害倍率，共6段'],['爆炸傷害','674%傷害倍率'],['切割未命中時退還冷卻','每段3秒'],['首領抵禦（問瀾）','6%＋3000點，持續3秒'],['受到怪物傷害降低','35%'],['對怪物傷害提升','60%'],['多人重複命中玩家目標時','傷害大幅降低']],
+  ranks:[['摧破','依力量／氣海提升傷害','約4%到7%'],['斬濤','劍氣每造成一段傷害，最終爆炸傷害提高3%，最多提高18%。'],['披澤','施放技能後額外提升會心','350點／30秒'],['斫淵','切割未命中時退還冷卻增加1秒，總計最多退還20秒。'],['滄海心','施放技能後額外提升全技能傷害','500點／30秒']],
+  range:'長15寬4的矩形',shape:'rect51'
+ },
+ 自在飛花:{
+  shot:'0957～0959',grade:'絕塵',unlocked:4,motto:'飛花輕似夢，點點作清聲',cd:45,tags:'爆發 霸體 聚怪',
+  intro:['化作飛花，於目標位置施展多段華麗的斬擊，附加僵直。'],
+  tale:'萬物生而不易，唯有知曉生的分量，才理解刀劍的輕重。葉雪青的劍，不為恩仇，只為守護。劍起，則花發。劍落，則花謝。劍劍有枯榮，生意盎然不息。而持劍之人，如空山碧桃，沁香自在，不問開落、不受埃塵。',
+  rows:[['斬擊傷害','73%傷害倍率'],['收尾傷害','220%傷害倍率'],['僵直時間','1.6秒']],
+  ranks:[['摧破','依力量／氣海提升傷害','約5%到7%'],['落花','附加重創效果','70%',[['附加額外擊破效果','2倍']]],['拆招','技能期間受到的傷害減少','25%'],['烽衡','僵直時間延長','10%'],['無塵','斬擊期間附加驅散效果，解除敵人的增益狀態。']]
+ },
+ 素雪流輝:{
+  shot:'0960～0962',grade:'絕塵',unlocked:4,motto:'劍挽一天月，清輝了如雪',cd:40,tags:'單體 強化 反擊',
+  intro:['持劍入定，自動依序為自身施加目前已拖出的強化、護盾技能增益，無視其冷卻時間。入定期間遭到攻擊時會發動反擊並離開入定狀態。',['自在心法','入定結束時，若未獲得增益狀態，視為自己裝配內功「自在心法」。']],
+  rows:[['反擊傷害','275%傷害倍率'],['反擊僵直','0.8秒'],['視為裝配「自在心法」時間','20秒']],
+  ranks:[['摧破','依力量／氣海提升反擊傷害','約5%到7%'],['神合','必定視為自己裝配內功「自在心法」，視為裝配的時間延長10秒。'],['悟劍','施加增益狀態的間隔縮短。'],['千擊','技能冷卻時間縮短','4秒'],['逐風','依技能欄中的強化、護盾技能數量，每個技能提升反擊威力約10%。']]
+ },
  拳撼山嶽:{
   shot:'0943～0946',motto:'天傾斜五嶽，鐵甲捍河山！',cd:27,tags:'爆發 護盾 強控 無敵',
   intro:['持續獲得護盾，期間可解除1次強控。護盾累計吸收的傷害達到上限時提前結束，碎盾不計入上限。',['二段衝拳','追加衝拳時自身短暫無敵，並使敵人暈眩。成功解控後可獲得短暫無敵，並可再次發動衝拳。'],['抵擋限制','無法抵擋爆發技能與首領絕招。']],
@@ -160,10 +180,10 @@ const companionCards={
  }
 }
 for(const [name,c] of Object.entries(companionCards)){
- c.grade='凌雲'
- c.source='54 級凌雲 · 依遊戲畫面列出，升階效果分列。覺版僅特效不同。'
+ c.grade??='凌雲'
+ c.source='54 級'+c.grade+' · 依遊戲畫面列出，升階效果分列。覺版僅特效不同。'
  skillNotes[name]=[c.tags,c.intro[0],c.intro.slice(1).map(([k,v])=>k+' · '+v).join(' '),'',[]]
- skillRecords[name]={...skillRecords[name],shot:c.shot,stat:'54 級凌雲 · 冷卻 '+c.cd+' 秒 · '+c.rows.map(pair=>pair.join(' ')).join('、')}
+ skillRecords[name]={...skillRecords[name],shot:c.shot,stat:'54 級'+c.grade+' · 冷卻 '+c.cd+' 秒 · '+c.rows.map(pair=>pair.join(' ')).join('、')}
  skillSources[name]=['台服群俠技能','']
 }
 for(const name of ['劍霄飛流','花繁凌波','流風千刃']){
@@ -440,7 +460,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const intro=n==='一夢千一'?'觸發千一時提高外功攻擊與元素攻擊。斬滅是強化版的一夢千一，無須另外裝配。':spec?.desc?.split('｜')[1]|| (shadow?'向前方斬擊，造成範圍傷害並附帶重創和流血效果。':x?.profile?.[1]||x?.a||(n==='普通攻擊'?'使用目前流派的基本攻擊。':'尚無技能說明。'))
  const line=(k,v)=>'<div class="s38row"><span>'+e(k)+'</span><span>'+gold38(v)+'</span></div>'
  function figures39(ratio){
- if(companionCards[n])return (lv===54?'':'<small>以下為54級凌雲紀錄，未換算至目前等級。</small>')+page43.rows.map(([k,v])=>line(k,v)).join('')
+ if(companionCards[n])return (lv===54?'':'<small>以下為54級'+page43.grade+'紀錄，未換算至目前等級。</small>')+page43.rows.map(([k,v])=>line(k,v)).join('')
  if(page43){
   if(n==='花繁凌波'||n==='長歌獻君'||n==='狂發一怒'||n==='流風輕雲')return page43.rows.map(([k,v])=>line(k,v)).join('')
   if(ult53[n]||page43===gate57){
@@ -514,7 +534,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const figures=num?[false,true].map(v=>'<div data-ratio39="'+v+'" '+(v===percent?'':'hidden')+'>'+figures39(v)+'</div>').join(''):''
  const active47=baiVersions(n)?(d.hero.skills.find(m=>equipped(m)&&samePick(n,m.name))?.name||n):isSoul(n)?(d.hero.skills.find(m=>equipped(m)&&isSoul(m.name)&&unlocked(m.name))?.name||'影攝魂'):n
  const branches=family.length>1?'<div class="s38foot"><b>技能分支</b>'+family.map(y=>'<button type="button" '+(y.n==='影攝魂·遁'&&!soulTalent(2)?'class="lock46" aria-description="武韻未解鎖，僅供預覽" ':'')+'data-var38="'+e(y.n)+'" data-active47="'+(y.n===active47)+'" aria-pressed="'+(y.n===n)+'" title="'+e(y.n)+'" aria-label="'+e(y.n)+'">'+icon(y.n,y)+'</button>').join('')+'</div>':''
- return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(page43?.branchOnly?'':'<b>'+lv+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(page43?(page43.branchOnly?'':page43.study?'<i class="study51">初傳</i>':page43.grade?'<i class="ultimate50">'+e(page43.grade)+'</i>':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(slotFor(x)>=0?'<button data-equip="1">'+(d.hero.skills.some(m=>equipped(m)&&m.name===n)?'已裝配':baiVersions(n)&&occupiedElsewhere(d.hero.skills,-1,n)?'切換':'裝配')+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
+ return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(page43?.branchOnly?'':'<b>'+lv+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(page43?(page43.branchOnly?'':page43.study?'<i class="study51">初傳</i>':page43.grade?'<i class="ultimate50"'+(page43.grade==='絕塵'?' style="background:#934e9d;color:white"':'')+'>'+e(page43.grade)+'</i>':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(slotFor(x)>=0?'<button data-equip="1">'+(d.hero.skills.some(m=>equipped(m)&&m.name===n)?'已裝配':baiVersions(n)&&occupiedElsewhere(d.hero.skills,-1,n)?'切換':'裝配')+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
  '<div class="s38bar">'+(cd?'<span>◷ '+cd+'秒</span>':'')+(spec?.desc?.split('｜')[0]||page43?.tags||tags38[n]||'').split(/[ ·]+/).filter(Boolean).map(v=>'<span>'+e(v)+'</span>').join('')+'<div>'+['簡','數'].map((v,j)=>'<button type="button" data-view38="'+j+'" aria-pressed="'+(!!j===num)+'">'+v+'</button>').join('')+'</div></div>'+
  (preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body">'+(native67(x)?'<small class="native67">本家 · 2 階</small>':'')+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+ (shadow?compare65(lv):'')+formula53(n)+end43:page43?simple43(page43):shared?simple43({intro:shared.intro}):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
  (num&&!companionCards[n]?'<label class="s38pct">顯示百分比數值<input type="checkbox" data-pct38 '+(percent?'checked':'')+'></label>':'')+'</div>'
