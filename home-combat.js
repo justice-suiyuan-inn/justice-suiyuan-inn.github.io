@@ -60,6 +60,16 @@ const combat=(()=>{
       effect('劍舞與雙蝶齊飛','按當前階段選一項。雙蝶齊飛限比武大會，無敵與解控不換算為減傷。',0,known?[['劍舞期間',{'傷害減免%':35}],['雙蝶齊飛結束後霸體',{'傷害減免%':35}],['雙蝶齊飛冷卻期間',{'傷害減免%':3}]]:{},{off59:true,unknownLevel:!known})
       break
      }
+     case '千機馭器':{
+      const known=[1,2].includes(skillLevel(S))
+      effect('千機玄甲','玄甲狀態期間，仍可被擊落。非副本延長時間未列。',15,known?{'傷害減免%':25}:{},{off59:true,unknownLevel:!known})
+      break
+     }
+     case '千刃一念':{
+      if(orbitData().talent==='raid'&&((h.job==='鐵衣'&&h.stance==='御')||h.job==='滄瀾'))
+       effect('歸心 · 御重巒','僅鐵衣御或滄瀾鎮海姿態施放御重巒後開啟。',60,{'會心傷害%':2},{off59:true})
+      break
+     }
      case '流雲步':{
       const known=[54,55].includes(skillLevel(S)),opts={off59:true,unknownLevel:!known}
       effect('流雲步移速','流雲步狀態期間。受到無法格擋的技能攻擊時移除。',9,known?{'×移動速度':40}:{},opts)

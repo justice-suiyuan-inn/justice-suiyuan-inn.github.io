@@ -1284,7 +1284,7 @@ a.forEach((r,i)=>{
 for(const [k,i] of Object.entries(names12))byName.set(k,i)
 function idx(k){
  const [t,g,n]=k.split('|')
- return byId.get(prefs[k])??byName.get(k)??(t==='技能'?byName.get(key(t,n)):undefined)
+ return byId.get(prefs[k])??byName.get(k)??(t==='技能'?byName.get(key(t,n))??(n==='千機馭器'?6361:undefined):undefined)
 }
 const innerIDs={"225":"逢虛","215":"熔甲","226":"蕩江鬥","200":"破戟","203":"汲川","213":"梵鈴訣","276":"破霄摧星","277":"破霄摧星","207":"嘯淩雲","204":"掠時紋","214":"銳鋒"}
 function idpic(id,style=''){return innerIDs[id]?get('內功',innerIDs[id],'',style):image(id12[id],style)}

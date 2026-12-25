@@ -100,6 +100,19 @@ function skillNumbers(x,compact=false){
 const throwHits=[['第1次命中','100%'],['第2次命中','50%'],['第3次起每次命中','10%']]
 const throwNote='增量符合 81.6 × 攻擊係數的取整範圍。沿用反推面板時，等級減 4 可吻合五個分支的 16 筆傷害。原因待核，未推算其他等級。'
 const baiCards={
+ 千刃一念:{
+  shot:'1305～1309',motto:'一念馭千刃，一劍斷乾坤',cd:60,tags:'單體 召喚',range:'自身',shape:'circle46',
+  intro:['召喚玄劍協同作戰，間歇斬擊當前目標。',['鎮山斬嶽','爆發或持續技能使玄劍下一擊變為捲殘雲，群體或單體技能觸發縱橫斷，嘲諷技能觸發御重巒。三類攻擊各自獨立冷卻。'],['劍貫九霄','對怪物傷害提升 300%。玄劍累計發動至少三次強化攻擊後，下一擊變為天門墜，每次召喚限一次。'],['歸心 1 級','所有強化攻擊傷害提升 10%。天門墜替換為天門·歸心，只需兩次強化攻擊，範圍擴大並追加一段傷害。鐵衣御姿態或滄瀾鎮海姿態施放御重巒時，全隊會心傷害提高 2%，持續 60 秒。'],'與寵追萌打、山萌海誓、心鋒共用冷卻時間。部分場景會隱藏玄劍實體。'],
+  formulaId:'964430',sampleBases:{54:4105.78,55:4187.38},damageSlots:[0,1,3,5,7,8],
+  damage:[['玄劍斬擊傷害','金',38202,38271,84,84.15],['捲殘雲總傷害','金',89886,90048,198,198],['縱橫斷總傷害','金',59924,60032,132,132],['御重巒總傷害','金',94380,94550,208,207.9],['天門墜總傷害','金',89886,90048,198,198],['天門·歸心額外傷害','金',62920,63034,139,138.6]],
+  rows:[['捲殘雲冷卻時間','18秒'],['縱橫斷冷卻時間','8秒'],['御重巒冷卻時間','40秒'],['玄劍持續時間','40秒'],['對怪物傷害提升','300%'],['歸心 1 級 · 強化攻擊傷害提升','10%'],['天門·歸心觸發門檻','2次強化攻擊'],['御重巒 · 全隊會心傷害','2%／60秒']],
+  effectNote:'歸心須啟用武韻千刃歸心。御重巒的全隊加成限鐵衣御或滄瀾鎮海姿態。',calcHint:'每次選算一項，副本對怪傷害為 4 倍。武韻千刃歸心開啟時，強化攻擊增加 10%，玄劍普通斬擊不變。歸心追加段單獨選算，未開啟時不計入輸出。'
+ },
+ 千機馭器:{
+  shot:'1310～1312',motto:'天工衍造化，千機鑄玄甲',cd:0,tags:'玄甲',range:'自身',shape:'circle46',onlyLevel:1,
+  intro:['氣凝千機玉核，喚出覆身玄甲，啟動千機玄甲狀態。',['千機玄甲','利用千機玉核能量驅動玄甲部件，獲得新的戰鬥能力。持續期間獲得傷害減免、控制減免，仍可被擊落。'],['充能','能量隨時間自然恢復，施放技能會小幅提高恢復速度，達到上限時停止恢復。'],'可在汴京、杭州、部分探索場景及世外尋隱、天機迷城等副本使用。非副本場景會提高能量恢復並延長持續時間，汴京和杭州限制飛行。'],
+  rows:[['玄甲持續時間','15秒'],['傷害減免','25%']],fixedNote:'1 級與下一級預覽相同。',effectNote:'1 級與下一級預覽相同。此為本招，未套用至迅分支。',calcHint:'消耗千機玉核能量，未列直接傷害。'
+ },
  流雲步:{
   shot:'1297～1298',motto:'顧影婆娑，踏雪無痕',cd:20,tags:'單體 位移 格擋',range:'可格擋12丈內的攻擊',
   intro:['進入流雲步狀態並提高移速。疾跑（移速過低時無法疾跑）或燕迴風時可自動格擋一定次數的攻擊，短暫獲得減傷、不可選中和免控。',['遊龍踏雪','成功格擋可為【的光神劍】充能。施展【的光神劍】後，無視冷卻立即獲得流雲步增益。'],['迷蹤','攜帶超過一個霸體技能時，冷卻隨霸體技能數增加。受到無法格擋的技能攻擊時，增益移除且冷卻延長。']],
@@ -991,7 +1004,7 @@ show.picker=(m,p)=>{
  const brief=(info?.calcHint||'')+rules+(info?.observedOnly?'本招只帶入倍率，不加等級成長。截圖總傷害不直接套用。':'')+prompt+(rows.length?'':hint)+missing
  if(!rows.length)return brief?'<small>'+brief+'</small>':''
  if(m.mode==='圖 5 參照'||isRuin(x.n)||isSoul(x.n)||charged(x.n))return ''
- return (foreign?'<small>'+hint+'</small>':'')+'<details '+(!m.rate&&!m.elem?'open ':'')+'class="dbPanel" id="db'+p.replaceAll('.','')+'"><summary>資料庫倍率 · '+rows.length+' 筆可選</summary><small>'+brief+'每次只帶入一個說明欄的攻擊及元素倍率，保留固定傷害和段數。查表值未補齊，效果、治療與分段欄不代表整招傷害。</small><label>倍率欄位<select aria-label="資料庫倍率">'+rows.map((o,i)=>choice(i,o.desc,(!!rule||info?.sampleBases||info?.heldRate||info?.playerRate||info?.formulaId==='960420'||info?.observedOnly)&&m.rate===o.p&&m.elem===o.q&&(m.name!=='大風起'||i===(m.windParticipant?1:0))&&(m.name!=='攬芳相攜'||o.p!==802.032||i===(m.jadeShadow?2:1))&&(m.name!=='移步生塵'||o.p!==59.4||i===(m.floatTick?2:0)))).join('')+'</select></label><button type="button" data-dbapply="'+p+'">帶入所選倍率</button></details>'+condition
+ return (foreign?'<small>'+hint+'</small>':'')+'<details '+(!m.rate&&!m.elem?'open ':'')+'class="dbPanel" id="db'+p.replaceAll('.','')+'"><summary>資料庫倍率 · '+rows.length+' 筆可選</summary><small>'+brief+'每次只帶入一個說明欄的攻擊及元素倍率，保留固定傷害和段數。查表值未補齊，效果、治療與分段欄不代表整招傷害。</small><label>倍率欄位<select aria-label="資料庫倍率">'+rows.map((o,i)=>choice(i,o.desc,(!!rule||info?.sampleBases||info?.heldRate||info?.playerRate||info?.formulaId==='960420'||info?.observedOnly)&&m.rate===o.p&&m.elem===o.q&&(m.name!=='千刃一念'||o.p!==198||i===(m.skySword?4:1))&&(m.name!=='大風起'||i===(m.windParticipant?1:0))&&(m.name!=='攬芳相攜'||o.p!==802.032||i===(m.jadeShadow?2:1))&&(m.name!=='移步生塵'||o.p!==59.4||i===(m.floatTick?2:0)))).join('')+'</select></label><button type="button" data-dbapply="'+p+'">帶入所選倍率</button></details>'+condition
 }
 const families38=`荊軻現匕 荊軻·影絕
 無盡·滅 無盡·寂滅
@@ -1422,12 +1435,13 @@ show.applyRow=b=>{
  const row=availableRows85(x,p,m.name)[b.closest('details').querySelector('select').selectedIndex]
  if(!row)return
  if(row.desc.startsWith('候選')&&!confirm(row.desc+'\n名稱與用途仍待核對。要用這一欄取代目前的攻擊與元素倍率嗎？'))return
+ if(m.name==='千刃一念')m.skySword=row.desc.startsWith('天門墜')
  if(m.name==='大風起')m.windParticipant=row.element==='土'
  if(m.name==='攬芳相攜')m.jadeShadow=row.desc.includes('玉女')
  if(m.name==='移步生塵')m.floatTick=row.desc.startsWith('浮空')
  Object.assign(m,{rate:row.p,elem:row.q,mode:'手填倍率'})
  if(p==='duel')d.manual[manualKey(m.name)]={...m}
- else if(d.group==='攜帶技能'&&selected()===m&&!d.manual[manualKey(m.name)])Object.assign(d.duel,{rate:m.rate,elem:m.elem,...(m.name==='大風起'?{windParticipant:m.windParticipant}:{})})
+ else if(d.group==='攜帶技能'&&selected()===m&&!d.manual[manualKey(m.name)])Object.assign(d.duel,{rate:m.rate,elem:m.elem,...(m.name==='千刃一念'?{skySword:m.skySword}:{}),...(m.name==='大風起'?{windParticipant:m.windParticipant}:{})})
  render();save()
  if(p!=='duel'){const opt=$('moveOptions'+p.split('.')[2]);if(opt)opt.open=true}
  const box=$('db'+p.replaceAll('.',''))
