@@ -1,0 +1,49 @@
+// 固定階數的技能說明估值。保留未取整的物理與元素部分供木樁分別套用防禦。
+const skillGrowth=(()=>{
+ const revised='等級成長（修正版推估）',original='等級成長（原版推估）'
+ const active=z=>z.面板校正===revised||z.面板校正===original
+ const base=(lv,z)=>81.6*lv-(z.面板校正===original?301:301.1)
+ const display=(v,z)=>Math.max(0,z.面板校正===original?Math.round(v+1e-9):Math.ceil(v-1e-9))
+ const elementKeys=[...'金木水火土雷冰風'].map(k=>k+'攻擊')
+ const nonDamage=new Set(['夢隱','無盡·閃','影攝魂·遁','花繁凌波','長歌獻君','流風輕雲','狂發一怒','其餘傷害'])
+ function estimate(a,m,z,level){
+  if(!active(z)||!m.name||nonDamage.has(m.name)||m.mode==='圖 5 參照'||m.flat||!(m.rate>0))return null
+  const attack=(a.最小攻擊+a.最大攻擊)/2
+  const atkRate=m.rate/100,elemRate=(m.elem||0)/100
+  const element=m.element||(elementKeys.some(k=>Number.isFinite(a[k]))?window.showSuiyuanAtlas.elementOf(m):'')
+  const specific=element&&a[element+'攻擊']
+  const elementValue=Number.isFinite(specific)?specific:a.元素攻擊
+  const elemental=elementValue*elemRate
+  const value=lv=>(attack+base(lv,z))*atkRate
+  const physical=value(level),panel=display(physical+elemental,z)
+  const next=display(value(level+1)+elemental,z)
+  return {growth:true,level,attack,atkRate,elemRate,elementValue,element,base:base(level,z),
+   fixed:base(level,z)*atkRate,physical,elemental,panel,next,step:81.6*atkRate,
+   levelDelta:panel-display(value(53)+elemental,z),model:z.面板校正}
+ }
+ function preview(x){
+  const gain=x.next-x.panel
+  const warning=x.level<=3?'基值為負，低等級估值不可靠。':![53,54,55,60,61].includes(x.level)?'此等級缺少截圖驗證。':''
+  return '<div>等級基值<b>'+x.base.toFixed(1)+'</b></div><div>每級理論增量<b>+'+Number(x.step.toFixed(6))+'</b></div>'+
+   '<div>下級預估 · '+(x.level+1)+' 級<b>'+x.next+'（+'+gain+'）</b></div><small>'+x.model+' · '+warning+'實際增量受取整影響。</small>'
+ }
+ function info(n,lv,m){
+  if(!active(d.calc))return ''
+  const reference=m?.mode==='圖 5 參照'
+  const candidate=m&&!reference?m:dbMove(n,0,true)
+  if((!m||reference)&&!dreamForm(n)&&!showSuiyuanAtlas.has(d.hero.job,n)&&!ult53[n]&&!borrowed(n)&&!nativeGate(n))return reference?'<small>圖 5 參照沒有已確認倍率，沿用原表。</small>':''
+  const x=estimate(total(),candidate,d.calc,lv)
+  const note=reference?'<small>副本仍按圖 5 參照結算，等級估值僅供對照。</small>':''
+  if(!x&&!m&&!candidate.flat&&!nonDamage.has(n)){
+   const a=total(),rows=showSuiyuanAtlas.growthRows(n)
+   if(rows.length)return '<details class="growth62"><summary>各分支成長推估 · '+lv+' → '+(lv+1)+' 級</summary><small>依候選倍率逐項推估，不自動合計或套入木樁。</small>'+
+    rows.map(r=>{
+     const y=estimate(a,{name:n,rate:r.p,elem:r.q,element:r.element},d.calc,lv)
+     return '<p>'+esc(r.desc)+'<br>'+y.panel+' → '+y.next+'（+'+(y.next-y.panel)+'）</p>'
+    }).join('')+'</details>'
+  }
+  if(!x)return note+(candidate.flat?'<small>已填固定傷害，保留原值，不另加等級基值。</small>':'')
+  return '<div class="moveBrief" data-growth-preview><div>'+lv+' 級 · 單段面板推估<b>'+x.panel+'</b></div>'+preview(x)+note+'</div>'
+ }
+ return {revised,original,active,estimate,preview,info}
+})()

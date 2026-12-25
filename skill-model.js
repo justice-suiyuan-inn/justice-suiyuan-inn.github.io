@@ -154,7 +154,7 @@ function optionsFor(x){
    const p=+(100*r[3]).toFixed(10),q=+(100*r[4]).toFixed(10)
    if(!Number.isFinite(p)||!Number.isFinite(q))continue
    const desc=item.k+' · '+label(f)+' · '+(r[0]==='一致'?'各階':r[0]+' 階')+' · '+r[1]+' '+p+'% ／ '+r[2]+' '+q+'%'
-   out.push({p,q,desc,order:r[0]===String(tier)?0:1})
+   out.push({p,q,desc,element:r[2],order:r[0]===String(tier)?0:1})
   }
  }
  // 明確選擇後才套用。新欄位不改動既有試算預設值。
@@ -164,7 +164,7 @@ function optionsFor(x){
    if(seg!=='SkillDesc'||(t!=='一致'&&+t!==tier))continue
    const p=+(u*100).toFixed(10),q=+(v*100).toFixed(10)
    const desc='候選 '+k+' · 說明 '+i+' · '+(t==='一致'?'各階':t+' 階')+' · '+kind+' '+p+'% ／ '+element+' '+q+'%'
-   out.push({p,q,desc,order:t===String(tier)?0:1})
+   out.push({p,q,desc,element,order:t===String(tier)?0:1})
   }
  }
  return out.sort((a,b)=>a.order-b.order)
@@ -388,17 +388,25 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
    const stats=total()
    return page43.rows.map(([label,name,rate])=>line(label,fmt(skillParts(stats,{name,rate,elem:rate,flat:0},d.calc,lv).panel)+'外功金傷害')).join('')+'<small>依目前面板與試算設定估算，荊軻三現顯示單次傷害。</small>'
   }
-  return page43.rows.map(([label,value,rate])=>line(label,rate?(ratio?rate+'%傷害倍率':value+'外功金傷害'):value)).join('')
+  const current=!ratio&&job===d.hero.job&&skillGrowth.active(d.calc)?total():null
+  return page43.rows.map(([label,value,rate])=>{
+   if(!rate)return line(label,value)
+   if(ratio)return line(label,rate+'%傷害倍率')
+   if(!current)return line(label,value+'外功金傷害（截圖）')
+   const part=skillParts(current,{name:n,rate,elem:rate,flat:0},d.calc,lv)
+   return line(label,part.panel+'外功金傷害（推估）')
+  }).join('')
  }
  const detail=job==='碎夢'?r.detail?.split('。').filter(t=>!t.includes('武蘊')&&!t.startsWith('「影刃」')).join('。'):r.detail
  if(job==='碎夢'&&['入夢·掠影步','影攝魂·反照'].includes(n))return ''
 
  if(n==='一夢千一')return line('強化效果','斬滅')+line('','爆發、持續、單體或群體招式命中氣血低於 30% 的目標時追加傷害，對無敵目標無效。')
- if(n==='入夢之光'&&job==='碎夢')return line('傷害',ratio?'165%傷害倍率':'64927外功金傷害')+line('會心提高・舞','114')+line('會心提高・舞持續時間','8秒')+line('會心提高・悟','412')+line('化境持續傷害',ratio?'346.5%傷害倍率/5秒':'136346外功金傷害/5秒')+'<small>53 級截圖參考值，實際傷害依面板而異。</small>'
+ if(n==='入夢之光'&&job==='碎夢')return line('傷害',ratio?'165%傷害倍率':d.hero.job===job&&skillGrowth.active(d.calc)?skillParts(total(),{name:n,rate:165,elem:165}).panel+'外功金傷害（推估）':'64927外功金傷害（截圖）')+line('會心提高・舞','114')+line('會心提高・舞持續時間','8秒')+line('會心提高・悟','412')+line('化境持續傷害',ratio?'346.5%傷害倍率/5秒':'136346外功金傷害/5秒')+'<small>53 級截圖參考值，實際傷害依面板而異。</small>'
 
  if(shadow){
+  const shadowStats=!ratio&&skillGrowth.active(d.calc)&&d.hero.job==='碎夢'?total():null
   const shot=sample65(lv)
-  const value=(rate,i)=>ratio?rate.toFixed(1)+'% 傷害倍率':shot?shot[i].toFixed(1)+' 外功金傷害':'缺本級紀錄'
+  const value=(rate,i)=>ratio?rate.toFixed(1)+'% 傷害倍率':shadowStats?skillParts(shadowStats,{name:n,rate,elem:rate}).panel+' 外功金傷害（推估）':shot?shot[i].toFixed(1)+' 外功金傷害':'缺本級紀錄'
   return line('第一段傷害',value(60,0))+line('第二段傷害',value(60,1))+line('流血總傷害',value(300,2)+'／4 秒')+line('完整命中',value(420,3))+line('對怪物額外傷害','+100.0%')+line('對怪物總倍率','840.0%')+line('重創效果','70.0%／6 秒')+line('','同一目標 11 秒內不會再受此重創。玩家或影子消失時移除流血。')+line('範圍','長 15、寬 5 的矩形')+(ratio?'':'<small>'+lv+' 級 · '+(shot?'截圖面板，合計按三欄相加，未套用目前配裝。':'缺少查表原值。可展開下方逐級比較。')+'</small>')
  }
  if(spec?.name==='碎影'||spec?.name==='碧血丹青'){
@@ -463,6 +471,19 @@ document.addEventListener('click',ev=>{
  el.outerHTML=card38(n,i,x,preview,num)
 },true)
 
+show.growthRows=n=>{
+ const x=lookup(d.hero.job,n)
+ if(!x||x.trait||borrowed(n))return []
+ return optionsFor(x).filter(r=>r.p>0&&Number.isFinite(r.q))
+}
+show.elementOf=m=>{
+ const x=lookup(d.hero.job,m.name)
+ if(x&&!borrowed(m.name)){
+  const kinds=new Set(optionsFor(x).filter(r=>r.p===m.rate&&r.q===m.elem).map(r=>r.element))
+  if(kinds.size===1)return [...kinds][0]
+ }
+ return dreamForm(m.name)?'金':''
+}
 show.native67=n=>native67(lookup(d.hero.job,n))
 show.nativeId67=k=>native67(byKey.get(String(k)))
 show.default67=n=>{
@@ -498,7 +519,7 @@ show.applyRow=b=>{
  const row=optionsFor(x)[b.closest('details').querySelector('select').selectedIndex]
  if(!row)return
  if(row.desc.startsWith('候選')&&!confirm(row.desc+'\n名稱與用途仍待核對。要用這一欄取代目前的攻擊與元素倍率嗎？'))return
- Object.assign(m,{rate:row.p,elem:row.q})
+ Object.assign(m,{rate:row.p,elem:row.q,mode:'手填倍率'})
  if(p==='duel')d.manual[manualKey(m.name)]={...m}
  else if(d.group==='攜帶技能'&&selected()===m&&!d.manual[manualKey(m.name)])Object.assign(d.duel,{rate:m.rate,elem:m.elem})
  render();save()

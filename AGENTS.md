@@ -31,3 +31,5 @@
 從網站根目錄執行 `python -m http.server 8000`。用瀏覽器開啟首頁，檢查網路面板中首次顯示只有 `home-main.js` 這一個 home- 檔。展開目標區塊、重新收合與展開，確認功能正常且沒有重複下載。換職或切換屬性後確認原先展開的區塊仍在。
 
 可用 `index.html?cell=技能&slot=3`、`index.html?cell=內功&slot=0`、`index.html?cycle=金`、`index.html#combat` 和 `index.html#wuyun` 驗證直接定位。
+
+技能等級估值在 `skill-growth.js`。面板與木樁共用 `simulation.js` 的 `skillParts`，試算模式在 `home-math.js`，圖鑑招式明細在 `skill-model.js`。

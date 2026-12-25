@@ -210,9 +210,9 @@ function skillNotes(){
  const saved=visibleReserve.length?fold('未裝備 · '+visibleReserve.length+' 招','<p>不計入試算。在相容格的技能清單底部可重新裝入，未分類的招式請用自訂技能指定類別。</p>'+visibleReserve.map(m=>'<p>'+esc(m.name)+'　'+m.count+' 次 · 倍率 '+m.rate+'%</p>').join(''),'skillReserve'):''
  return saved+procs
 }
-const fitScopes=['荊軻現匕與連擊','擴大至碎夢已知倍率（推估）','關閉校正']
+const fitScopes=['舊版荊軻現匕與連擊','擴大至碎夢已知倍率（推估）','關閉校正',skillGrowth.revised,skillGrowth.original]
 function migrate(x){
- if(x.calc&&!fitScopes.includes(x.calc.面板校正))x.calc.面板校正=fitScopes[0]
+ if(x.calc&&!fitScopes.includes(x.calc.面板校正))x.calc.面板校正=skillGrowth.revised
  x.zhou=readZhou(x.zhou);x.counts42=counts42(x.counts42)
  x.hero.workshop=workshopData(x.hero.workshop,x.hero.job)
  delete x.hero.mastery
@@ -236,7 +236,7 @@ function migrate(x){
  return arrangeSkills(x)
 }
 const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({workshop:workshopData(),job:'碎夢',stance:'御',suMode:'天問',locked:true,stats:{...naked},load:{...gear(),特質:array(7,()=>item())},points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
-const fresh=()=>arrangeSkills({version:3,zhou:readZhou(),counts42:counts42(),starPlans:starPlans(),starMode:'競技',hero:setup(),raid:{...dummy},custom:{...dummy,名稱:'自訂木樁'},target:'團本木樁，淨土',buff:{名稱:'入夢之光·悟',增傷:0,覆蓋率:100},enemy:{job:'鐵衣',splitDef:true,stats:{氣血上限:997143,...def,抵禦:0},load:gear(),額外減傷:0,額外元素抗性:0,額外會心抗性:0},group:'攜帶技能',choice:0,manual:{},duel:move(),gems:[gem('逢虛'),gem('熔甲')],replace:'額外加入',compare:'競技木樁',calc:{防禦常數:50000,抗性常數:20000,克制常數:50000,會心常數:3136,命中常數:20000,技能常數:30000,競技倍率:100,面板校正:fitScopes[0]}})
+const fresh=()=>arrangeSkills({version:3,zhou:readZhou(),counts42:counts42(),starPlans:starPlans(),starMode:'競技',hero:setup(),raid:{...dummy},custom:{...dummy,名稱:'自訂木樁'},target:'團本木樁，淨土',buff:{名稱:'入夢之光·悟',增傷:0,覆蓋率:100},enemy:{job:'鐵衣',splitDef:true,stats:{氣血上限:997143,...def,抵禦:0},load:gear(),額外減傷:0,額外元素抗性:0,額外會心抗性:0},group:'攜帶技能',choice:0,manual:{},duel:move(),gems:[gem('逢虛'),gem('熔甲')],replace:'額外加入',compare:'競技木樁',calc:{防禦常數:50000,抗性常數:20000,克制常數:50000,會心常數:3136,命中常數:20000,技能常數:30000,競技倍率:100,面板校正:skillGrowth.revised}})
 let d,mode='主要屬性'
 const key='tide-character-3'
 function save(){try{localStorage.setItem(key,JSON.stringify(d));$('toast').textContent='已儲存於本機'}catch{$('toast').textContent='無法儲存，請匯出備份'}}
@@ -377,7 +377,7 @@ const labels62={"911000":["碎夢","碎影"],"911020":["碎夢",""],"911040":["�
 function increments62(k,native=window.showSuiyuanAtlas.nativeId67(k)){
  const steps=(fileValues.source[k]?.steps||[]).filter(r=>!native||r[3]==='一致'||+r[3]===2)
  if(!steps.length)return ''
- return (String(k)==='911060'?'<small>53 級三組樣本反推 N[1] 約 4024，並非原表讀值。54 級以同面板差值 +224 校正。</small>':'')+'<small>ΔN 代表下級減本級的查表差值。階數固定時，依下列公式計算，轉接欄需另查來源。</small>'+fileValues.table(['階數','欄位與分支','升一級的變化'],steps.map(([a,b,c,t,u,v,w])=>[t==='一致'?'各階':t+' 階',esc(a+b+(c==='通用分支'?'':' · '+c)+(w==='1'?' · 轉接':'')),esc(v)+'<small>'+esc(u)+'</small>']))
+ return (String(k)==='911060'?'<small>早期樣本反推 53 級 N[1] 約 4024，53 → 54 級觀測差值 +224。</small>':'')+'<small>ΔN 代表下級減本級的查表差值。階數固定時，依下列公式計算，轉接欄需另查來源。</small>'+fileValues.table(['階數','欄位與分支','升一級的變化'],steps.map(([a,b,c,t,u,v,w])=>[t==='一致'?'各階':t+' 階',esc(a+b+(c==='通用分支'?'':' · '+c)+(w==='1'?' · 轉接':'')),esc(v)+'<small>'+esc(u)+'</small>']))
 }
 function sample65(lv){
  const row=({53:[23610,23610,118048],60:[28059,28059,140293]})[lv]
@@ -391,13 +391,13 @@ function compare65(lv,open=false){
   return [(l===lv?'◆ ':'')+l+' 級',...(hit?hit.map(x=>x.toFixed(1)):['—','—','—','—'])]
  })
  const diff=sample65(60).map((x,i)=>'+'+(x-sample65(53)[i]).toFixed(1))
- const a=total(),base=Math.floor((a.最小攻擊+a.最大攻擊)/2)+a.元素攻擊
+ const a=total(),shadowDamage=r=>skillParts(a,{name:'荊軻·影絕',rate:r,elem:r,flat:0},d.calc,lv).panel
  return '<details class="growth62 shadow65" '+(open?'open':'')+'><summary>荊軻·影絕 · 逐級比較</summary>'+
  '<p>兩段斬擊各 60.0%，流血 4 秒共 300.0%。完整命中 420.0%，對怪物 840.0%。</p>'+
  '<small>目前 '+lv+' 級。下表為遊戲截圖的外功金傷害，合計為三欄相加。破折號表示沒有該級紀錄。</small>'+
  fileValues.table(['等級','第一段','第二段','流血','合計'],[...rows,['兩圖差值',...diff]]).replace('<tr><td>◆','<tr class="current65"><td>◆')+
  '<small>53 級（IMG_0720）總修為 165463，60 級（IMG_0508）總修為 171507。無法確認兩次攻擊面板相同，差值不作升級增量。</small>'+
- (d.hero.job==='碎夢'?'<p>目前角色 · 僅計均攻與金攻</p>'+fileValues.table(['斬擊每段','流血合計','整招'],[[0.6,3,4.2].map(r=>(base*r).toFixed(1))])+'<small>以上是取整前的倍率部分，尚缺固定項、增減傷與目標防禦。</small>':'')+
+ (d.hero.job==='碎夢'?'<p>目前角色 · 依所選模型推估</p>'+fileValues.table(['斬擊每段','流血合計','整招'],[[60,300,420].map(shadowDamage)])+'<small>各項分別取整，不含目標防禦與增減傷。</small>':'')+
  '<p>檔案 911620 的三階倍率相同。每升一級的固定值須另查 N[1]～N[7]，兩次斬擊分別使用前兩項，流血使用後五項。技能編號依三段倍率配對，檔案未標招名。</p></details>'
 }
 function growthTable62(k){
@@ -419,8 +419,8 @@ function growth62(n,lv,m){
  const family=skillFamily(n),rec=files53[n]||files53[family]
  const k=nativeGate(n)?923500:studyOwners.has(n)&&borrowed(n)!==!!study54[n]?null:rec?.[0]||(d.hero.job==='碎夢'?n==='碎影'?'911000':null:null)
  const formulas=k?increments62(k,window.showSuiyuanAtlas.native67(n)):''
- let result=''
- if(d.hero.job==='碎夢'&&isDagger(n)){
+ let result='<div data-level-growth>'+skillGrowth.info(n,lv,m)+'</div>'
+ if(!skillGrowth.active(d.calc)&&d.hero.job==='碎夢'&&isDagger(n)){
   const x=skillParts(total(),m||{name:n,rate:273.9,elem:273.9,flat:0},d.calc,lv)
   if(x.calibrated)result='<div class="moveBrief"><div>第 '+lv+' 級 · 單段面板估值<b>'+fmt(x.panel)+'</b></div>'+levelPreview(x)+'</div>'
   else result='<small>目前倍率、固定傷害或校正設定未套用等級增量。</small>'
@@ -430,7 +430,7 @@ function growth62(n,lv,m){
 function levelPicker(n,m){
  if(!n)return ''
  const lv=skillLevel(n),family=skillFamily(n),dagger=d.hero.job==='碎夢'&&isDagger(n)
- const note=n==='荊軻·影絕'?'與荊軻現匕共用等級 · 53、60 級有截圖，固定項待補':dagger?(lv===53||lv===54?'53 → 54 級實測 +224':'超出 53～54 級，沿用每級 +224 線性推估'):(family!==n?'與'+esc(family)+'共用 · ':'')+'缺逐級原值，沿用原倍率與參考數值'
+ const note=skillGrowth.active(d.calc)?(family!==n?'與'+esc(family)+'共用等級 · ':'')+'依有效等級與攻擊係數推估，特殊效果另計。':n==='荊軻·影絕'?'與荊軻現匕共用等級 · 53、60 級有截圖，固定項待補':dagger?(lv===53||lv===54?'53 → 54 級實測 +224':'超出 53～54 級，沿用每級 +224 線性推估'):(family!==n?'與'+esc(family)+'共用 · ':'')+'缺逐級原值，沿用原倍率與參考數值'
  const bonus=craftLevel63(n),base=base63(n)
  const extra=bonus?'<strong class="up63">'+base+' ＋ 打造 '+bonus+' ＝ '+lv+' 級</strong>':''
  if(unified63())return '<div class="skillLevel"><span>'+esc(n)+' · '+lv+' 級</span>'+extra+'<small>'+note+'</small>'+(tab!==5&&window.showSuiyuanAtlas.has(d.hero.job,n)?'<button type="button" data-guide-name="'+esc(n)+'">查圖鑑</button>':'')+'</div>'+growth62(n,lv,m)
@@ -445,13 +445,16 @@ function changeLevel(box,value){
  render();save()
 }
 function levelPreview(x){
+ if(x.growth)return skillGrowth.preview(x)
  if(!x.calibrated)return ''
  const net=x.levelDelta
  return '<div>相對 53 級<b>'+(net>0?'+':'')+net+'</b></div><div>下級預估 · '+(x.level+1)+' 級<b>'+fmt(Math.max(0,Math.ceil(x.physical+x.elemental+daggerStep-1e-9)))+'</b></div><small>53 → 54 級實測 +224，其他等級按等差推估。</small>'
 }
 function skillParts(a,m,z=d.calc,level=skillLevel(m.name)){
+ const growth=skillGrowth.estimate(a,m,z,level)
+ if(growth)return growth
  const mean=(a.最小攻擊+a.最大攻擊)/2,attack=(m.name==='荊軻·影絕'||ult53[m.name]||nativeGate(m.name)||borrowed(m.name)&&study54[m.name])?Math.floor(mean):mean
- const standard=d.hero.job==='碎夢'&&z.面板校正!==fitScopes[2]&&!m.flat&&m.rate>0&&m.elem===m.rate&&m.mode!=='圖 5 參照'
+ const standard=!skillGrowth.active(z)&&d.hero.job==='碎夢'&&z.面板校正!==fitScopes[2]&&!m.flat&&m.rate>0&&m.elem===m.rate&&m.mode!=='圖 5 參照'
  const calibrated=standard&&isDagger(m.name)&&[273.9,274].includes(m.rate)
  const v=standard&&!calibrated&&m.name!=='荊軻·影絕'&&z.面板校正===fitScopes[1]&&dreamForm(m.name)
  const projected=!!v&&(m.rate===v.rate||m.rate===v.monster||m.name==='無盡·絕'&&drawRates.includes(m.rate))
@@ -463,15 +466,15 @@ function skillParts(a,m,z=d.calc,level=skillLevel(m.name)){
 }
 function daggerSummary(a,m){
  const x=skillParts(a,m)
- return '<div class="moveBrief"><div>面板傷害估值<b>'+fmt(x.panel)+'</b></div>'+levelPreview(x)+'<small>'+(x.calibrated?'依 53 級實測校正 · 攻擊、元素每點各 +2.739':'依目前倍率試算，等級增幅未套用')+'</small></div>'
+ return '<div class="moveBrief"><div>面板傷害估值<b>'+fmt(x.panel)+'</b></div>'+levelPreview(x)+'<small>'+(x.growth?'依目前技能等級推估':x.calibrated?'依 53 級實測校正 · 攻擊、元素每點各 +2.739':'依目前倍率試算，等級增幅未套用')+'</small></div>'
 }
 function panelLine(a,m,parts){
  const x=parts||skillParts(a,m)
  if(!x.atkRate&&!x.elemRate&&!x.fixed)return ''
  const num=v=>Number(v.toFixed(10))
- return '<div class="moveBrief"><div>技能面板估值 · 單段<b>'+fmt(x.panel)+'</b></div>'+levelPreview(x)+'<div>平均攻擊 '+num(x.attack)+'<b>每點 +'+num(x.atkRate)+'</b></div><div>元素攻擊 '+num(a.元素攻擊)+'<b>每點 +'+num(x.elemRate)+'</b></div>'+
- (x.fixed?'<div>'+(x.calibrated||x.projected?'推估基礎傷害':'固定傷害')+'<b>'+num(x.fixed)+'</b></div>':'')+
- '<small>'+(x.calibrated?'依 53 級荊軻現匕校正，採檔案倍率 273.9%。'+(m.name==='荊軻現匕·連擊'?'連擊沿用同倍率推估。':''):x.projected?'沿用荊軻等效基值推估，尚無本招實測。':isDagger(m.name)?'依目前倍率試算，等級增幅未套用。':'依目前攻擊與元素倍率試算。')+'尚未套用目標防禦、抗性、命中、會心及額外增減傷。</small></div>'
+ return '<div class="moveBrief"><div>技能面板估值 · 單段<b>'+fmt(x.panel)+'</b></div>'+levelPreview(x)+'<div>平均攻擊 '+num(x.attack)+'<b>每點 +'+num(x.atkRate)+'</b></div><div>元素攻擊 '+num(x.elementValue??a.元素攻擊)+'<b>每點 +'+num(x.elemRate)+'</b></div>'+
+ (x.fixed?'<div>'+(x.growth||x.calibrated||x.projected?'推估基礎傷害':'固定傷害')+'<b>'+num(x.fixed)+'</b></div>':'')+
+ '<small>'+(x.growth?'按目前等級計算，基值計入攻擊項。':x.calibrated?'依 53 級荊軻現匕校正，採檔案倍率 273.9%。'+(m.name==='荊軻現匕·連擊'?'連擊沿用同倍率推估。':''):x.projected?'沿用荊軻等效基值推估，尚無本招實測。':isDagger(m.name)?'依目前倍率試算，等級增幅未套用。':'依目前攻擊與元素倍率試算。')+'尚未套用目標防禦、抗性、命中、會心及額外增減傷。</small></div>'
 }
 function hit(a,t,pve,m=move(),z=d.calc,single=true){
  if(borrowed(m.name)&&(m.studyMode!=='潛學'||m.name==='清風垂露'))m={...m,...studyDefaults(m.name)}
@@ -514,7 +517,7 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
 }
 function raid(a=total()){
  if(a.喝彩)a={...a,首領克制:a.首領克制-200+200*5/duration}
- let t=target(),s=hit(a,t,true),baseHit=hit(sample,dummy,true,move(),freshSettings),factor=s.avg/baseHit.avg,b=1+d.buff.增傷*cap(d.buff.覆蓋率/100)/100
+ let t=target(),s=hit(a,t,true,move(),{...d.calc,面板校正:fitScopes[2]}),baseHit=hit(sample,dummy,true,move(),{...freshSettings,面板校正:fitScopes[2]}),factor=s.avg/baseHit.avg,b=1+d.buff.增傷*cap(d.buff.覆蓋率/100)/100
  let rows=d.hero.skills.map(liveBranch).concat(d.hero.procs.filter(m=>!specialProc(m)||specialOf(d.hero.job,m.name))).filter(equipped).map(m=>{
   if(isRuin(m.name)&&m.mode==='圖 5 參照')m={...m,mode:'手填倍率',rate:276,elem:276,hits:1,flat:0}
   if(d.hero.job==='碎夢'&&m.name==='碧血丹青')m={...m,mode:'手填倍率',rate:673.2,elem:673.2,hits:1,flat:0,interval:0}

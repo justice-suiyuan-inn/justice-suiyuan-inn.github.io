@@ -112,7 +112,15 @@ function update(e){
  if(p.startsWith('duel.')&&p!=='duel.name')d.manual[manualKey(d.duel.name)]={...d.duel}
  if(p.startsWith('hero.skills.')&&d.group==='攜帶技能'&&selected().mode==='手填倍率'&&!d.manual['m:'+selected().name]){let m=selected();Object.assign(d.duel,{rate:m.rate,elem:m.elem,flat:m.flat,hits:m.hits,name:m.name},dreamForm(m.name)?.monster?dreamParams(dreamForm(m.name),true):{})}
  if(p.startsWith('hero.load.')&&p.endsWith('.name')&&e.type==='change'){path(p.slice(0,-5)).off=false;render()}
- else if(el.tagName==='SELECT'||p==='hero.job')render();else refresh()
+ else if(el.tagName==='SELECT'||p==='hero.job')render()
+ else {
+  refresh()
+  if(e.type==='change'&&/^(duel|hero[.]skills[.]\d+)[.](rate|elem|flat)$/.test(p)){
+   const m=path(p.slice(0,p.lastIndexOf('.')))
+   const box=el.closest('.cellBlock,section')?.querySelector('[data-level-growth]')
+   if(box)box.innerHTML=skillGrowth.info(m.name,skillLevel(m.name),m)
+  }
+ }
  save()
 }
 $('page').oninput=e=>{if(e.target.tagName==='INPUT')update(e)}
