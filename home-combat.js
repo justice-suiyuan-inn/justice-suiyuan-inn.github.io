@@ -34,6 +34,21 @@ const combat=(()=>{
     if(d.buff.增傷&&[S,S+'·悟'].includes(d.buff.名稱.replace(/（.*?）/g,'').trim()))effect('木樁自訂增益','沿用自訂增傷，不套用平均覆蓋率',0,{'增傷%':d.buff.增傷})
     else if(S==='清泉'||S==='清泉·悟')effect('清泉·悟','副本設定的 53 級參考值',0,{'增傷%':1.2},{ref:true})
     switch(S){
+     case '猿戲功':{
+      const lv=skillLevel(S),known=lv===54||lv===55
+      const shield=lv===55?320:315,recovery=lv===55?665:655
+      const mods={'格擋':shield,'持續與群體技能減傷%':15}
+      for(const k of ['氣盾','內功氣盾','外功氣盾']){
+       mods[k]=shield
+       mods['×'+k]=5
+      }
+      effect('切換增益',known?lv+' 級，三種增益擇一':'本級無資料，僅供參照。請切至 54 或 55 級',1800,[
+       ['體碩如猿住',known?{'×氣血回復':5,氣血回復:recovery}:{}],
+       ['力壯如猿威',known?mods:{}],
+       ['身輕如猿飛',known?{'×移動速度':7,移動速度:0.7}:{}]
+      ],{off59:true,unknownLevel:!known})
+      break
+     }
      case '金鐘不壞':
       effect('黃金之軀','可驅散。8 丈內反彈所受傷害的 35%，反彈傷害另計',8,{'傷害減免%':25,'×移動速度':-35,'×攻擊速度':-35},{off59:true});break
      case '金鐘不壞·法身':
@@ -170,7 +185,7 @@ const combat=(()=>{
   for(const e of groups){
    const blocked=e.mutex&&selected.has(e.mutex)&&selected.get(e.mutex)!==e
    if(blocked)e.pick=-1
-   e.reason=blocked?'互斥':e.pick<0?'未勾選':cfg.opening&&!e.start?'尚未觸發':e.sec&&cfg.elapsed>=e.sec?'已結束':e.peak&&cfg.elapsed>0?'衰減待核':''
+   e.reason=e.unknownLevel?'本級待補':blocked?'互斥':e.pick<0?'未勾選':cfg.opening&&!e.start?'尚未觸發':e.sec&&cfg.elapsed>=e.sec?'已結束':e.peak&&cfg.elapsed>0?'衰減待核':''
   }
   return {cfg,groups,sources:[...sources.values()]}
  }
@@ -196,7 +211,7 @@ const combat=(()=>{
   const b=calculate(a,data.groups)
   const active=data.groups.filter(x=>!x.reason)
   const value=(o,k)=>k==='攻擊'?(o.最小攻擊+o.最大攻擊)/2:o[k]||0
-  const rows=['攻擊',...statGroups.flatMap(r=>r[1])].map(k=>{
+  const rows=['攻擊',...statGroups.flatMap(r=>r[1]),'持續與群體技能減傷%'].map(k=>{
    const start=value(a,k),end=value(b,k)
    return {k,start,end,delta:end-start,changed:Math.abs(end-start)>1e-8}
   })
