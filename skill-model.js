@@ -100,6 +100,34 @@ function skillNumbers(x,compact=false){
 const throwHits=[['第1次命中','100%'],['第2次命中','50%'],['第3次起每次命中','10%']]
 const throwNote='增量符合 81.6 × 攻擊係數的取整範圍。沿用反推面板時，等級減 4 可吻合五個分支的 16 筆傷害。原因待核，未推算其他等級。'
 const baiCards={
+ '鳴梟指·唳天':{
+  shot:'1130～1132',motto:'蒼鷹食梟，唳彼九天',cd:15,tags:'單體 碎盾',
+  intro:['向指定目標同時打出 3 發鳴梟指。每發產生持續 1.5 秒的指勁，連續造成碎盾效果。指勁結束時，造成較高的指勁餘波傷害。',['唳天','根據碎盾量縮短冷卻時間，最多縮短 6 秒。指勁餘波對有護盾的目標額外造成 35% 傷害。']],
+  observedOnly:true,rateSource:'962241',candidateStep:40.8,damageSlots:[2,4],
+  growthNote:'兩段增量皆符合 40.8 × 攻擊係數的取整範圍，與鳴梟指原版相同。基值仍待確認，未推算其他等級。',
+  damage:[['指勁總傷害','冰',5380,5385,13,13.2],['每發指勁餘波傷害','冰',34713,34748,85,85.184]],
+  rows:[['打出鳴梟指','共3發'],['指勁持續時間','1.5秒'],['指勁碎盾上限','目標最大氣血36%'],['餘波對護盾目標額外傷害','35%'],['冷卻時間最多縮減','6秒']],
+  calcHint:'指勁總傷害與每發餘波分開計算。試算三發餘波時，將每次段數設為 3。碎盾量與冷卻縮減未自動換算。',
+  targetRule:{part:1,label:'餘波命中時',factors:{無護盾:1,'有護盾（額外 35%）':1.35}}
+ },
+ 貓貓黏彈:{
+  shot:'1133～1136',motto:'你被貓貓盯上了！',cd:3,tags:'單體 削弱 強控',range:'17距離內的單體目標',shape:'single43',
+  intro:['向目標投擲一枚貓貓檢視彈，黏上後延遲爆炸，造成無法格擋的傷害和減速，並檢視目標攜帶的流派、江湖、絕技和內功。',['負重','黏上空中目標時，引爆倒數從 5 秒縮短為 1.5 秒。引爆可擊落空中目標，造成 300% 傷害。空中霸體、免控目標受到 200% 傷害。'],'目標已被浮空時不再額外提升傷害。目標處於無法擊落狀態時，不縮短倒數，也不額外提升傷害。',['充能','每 10 秒充能 1 次，最多累積 2 次。']],
+  formulaId:'961050',
+  damage:[['一段傷害','土',64137,64254,143,143],['爆炸傷害','土',69071,69196,154,154]],
+  rows:[['初始／縮短後引爆倒數','5／1.5秒'],['單次充能時間','10秒'],['最大累積次數','2次'],['減速效果','50%，持續4秒']],
+  effectNote:'爆炸無法格擋。空中可擊落目標受到 300% 傷害，空中霸體或免控時為 200%。已被浮空或無法擊落時無額外增傷。',
+  calcHint:'空中倍率僅套用於爆炸，並略過格擋判定。引爆倒數與充能不會自動增加施放次數。',
+  targetRule:{part:1,label:'引爆時目標狀態',unblockable:true,factors:{'地面（100%）':1,'空中可擊落（300%）':3,'空中霸體或免控（200%）':2,'已被浮空（100%）':1,'無法擊落（100%）':1}}
+ },
+ 墨破山河:{
+  shot:'1137～1139',motto:'淋漓狂墨，蕩破山河',cd:15,tags:'爆發 弱控 遠程',range:'15距離內的單體目標',shape:'single43',
+  intro:['迅速揮毫點出一個「破」字飛向目標，附著後持續造成傷害。水墨飛濺攻擊首領時造成高額擊破，對處於擊破狀態的怪物額外造成傷害。',['潑墨','正面命中玩家時，墨跡會遮擋目標的部分視野，並降低內外功命中。玩家可觸碰螢幕上的墨跡擦拭。']],
+  formulaId:'960389',damage:[['破字總傷害','水',212737,213124,474,474.32]],
+  rows:[['對怪物擊破值','400%'],['對擊破狀態怪物額外傷害','150%'],['對玩家墨跡持續時間','4秒'],['墨跡狀態命中下降效果','40%'],['墨跡效果冷卻時間','15秒']],
+  calcHint:'破字已是總傷害。400% 為擊破值，不計入傷害倍率。對玩家的墨跡效果只列於說明。',
+  targetRule:{part:0,label:'副本怪物狀態',pveOnly:true,factors:{未擊破:1,'已擊破（額外 150%）':2.5}}
+ },
  '乾坤一擲·鴆':{
   shot:'1118～1120',motto:'長風一蓑，乾坤一擲',cd:8,tags:'群體 遠程',range:'半徑為13的扇形',shape:'fan43',
   intro:['天下一擲定乾坤，向前拋擲 5 枚毒鴆。著地後依次爆炸，造成範圍傷害。',['掠影','毒鴆爆炸附帶減速效果，並對非玩家敵人造成額外傷害。'],['乾坤未定','可切換技能風格，拋擲不同類型的武器。']],
@@ -591,10 +619,13 @@ show.picker=(m,p)=>{
  const missing=!m.rate&&!m.elem&&!m.flat&&!dreamForm(m.name)?(rows.length?'尚未帶入倍率，請選擇下方資料庫欄位或手填。':'未確認傷害公式，新配置預設為 0，可手填。'):''
  const info=baiCards[m.name]
  const rules=info?.falloff?'「每次段數」填同一目標命中次數，依序按 100%、50%、第 3 次起各 10% 計算。'+(info.guaranteedCrit?'金幣爆炸命中必會心。':info.monsterBonus?'只有毒鴆爆炸對副本怪物增傷 50%。':m.name==='乾坤一擲·羽'?'拋擲和召回分開選算。':'拋擲和回收分開選算，未另計減防。'):''
- const brief=rules+(info?.observedOnly?'本招只帶入倍率，不加等級成長。截圖總傷害不直接套用。':'')+prompt+(rows.length?'':hint)+missing
+ const rule=info?.targetRule
+ const condition=rule&&(!rule.pveOnly||p!=='duel')&&show.targetRule(m)
+  ?'<div style="margin-top:10px">'+field(p+'.baiTarget',rule.label,Object.keys(rule.factors))+'</div>':''
+ const brief=(info?.calcHint||'')+rules+(info?.observedOnly?'本招只帶入倍率，不加等級成長。截圖總傷害不直接套用。':'')+prompt+(rows.length?'':hint)+missing
  if(!rows.length)return brief?'<small>'+brief+'</small>':''
  if(m.mode==='圖 5 參照'||isRuin(x.n)||isSoul(x.n)||charged(x.n))return ''
- return (foreign?'<small>'+hint+'</small>':'')+'<details '+(!m.rate&&!m.elem?'open ':'')+'class="dbPanel" id="db'+p.replaceAll('.','')+'"><summary>資料庫倍率 · '+rows.length+' 筆可選</summary><small>'+brief+'每次只帶入一個說明欄的攻擊及元素倍率，保留固定傷害和段數。查表值未補齊，效果、治療與分段欄不代表整招傷害。</small><label>倍率欄位<select aria-label="資料庫倍率">'+rows.map((o,i)=>choice(i,o.desc,false)).join('')+'</select></label><button type="button" data-dbapply="'+p+'">帶入所選倍率</button></details>'
+ return (foreign?'<small>'+hint+'</small>':'')+'<details '+(!m.rate&&!m.elem?'open ':'')+'class="dbPanel" id="db'+p.replaceAll('.','')+'"><summary>資料庫倍率 · '+rows.length+' 筆可選</summary><small>'+brief+'每次只帶入一個說明欄的攻擊及元素倍率，保留固定傷害和段數。查表值未補齊，效果、治療與分段欄不代表整招傷害。</small><label>倍率欄位<select aria-label="資料庫倍率">'+rows.map((o,i)=>choice(i,o.desc,!!rule&&m.rate===o.p&&m.elem===o.q)).join('')+'</select></label><button type="button" data-dbapply="'+p+'">帶入所選倍率</button></details>'+condition
 }
 const families38=`荊軻現匕 荊軻·影絕
 無盡·滅 無盡·寂滅
@@ -975,6 +1006,13 @@ show.default67=n=>{
 }
 show.has=(job,name)=>name!=='普通攻擊'&&!!lookup(job,name)
 show.baiRecord=n=>baiCards[n]
+// 試算只對已核對的特定分段套用條件，切回其他倍率時忽略已儲存的狀態。
+show.targetRule=m=>{
+ const c=baiCards[m.name],rule=c?.targetRule
+ if(!rule||m.flat||m.mode==='圖 5 參照')return null
+ const row=c.rates[rule.part]
+ return row.p===m.rate&&row.q===m.elem?rule:null
+}
 show.companionLevel=n=>lookup(d.hero.job,n)?.cat==='群俠'?54:undefined
 show.equippedIntro=(m,i)=>card38(m.name,i,undefined,'',numericCards.has(m.name))
 show.extra38=n=>{const x=lookup(d.hero.job,n);return x?.cat?skillNumbers(x,true):''}

@@ -540,6 +540,11 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  const card=window.showSuiyuanAtlas?.baiRecord?.(m.name)
  const bonus=card?.monsterBonus
  if(pve&&bonus&&m.rate===bonus.rate&&m.elem===bonus.rate)normal*=1+bonus.pct/100
+ const rule=card?.targetRule&&window.showSuiyuanAtlas.targetRule(m)
+ if(rule&&(pve||!rule.pveOnly)){
+  if(rule.unblockable)h=1
+  if(Object.hasOwn(rule.factors,m.baiTarget))normal*=rule.factors[m.baiTarget]
+ }
  if(card?.guaranteedCrit)c=1
  const hits=card?.falloff?Math.min(m.hits,1)+.5*cap(m.hits-1)+.1*Math.max(0,m.hits-2):m.hits
  let crit=normal*Math.max(1,(a['會心傷害%']-f(t,'會心防禦%'))/100),avg=h*(normal+(crit-normal)*c)*hits
