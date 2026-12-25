@@ -100,6 +100,27 @@ function skillNumbers(x,compact=false){
 const throwHits=[['第1次命中','100%'],['第2次命中','50%'],['第3次起每次命中','10%']]
 const throwNote='增量符合 81.6 × 攻擊係數的取整範圍。沿用反推面板時，等級減 4 可吻合五個分支的 16 筆傷害。原因待核，未推算其他等級。'
 const baiCards={
+ 換生訣:{
+  shot:'1196～1198',motto:'以魂換生，百難無侵',cd:24,tags:'爆發 護盾',range:'自身',
+  intro:['消耗當前氣血換取護盾，護盾結束或被擊破時造成範圍爆炸傷害。',['藥人化','初始獲得短暫霸體，隨後在護盾持續期間獲得減傷，自身同時受到高額重創。']],
+  formulaId:'962511',sampleBases:{54:5.4,55:46.2},damageAt:6,damage:[['護盾爆炸傷害','火',172847,173020,424,424.16]],
+  rows:[['消耗氣血','20%當前氣血'],['獲得護盾量','35%當前氣血'],['護盾最低值','8%最大氣血'],['護盾最長持續時間','10秒'],['藥人化期間傷害減免','15%'],['藥人化期間自身重創','95%']],
+  calcHint:'護盾結束或被擊破才爆炸，按實際爆炸次數試算。',effectNote:'入戰屬性可選施放前血量，估算護盾與減傷。'
+ },
+ '換生訣·永生':{
+  shot:'1199～1201',motto:'萬劫不復，永生不滅',cd:11,tags:'爆發 護盾',range:'自身',
+  intro:['消耗當前氣血換取護盾，護盾結束或被擊破時造成範圍爆炸傷害。',['換生蠱法','護盾持續期間獲得減傷效果。']],
+  formulaId:'960910',sampleBases:{54:5.4,55:46.2},damageAt:5,damage:[['護盾爆炸傷害','木',65414,65479,158,158.4]],
+  rows:[['消耗氣血','3%當前氣血'],['獲得護盾量','14%當前氣血'],['護盾最低值','7%最大氣血'],['護盾最長持續時間','7秒'],['換生蠱法期間傷害減免','15%']],
+  calcHint:'護盾結束或被擊破才爆炸，按實際爆炸次數試算。',effectNote:'入戰屬性可選施放前血量，估算護盾與減傷。'
+ },
+ 鐵山靠:{
+  shot:'1204～1206',motto:'背如金堅肩似鐵，撞斷山脊撼翻江',cd:0,tags:'單體 弱控',
+  intro:['借強勁內功靠擊敵人造成傷害，並降低目標造成的全傷害。',['勁從內起','重複命中可疊加全傷害降低效果，僅對玩家生效。']],
+  formulaId:'962512',sampleBases:{54:5.4,55:46.2},damage:[['靠擊傷害','土',71721,71793,176,176]],
+  rows:[['全傷害降低效果','10%'],['疊加一次效果','15%'],['疊加兩次效果','20%'],['全傷害降低時間','6秒'],['充能時間','6秒'],['最大累積次數','5次']],
+  calcHint:'按實際靠擊次數試算。每 6 秒充能一次，最多累積 5 次。',effectNote:'降低玩家目標的輸出，未計入自身減傷。'
+ },
  風雪載途:{
   shot:'1190～1192',motto:'千里同途，風雪同歸',cd:18,tags:'持續 屏障',range:'半徑為10的圓形',shape:'circle46',
   intro:['生成能反彈飛行物體的風牆，對附近敵人造成持續傷害並封脈。',['歸途之心','釋放後提升附近友方的遠程抗性。']],
@@ -1079,7 +1100,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const active47=baiVersions(n)?(d.hero.skills.find(m=>equipped(m)&&samePick(n,m.name))?.name||n):isSoul(n)?(d.hero.skills.find(m=>equipped(m)&&isSoul(m.name)&&unlocked(m.name))?.name||'影攝魂'):n
  const branches=family.length>1?'<div class="s38foot"><b>技能分支</b>'+family.map(y=>'<button type="button" '+(y.n==='影攝魂·遁'&&!soulTalent(2)?'class="lock46" aria-description="武韻未解鎖，僅供預覽" ':'')+'data-var38="'+e(y.n)+'" data-active47="'+(y.n===active47)+'" aria-pressed="'+(y.n===n)+'" title="'+e(y.n)+'" aria-label="'+e(y.n)+'">'+icon(y.n,y)+'</button>').join('')+'</div>':''
  return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(page43?.branchOnly?'':'<b>'+lv+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(stage?'<i class="picked64 tier'+stage.index+'">'+stage.label+'</i>'+(page43?.motto?'<small>'+e(page43.motto)+'</small>':''):page43?(page43.branchOnly?'':page43.study||baiCards[n]?'<i class="study51">初傳</i>':page43.grade?'<i class="ultimate50"'+(page43.grade==='絕塵'?' style="background:#934e9d;color:white"':'')+'>'+e(page43.grade)+'</i>':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(slotFor(x)>=0?'<button data-equip="1">'+(d.hero.skills.some(m=>equipped(m)&&m.name===n)?'已裝配':baiVersions(n)&&occupiedElsewhere(d.hero.skills,-1,n)?'切換':'裝配')+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
- '<div class="s38bar">'+(cd?'<span>◷ '+(cd===60?'1分鐘':cd===80?'1分鐘20秒':cd+'秒')+'</span>':'')+(spec?.desc?.split('｜')[0]??page43?.tags??tags38[n]??'').split(/[ ·]+/).filter(Boolean).map(v=>'<span>'+e(v)+'</span>').join('')+'<div>'+['簡','數'].map((v,j)=>'<button type="button" data-view38="'+j+'" aria-pressed="'+(!!j===num)+'">'+v+'</button>').join('')+'</div></div>'+
+ '<div class="s38bar">'+(cd||cd===0?'<span>◷ '+(cd===60?'1分鐘':cd===80?'1分鐘20秒':cd+'秒')+'</span>':'')+(spec?.desc?.split('｜')[0]??page43?.tags??tags38[n]??'').split(/[ ·]+/).filter(Boolean).map(v=>'<span>'+e(v)+'</span>').join('')+'<div>'+['簡','數'].map((v,j)=>'<button type="button" data-view38="'+j+'" aria-pressed="'+(!!j===num)+'">'+v+'</button>').join('')+'</div></div>'+
  (stage?.html||'')+(preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body">'+(stage?.reference||'')+(!stage&&native67(x)?'<small class="native67">本家 · 2 階</small>':'')+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+ (shadow?compare65(lv):'')+formula53(n)+end43:page43?simple43(page43):shared?simple43({intro:shared.intro}):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
  (num&&(!baiCards[n]||baiCards[n].damage)&&(!companionCards[n]||companionCards[n].parts.length)?'<label class="s38pct">顯示百分比數值<input type="checkbox" data-pct38 '+(percent?'checked':'')+'></label>':'')+'</div>'
 }

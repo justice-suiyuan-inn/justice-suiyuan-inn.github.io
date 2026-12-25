@@ -34,6 +34,17 @@ const combat=(()=>{
     if(d.buff.增傷&&[S,S+'·悟'].includes(d.buff.名稱.replace(/（.*?）/g,'').trim()))effect('木樁自訂增益','沿用自訂增傷，不套用平均覆蓋率',0,{'增傷%':d.buff.增傷})
     else if(S==='清泉'||S==='清泉·悟')effect('清泉·悟','副本設定的 53 級參考值',0,{'增傷%':1.2},{ref:true})
     switch(S){
+     case '換生訣':
+     case '換生訣·永生':{
+      const lv=skillLevel(S),known=lv===54||lv===55,base=S==='換生訣',hp=a.氣血上限
+      const ways=[100,75,50,25,10].map(p=>{
+       const shield=hp*Math.max(p/100*(base?.35:.14),base?.08:.07)
+       const cost=hp*p/100*(base?.2:.03)
+       return ['施放前 '+p+'% · 消耗約 '+Math.round(cost)+' 氣血',{護盾:shield,'傷害減免%':15,...(base?{'自身重創%':95}:{})}]
+      })
+      effect(base?'藥人化':'換生蠱法','依常駐氣血上限及施放前血量估算，不扣面板氣血。破盾時請關閉。',base?10:7,known?ways:{},{off59:true,unknownLevel:!known})
+      break
+     }
      case '風雪載途':
      case '風雪載途·同歸':
      case '善惡斷·白':{
@@ -234,7 +245,7 @@ const combat=(()=>{
   const b=calculate(a,data.groups)
   const active=data.groups.filter(x=>!x.reason)
   const value=(o,k)=>k==='攻擊'?(o.最小攻擊+o.最大攻擊)/2:o[k]||0
-  const rows=['攻擊',...statGroups.flatMap(r=>r[1]),'持續與群體技能減傷%','受到玩家傷害降低%','霸體或無敵敵人減傷%','受控減傷%'].map(k=>{
+  const rows=['攻擊',...statGroups.flatMap(r=>r[1]),'持續與群體技能減傷%','受到玩家傷害降低%','霸體或無敵敵人減傷%','受控減傷%','自身重創%'].map(k=>{
    const start=value(a,k),end=value(b,k)
    return {k,start,end,delta:end-start,changed:Math.abs(end-start)>1e-8}
   })
