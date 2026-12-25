@@ -93,6 +93,10 @@ function detail(){
   })
   return
  }
+ if(x.cat==='百家'&&skillRecords[x.n]?.bai){
+  $('sdetail').innerHTML=card38(x.n,-1,x,'',atlasMode38)+actions(x)+'<details><summary>進階資料與來源</summary>'+skillNumbers(x)+'</details><section><h3>目前角色 · 百家</h3>'+levelPicker(x.n)+'</section>'
+  return
+ }
  if(x.cat&&borrowed(x.n)){
   $('sdetail').innerHTML=card38(x.n,-1,x,'',atlasMode38)+actions(x)+'<section><h3>潛學・'+e(x.cat)+'</h3>'+levelPicker(x.n)+'</section>'
   return
