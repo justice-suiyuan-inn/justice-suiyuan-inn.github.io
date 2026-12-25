@@ -30,7 +30,7 @@ const skillGrowth=(()=>{
   const physical=value(level),panel=display(physical+elemental,z)
   const next=bai?.sampleBases&&!useSamples(bai,z,level+1)?null:display(value(level+1)+elemental,z)
   return {growth:true,level,attack,atkRate,elemRate,elementValue,element,base:levelBase(level),
-   fixed:levelBase(level)*atkRate,physical,elemental,panel,next,sampled:!!bai?.sampleBases,step:(bai?.sampleBases?40.8:81.6)*atkRate,
+   fixed:levelBase(level)*atkRate,physical,elemental,panel,next,sampled:!!bai?.sampleBases,step:(bai?.sampleBases?+(bai.sampleBases[55]-bai.sampleBases[54]).toFixed(6):81.6)*atkRate,
    levelDelta:bai?.sampleBases?null:panel-display(value(53)+elemental,z),companion,sharedBase,model:z.面板校正}
  }
  function preview(x){

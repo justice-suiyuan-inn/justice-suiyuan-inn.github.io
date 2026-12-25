@@ -100,6 +100,28 @@ function skillNumbers(x,compact=false){
 const throwHits=[['第1次命中','100%'],['第2次命中','50%'],['第3次起每次命中','10%']]
 const throwNote='增量符合 81.6 × 攻擊係數的取整範圍。沿用反推面板時，等級減 4 可吻合五個分支的 16 筆傷害。原因待核，未推算其他等級。'
 const baiCards={
+ 風雪驚濤:{
+  shot:'1224～1226',motto:'雪怒風驚，鞭山過水',cd:25,tags:'群體 霸體 弱控',range:'半徑為8的圓形',shape:'circle46',
+  intro:['獲得霸體並蓄勢，依周圍敵方玩家人數獲得減傷，對周圍造成傷害及減速。接著擴大傷害和減速範圍，最後一擊可擊飛敵人。',['歸霜寒','蓄勢時可牽引敵人，每次施放最多造成 6 次牽引。每名敵人被牽引後，10 秒內不會再受風雪驚濤牽引。']],
+  formulaId:'962067',sampleBases:{54:4105.78,55:4187.38},damageAt:3,damage:[['風雪總傷害','冰',419355,420118,935,935]],
+  rows:[['蓄勢時減速效果','最大40%'],['期間減傷觸發人數','1／4／7名敵人'],['期間減傷','25%／50%／75%'],['命中時減速效果','40，持續4秒'],['擊飛時間','約1.3秒']],
+  effectNote:'入戰屬性可依敵方玩家人數選擇減傷。命中減速原圖未標百分比。',calcHint:'935% 已包含 5 段各 187% 的冰傷，完整命中請填 1 段。'
+ },
+ 九天扶搖:{
+  shot:'1227～1230',motto:'乘物遊心，逍遙馳騁',cd:40,tags:'單體',range:'自身',shape:'circle46',
+  intro:['短暫獲得霸體並向前飛行，自動穿越低矮地形並避開障礙。飛得越久，冷卻越長。以其他技能中斷時，下一個技能期間維持當前移速。',['離形自如','每名穿越的敵人只受一次傷害，並縮短九天扶搖的冷卻。'],['憑虛御風','飛行時替換燕迴風和跳躍，消耗輕功值向前閃現。'],['虛心靜氣','施放後 50 秒內使用位移標籤技能會增加九天扶搖的冷卻時間。']],
+  formulaId:'962243',sampleBases:{54:4105.78,55:4187.38},damageAt:4,damage:[['離形自如單次傷害','金',98875,99052,218,217.8]],
+  rows:[['初始減傷','25%'],['初始減傷時間','1.5秒'],['最長飛行時間','8.7秒'],['最大移動速度','17'],['離形自如冷卻縮減','每次待核，最多6秒'],['最短技能冷卻時間','15秒'],['虛心靜氣持續時間','50秒']],
+  effectNote:'截圖中每次縮減秒數的首位被遮住，未自動套用。',calcHint:'穿越同一目標只計一次，依實際命中次數試算。飛行時間和位移造成的冷卻變化另計。'
+ },
+ 混沌一破:{
+  shot:'1231～1233',motto:'怒斬無極，驚破混沌',cd:22,tags:'爆發 減傷',
+  intro:['雙手拖刀向前奔跑，移速逐漸提高。1 秒後獲得減傷、遠程抗性與免控。再次釋放向前下劈，在命中位置激發衝擊波。',['龍門破','拖刀越久，衝擊波越多，命中時延長遠程抗性時間。']],
+  formulaId:'960653',sampleBases:{54:4105.78,55:4187.38},damageAt:4,
+  damage:[['下劈傷害','火',44403,44484,99,99],['第一次衝擊波傷害','火',53283,53380,119,118.8],['第二次衝擊波傷害','火',79925,80070,178,178.2],['第三次衝擊波傷害','火',106566,106760,238,237.6]],
+  rows:[['拖刀持續時間','5秒'],['拖刀期間移速最多增加','50%＋3.0'],['一秒後獲得傷害減免','25%'],['一秒後獲得遠程抗性','20%'],['命中時獲得遠程抗性','20%，5秒']],
+  effectNote:'入戰屬性可切換拖刀滿 1 秒及命中後狀態，遠程抗性不重複計入。',calcHint:'下劈與三次衝擊波分開選算，依實際命中次數填寫。'
+ },
  驅狼:{
   shot:'1215～1217',motto:'驅策群狼，視為同伴',cd:30,tags:'爆發 召喚 重創',range:'自身',shape:'self46',
   intro:['召喚灰狼跟隨戰鬥，繼承氣血上限、攻擊和防禦。灰狼飛撲正在攻擊的目標並造成重創。灰狼存活時再施放一次，可指揮牠使用重壓擊飛目標。'],
@@ -537,7 +559,7 @@ function baiFigures(name,c,lv,ratio,line){
  }
  const sample=c.damage.map(([label,type,a,b],i)=>{
   const part=c.parts[i]
-  return '<p>'+e(label)+' · '+type+'<br>'+pair(a,b)+(part?'<br>精確倍率 '+part.p+'% · 54 → 55 級約 +'+Number(((c.sampleBases?40.8:81.6)*part.p/100).toFixed(6)):'')+'</p>'
+  return '<p>'+e(label)+' · '+type+'<br>'+pair(a,b)+(part?'<br>精確倍率 '+part.p+'% · 54 → 55 級約 +'+Number(((c.sampleBases?c.sampleBases[55]-c.sampleBases[54]:81.6)*part.p/100).toFixed(6)):'')+'</p>'
  })
  const title='截圖對照 · 54 → 55 級'
  if(c.sampleBases){
@@ -550,7 +572,7 @@ function baiFigures(name,c,lv,ratio,line){
    return line(c.damage[i][0]+' · '+(element||'無元素'),y.next==null?String(y.panel):pair(y.panel,y.next))
   })
   return '<small>目前角色 · '+(lv===54?'54 → 55':'55')+' 級傷害推估</small>'+combine(hits)+
-   '<small>以截圖校準，54 → 55 級基值增加 40.8。其他等級只計倍率。</small>'+ref
+   '<small>以截圖校準，54 → 55 級基值增加 '+(c.sampleBases[55]-c.sampleBases[54]).toFixed(1)+'。其他等級只計倍率。</small>'+ref
  }
  if(!c.parts.length||!skillGrowth.active(d.calc))return '<small>'+title+'</small>'+combine(sample)+note
  const stats=total()
@@ -850,7 +872,7 @@ show.picker=(m,p)=>{
  const brief=(info?.calcHint||'')+rules+(info?.observedOnly?'本招只帶入倍率，不加等級成長。截圖總傷害不直接套用。':'')+prompt+(rows.length?'':hint)+missing
  if(!rows.length)return brief?'<small>'+brief+'</small>':''
  if(m.mode==='圖 5 參照'||isRuin(x.n)||isSoul(x.n)||charged(x.n))return ''
- return (foreign?'<small>'+hint+'</small>':'')+'<details '+(!m.rate&&!m.elem?'open ':'')+'class="dbPanel" id="db'+p.replaceAll('.','')+'"><summary>資料庫倍率 · '+rows.length+' 筆可選</summary><small>'+brief+'每次只帶入一個說明欄的攻擊及元素倍率，保留固定傷害和段數。查表值未補齊，效果、治療與分段欄不代表整招傷害。</small><label>倍率欄位<select aria-label="資料庫倍率">'+rows.map((o,i)=>choice(i,o.desc,(!!rule||info?.heldRate||info?.playerRate||info?.formulaId==='960420'||info?.observedOnly)&&m.rate===o.p&&m.elem===o.q)).join('')+'</select></label><button type="button" data-dbapply="'+p+'">帶入所選倍率</button></details>'+condition
+ return (foreign?'<small>'+hint+'</small>':'')+'<details '+(!m.rate&&!m.elem?'open ':'')+'class="dbPanel" id="db'+p.replaceAll('.','')+'"><summary>資料庫倍率 · '+rows.length+' 筆可選</summary><small>'+brief+'每次只帶入一個說明欄的攻擊及元素倍率，保留固定傷害和段數。查表值未補齊，效果、治療與分段欄不代表整招傷害。</small><label>倍率欄位<select aria-label="資料庫倍率">'+rows.map((o,i)=>choice(i,o.desc,(!!rule||info?.sampleBases||info?.heldRate||info?.playerRate||info?.formulaId==='960420'||info?.observedOnly)&&m.rate===o.p&&m.elem===o.q)).join('')+'</select></label><button type="button" data-dbapply="'+p+'">帶入所選倍率</button></details>'+condition
 }
 const families38=`荊軻現匕 荊軻·影絕
 無盡·滅 無盡·寂滅

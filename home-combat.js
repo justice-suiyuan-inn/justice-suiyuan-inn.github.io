@@ -34,6 +34,15 @@ const combat=(()=>{
     if(d.buff.增傷&&[S,S+'·悟'].includes(d.buff.名稱.replace(/（.*?）/g,'').trim()))effect('木樁自訂增益','沿用自訂增傷，不套用平均覆蓋率',0,{'增傷%':d.buff.增傷})
     else if(S==='清泉'||S==='清泉·悟')effect('清泉·悟','副本設定的 53 級參考值',0,{'增傷%':1.2},{ref:true})
     switch(S){
+     case '風雪驚濤':
+     case '九天扶搖':
+     case '混沌一破':{
+      const lv=skillLevel(S),known=lv===54||lv===55,opts={off59:true,unknownLevel:!known}
+      if(S==='風雪驚濤')effect('蓄勢減傷','依附近敵方玩家人數選擇，蓄勢結束後關閉。',0,known?['1～3人','4～6人','7人以上'].map((n,i)=>[n,{'傷害減免%':25*(i+1)}]):{},{...opts,...cast})
+      else if(S==='九天扶搖')effect('初始減傷','起飛時觸發，僅前 1.5 秒。',1.5,known?{'傷害減免%':25}:{},opts)
+      else effect('龍門破','從所選階段開始計時。拖刀滿 1 秒後最多剩 4 秒，提前下劈時切換或關閉。',4,known?[['拖刀滿 1 秒',{'傷害減免%':25,'遠程抗性%':20}],['命中後',{'遠程抗性%':20}]]:{},{...opts,durations:[4,5]})
+      break
+     }
      case '換生訣':
      case '換生訣·永生':{
       const lv=skillLevel(S),known=lv===54||lv===55,base=S==='換生訣',hp=a.氣血上限
