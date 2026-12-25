@@ -34,6 +34,19 @@ const combat=(()=>{
     if(d.buff.增傷&&[S,S+'·悟'].includes(d.buff.名稱.replace(/（.*?）/g,'').trim()))effect('木樁自訂增益','沿用自訂增傷，不套用平均覆蓋率',0,{'增傷%':d.buff.增傷})
     else if(S==='清泉'||S==='清泉·悟')effect('清泉·悟','副本設定的 53 級參考值',0,{'增傷%':1.2},{ref:true})
     switch(S){
+     case '風雪載途':
+     case '風雪載途·同歸':
+     case '善惡斷·白':{
+      const lv=skillLevel(S),known=lv===54||lv===55,opts={off59:true,unknownLevel:!known}
+      if(S==='風雪載途')effect('歸途之心','位於風牆附近的友方',10,known?{'遠程抗性%':10}:{},opts)
+      else if(S==='風雪載途·同歸'){
+       effect('風護','可被驅散，僅計指定來源的減傷。依實際狀態選擇。',5,known?[10,40].flatMap(v=>[5,9.9].map(sec=>['玩家減傷 '+v+'% · '+sec+'秒',{'受到玩家傷害降低%':v,'霸體或無敵敵人減傷%':25}])):{},{...opts,durations:[5,9.9,5,9.9]})
+      }else{
+       effect('主動減傷','開啟後生效，可被驅散',12.5,known?{'傷害減免%':15}:{},opts)
+       effect('受控減傷','只在受控時生效，解除控制後請取消',0,known?{'受控減傷%':25}:{},opts)
+      }
+      break
+     }
      case '酣飲忘塵·獨醒':{
       const lv=skillLevel(S),known=lv===54||lv===55
       effect('引導減傷','只在引導期間生效，最長 4 秒。護盾與回復另計。',4,known?{'傷害減免%':25}:{},{...cast,off59:true,unknownLevel:!known})
@@ -221,7 +234,7 @@ const combat=(()=>{
   const b=calculate(a,data.groups)
   const active=data.groups.filter(x=>!x.reason)
   const value=(o,k)=>k==='攻擊'?(o.最小攻擊+o.最大攻擊)/2:o[k]||0
-  const rows=['攻擊',...statGroups.flatMap(r=>r[1]),'持續與群體技能減傷%'].map(k=>{
+  const rows=['攻擊',...statGroups.flatMap(r=>r[1]),'持續與群體技能減傷%','受到玩家傷害降低%','霸體或無敵敵人減傷%','受控減傷%'].map(k=>{
    const start=value(a,k),end=value(b,k)
    return {k,start,end,delta:end-start,changed:Math.abs(end-start)>1e-8}
   })
