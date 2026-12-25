@@ -294,6 +294,7 @@ for(const n of ['風雪載途·同歸','善惡斷·白'])skillCatalogue.百家[n
 for(const n of ['換生訣','鐵山靠'])skillCatalogue.百家[n]='介紹'
 for(const n of ['鐵山靠·木曜','鐵山靠·三戈'])skillCatalogue.百家[n]='介紹'
 for(const n of ['驅狼','驅狼·童心'])skillCatalogue.百家[n]='介紹'
+skillCatalogue.百家['大風起·橫流']='介紹'
 const baiFamilies=new Map()
 for(const n of Object.keys(skillCatalogue.百家)){
  const root=n.split('·')[0]
