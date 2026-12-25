@@ -528,6 +528,11 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  const cyclePct=pve?f(a,'首領克制%'):0
  let up=Math.max(0,1+(cyclePct+a['增傷%']+a['技能增強%']+(pve?a['怪物克制%']:a['流派克制%']))/100)
  let down=cap(1-(f(t,'傷害減免%')+f(t,'技能減免%')+f(t,'技能傷害減免%')+(pve?0:f(t,'流派抵禦%')))/100)
+ const card=window.showSuiyuanAtlas?.baiRecord?.(m.name)
+ const rule=card?.targetRule&&window.showSuiyuanAtlas.targetRule(m)
+ // 同一技能的「忽視」與「無視」先視為同一效果，只折減一次。
+ const bypass=typeof rule?.ignore==='number'?rule.ignore:rule?.ignore?.[m.baiTarget]
+ if(Number.isFinite(bypass))down=cap(1-(1-down)*(1-bypass))
  if(blood)down=cap(1-(1-down)*.8)
  let normal=(phys+elem)*(1+f(t,"破戟承傷%")/100)*adj*up*down*(K('技能常數')+Math.max(0,a.技能增強))/(K('技能常數')+Math.max(0,f(t,'技能減免')))*(pve?(a.藏機?1.05:1):z.競技倍率/100*(1+.05*(a.競技特效?.length||0)))
  const neck=necklaceBonus(a,m)
@@ -538,13 +543,11 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  if(m.name==='花繁凌波'||m.name==='長歌獻君'||m.name==='流風輕雲'||m.name==='狂發一怒'||d.hero.job==='碎夢'&&['夢隱','無盡·閃'].includes(m.name))normal=0
  normal*=(1+neck/100)*(1+woodBonus(a,m)/100)*north
  // 每次只試算選定的傷害欄位。命中次數按同一目標計算。
- const card=window.showSuiyuanAtlas?.baiRecord?.(m.name)
  const bonus=card?.monsterBonus
  if(pve&&bonus&&m.rate===bonus.rate&&m.elem===bonus.rate)normal*=1+bonus.pct/100
- const rule=card?.targetRule&&window.showSuiyuanAtlas.targetRule(m)
  if(rule&&(pve||!rule.pveOnly)){
   if(rule.unblockable)h=1
-  if(Object.hasOwn(rule.factors,m.baiTarget))normal*=rule.factors[m.baiTarget]
+  if((!pve||!rule.playerOnly||m.baiTarget!==rule.playerOnly)&&Object.hasOwn(rule.factors,m.baiTarget))normal*=rule.factors[m.baiTarget]
  }
  if(card?.guaranteedCrit)c=1
  const hits=card?.falloff?Math.min(m.hits,1)+.5*cap(m.hits-1)+.1*Math.max(0,m.hits-2):m.hits

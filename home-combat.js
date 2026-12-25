@@ -34,6 +34,11 @@ const combat=(()=>{
     if(d.buff.增傷&&[S,S+'·悟'].includes(d.buff.名稱.replace(/（.*?）/g,'').trim()))effect('木樁自訂增益','沿用自訂增傷，不套用平均覆蓋率',0,{'增傷%':d.buff.增傷})
     else if(S==='清泉'||S==='清泉·悟')effect('清泉·悟','副本設定的 53 級參考值',0,{'增傷%':1.2},{ref:true})
     switch(S){
+     case '五氣朝元':{
+      const lv=skillLevel(S),known=lv===54||lv===55
+      effect('氣血上限',known?'自身與半徑 20 內的小隊成員，依常駐氣血上限計算':'僅有 54、55 級紀錄',1800,known?{'×氣血上限':6,氣血上限:1800}:{},{off59:true,unknownLevel:!known})
+      break
+     }
      case '猿戲功':{
       const lv=skillLevel(S),known=lv===54||lv===55
       const shield=lv===55?320:315,recovery=lv===55?665:655

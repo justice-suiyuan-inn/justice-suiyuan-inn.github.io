@@ -100,6 +100,34 @@ function skillNumbers(x,compact=false){
 const throwHits=[['第1次命中','100%'],['第2次命中','50%'],['第3次起每次命中','10%']]
 const throwNote='增量符合 81.6 × 攻擊係數的取整範圍。沿用反推面板時，等級減 4 可吻合五個分支的 16 筆傷害。原因待核，未推算其他等級。'
 const baiCards={
+ 珠落玉盤:{
+  shot:'1169～1171',motto:'香音杳杳，造化茫茫',cd:20,tags:'單體 弱控 遠程',range:'半徑為18的圓形',shape:'circle46',
+  intro:['琵琶彈出連續小珠弦意後，蓄力凝成大珠弦意追蹤敵人。大珠命中時造成範圍傷害，並造成暈眩。',['嘈嘈急雨','大珠、小珠擊落空中目標。'],['銀瓶乍破','對空中目標忽視部分減傷，施加重創並造成額外傷害。']],
+  formulaId:'960372',damage:[['小珠總傷害','風',144456,144719,322,322.08],['大珠傷害','風',134194,134438,299,299.2]],
+  rows:[['大珠造成暈眩時間','0.4秒'],['對空中目標忽視減傷','50%'],['對空中目標額外傷害','100%'],['對空中目標施加重創','70%，持續6秒']],
+  calcHint:'小珠已是總傷害，段數填 1。大珠另選。依該段命中時的狀態試算，空中時傷害加倍，估算時略過一半目標減傷。重創不計入傷害。',
+  targetRule:{label:'命中時目標狀態',factors:{地面:1,空中:2},ignore:{空中:0.5}}
+ },
+ 五氣朝元:{
+  shot:'1172～1173',motto:'三花聚頂，五氣朝元',cd:30,tags:'群體 強化 輔助',range:'半徑為20的圓形',shape:'circle46',
+  intro:['吸納天地靈氣，聚之於頂，可強化自身與小隊成員的體魄，一定時間內提升氣血上限。'],
+  rows:[['氣血上限增加','6%＋1800點'],['增益持續時間','1800秒']]
+ },
+ 有悔刀法:{
+  shot:'1174～1176',motto:'刀意無雙，閻魔有悔',cd:15,tags:'持續 空中',range:'半徑為20的圓形',shape:'circle46',
+  intro:['長按技能躍至空中，朝地面釋放黑魔氣，並揮出三連斬。',['黑魔氣','造成持續傷害，短時間內受到的黑魔氣傷害會大幅衰減。'],['絕世刀法','對霸體目標造成大量額外傷害，並具有一定忽視減傷效果。']],
+  formulaId:'960354',damageSlots:[0,2],damage:[['閻魔刀總傷害','金',114854,115061,253,253],['黑魔氣每0.5秒','金',44943,45024,99,99]],
+  rows:[['閻魔刀對霸體玩家額外傷害','50%'],['黑魔氣持續時間','5秒'],['多次黑魔氣傷害衰減至','10%'],['黑魔氣對霸體玩家','不衰減，增傷50%'],['閻魔刀和黑魔氣忽視減傷','30%'],['閻魔刀和黑魔氣無視減傷','30%']],
+  effectNote:'面板列出兩項 30%。試算暫按同一效果計一次，未疊加。',
+  calcHint:'閻魔刀已是三連斬總傷害。黑魔氣按每 0.5 秒選算，衰減段另選，未自動判定衰減起點。兩項 30% 暫按一次估算，略過目標減傷的 30%。',
+  targetRule:{label:'命中時目標狀態',ignore:0.3,playerOnly:'霸體玩家',factors:{一般:1,霸體玩家:1.5},byPart:[null,{一般:1,霸體玩家:1.5,'已衰減（10%）':0.1}]}
+ },
+ 酣飲忘塵:{
+  shot:'1177～1178',motto:'山泉煎茶，滌心蕩骨。',cd:80,tags:'單體 治療',range:'自身',shape:'circle46',
+  intro:['持續時間內，會連續消耗最多 3 份功能鍵配置的快捷藥品，恢復更多氣血。技能結束後，藥品會進入更長的冷卻時間。若藥品不足，將導致施放失敗。'],
+  rows:[['持續時間','4秒'],['快捷藥品','最多3份']],
+  effectNote:'藥品不足會施放失敗。截圖未列恢復量與藥品延長冷卻秒數。'
+ },
  降龍在手:{
   shot:'1159～1161',motto:'駕彼六龍，攬鬚攀角',cd:14,tags:'單體 削弱 弱控',range:'半徑為18的圓形',shape:'circle46',
   intro:['向單體目標釋放一道強勁的真氣，對主目標引發多次爆炸並施加伏龍效果。未能成功施加時，冷卻時間降至 6 秒。',['伏龍','降低目標造成的全傷害，僅對玩家生效，可被驅散。每個敵人 24 秒內只能受到一次伏龍效果。']],
@@ -703,9 +731,9 @@ show.picker=(m,p)=>{
  const missing=!m.rate&&!m.elem&&!m.flat&&!dreamForm(m.name)?(rows.length?'尚未帶入倍率，請選擇下方資料庫欄位或手填。':'未確認傷害公式，新配置預設為 0，可手填。'):''
  const info=baiCards[m.name]
  const rules=info?.falloff?'「每次段數」填同一目標命中次數，依序按 100%、50%、第 3 次起各 10% 計算。'+(info.guaranteedCrit?'金幣爆炸命中必會心。':info.monsterBonus?'只有毒鴆爆炸對副本怪物增傷 50%。':m.name==='乾坤一擲·羽'?'拋擲和召回分開選算。':'拋擲和回收分開選算，未另計減防。'):''
- const rule=info?.targetRule
- const condition=rule&&(!rule.pveOnly||p!=='duel')&&show.targetRule(m)
-  ?'<div style="margin-top:10px">'+field(p+'.baiTarget',rule.label,Object.keys(rule.factors))+'</div>':''
+ const rule=info?.targetRule&&show.targetRule(m)
+ const condition=rule&&(!rule.pveOnly||p!=='duel')
+  ?'<div style="margin-top:10px">'+field(p+'.baiTarget',rule.label,Object.keys(rule.factors).filter(k=>p==='duel'||k!==rule.playerOnly))+'</div>':''
  const brief=(info?.calcHint||'')+rules+(info?.observedOnly?'本招只帶入倍率，不加等級成長。截圖總傷害不直接套用。':'')+prompt+(rows.length?'':hint)+missing
  if(!rows.length)return brief?'<small>'+brief+'</small>':''
  if(m.mode==='圖 5 參照'||isRuin(x.n)||isSoul(x.n)||charged(x.n))return ''
@@ -998,7 +1026,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const active47=baiVersions(n)?(d.hero.skills.find(m=>equipped(m)&&samePick(n,m.name))?.name||n):isSoul(n)?(d.hero.skills.find(m=>equipped(m)&&isSoul(m.name)&&unlocked(m.name))?.name||'影攝魂'):n
  const branches=family.length>1?'<div class="s38foot"><b>技能分支</b>'+family.map(y=>'<button type="button" '+(y.n==='影攝魂·遁'&&!soulTalent(2)?'class="lock46" aria-description="武韻未解鎖，僅供預覽" ':'')+'data-var38="'+e(y.n)+'" data-active47="'+(y.n===active47)+'" aria-pressed="'+(y.n===n)+'" title="'+e(y.n)+'" aria-label="'+e(y.n)+'">'+icon(y.n,y)+'</button>').join('')+'</div>':''
  return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(page43?.branchOnly?'':'<b>'+lv+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(stage?'<i class="picked64 tier'+stage.index+'">'+stage.label+'</i>'+(page43?.motto?'<small>'+e(page43.motto)+'</small>':''):page43?(page43.branchOnly?'':page43.study||baiCards[n]?'<i class="study51">初傳</i>':page43.grade?'<i class="ultimate50"'+(page43.grade==='絕塵'?' style="background:#934e9d;color:white"':'')+'>'+e(page43.grade)+'</i>':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(slotFor(x)>=0?'<button data-equip="1">'+(d.hero.skills.some(m=>equipped(m)&&m.name===n)?'已裝配':baiVersions(n)&&occupiedElsewhere(d.hero.skills,-1,n)?'切換':'裝配')+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
- '<div class="s38bar">'+(cd?'<span>◷ '+(cd===60?'1分鐘':cd+'秒')+'</span>':'')+(spec?.desc?.split('｜')[0]??page43?.tags??tags38[n]??'').split(/[ ·]+/).filter(Boolean).map(v=>'<span>'+e(v)+'</span>').join('')+'<div>'+['簡','數'].map((v,j)=>'<button type="button" data-view38="'+j+'" aria-pressed="'+(!!j===num)+'">'+v+'</button>').join('')+'</div></div>'+
+ '<div class="s38bar">'+(cd?'<span>◷ '+(cd===60?'1分鐘':cd===80?'1分鐘20秒':cd+'秒')+'</span>':'')+(spec?.desc?.split('｜')[0]??page43?.tags??tags38[n]??'').split(/[ ·]+/).filter(Boolean).map(v=>'<span>'+e(v)+'</span>').join('')+'<div>'+['簡','數'].map((v,j)=>'<button type="button" data-view38="'+j+'" aria-pressed="'+(!!j===num)+'">'+v+'</button>').join('')+'</div></div>'+
  (stage?.html||'')+(preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body">'+(stage?.reference||'')+(!stage&&native67(x)?'<small class="native67">本家 · 2 階</small>':'')+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+ (shadow?compare65(lv):'')+formula53(n)+end43:page43?simple43(page43):shared?simple43({intro:shared.intro}):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
  (num&&(!baiCards[n]||baiCards[n].damage)&&(!companionCards[n]||companionCards[n].parts.length)?'<label class="s38pct">顯示百分比數值<input type="checkbox" data-pct38 '+(percent?'checked':'')+'></label>':'')+'</div>'
 }
@@ -1096,8 +1124,9 @@ show.baiRecord=n=>baiCards[n]
 show.targetRule=m=>{
  const c=baiCards[m.name],rule=c?.targetRule
  if(!rule||m.flat||m.mode==='圖 5 參照')return null
- const row=c.rates[rule.part]
- return row.p===m.rate&&row.q===m.elem?rule:null
+ const i=c.rates.findIndex(r=>r.p===m.rate&&r.q===m.elem)
+ if(i<0||(rule.part!=null&&rule.part!==i))return null
+ return rule.byPart?.[i]?{...rule,factors:rule.byPart[i]}:rule
 }
 show.companionLevel=n=>lookup(d.hero.job,n)?.cat==='群俠'?54:undefined
 show.equippedIntro=(m,i)=>card38(m.name,i,undefined,'',numericCards.has(m.name))
