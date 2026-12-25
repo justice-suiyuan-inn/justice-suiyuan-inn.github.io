@@ -39,6 +39,11 @@ const combat=(()=>{
       effect('傳功減傷','按目標目前氣血擇一，僅傳功期間生效。',0,known?[['氣血 ≥ 50%',{'傷害減免%':30}],['30% ≤ 氣血 < 50%',{'傷害減免%':50}],['氣血 < 30%',{'傷害減免%':60}]]:{},{off59:true,unknownLevel:!known})
       break
      }
+     case '飛光追羽·哀弦':{
+      const known=[54,55].includes(skillLevel(S))
+      effect('哀弦減傷','蓄勢期間依實際減傷選一檔。受到多名玩家近距離攻擊時提升更快。',0,known?[30,40,50].map(v=>[v+'%',{'傷害減免%':v}]):{},{off59:true,unknownLevel:!known})
+      break
+     }
      case '飛光追羽':{
       const known=[54,55].includes(skillLevel(S))
       effect('驚弦','僅驚弦觸發後 2.1 秒生效，冷卻 80 秒。',0,known?{'傷害減免%':25}:{},{...cast,off59:true,unknownLevel:!known})
