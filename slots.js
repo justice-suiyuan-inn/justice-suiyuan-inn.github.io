@@ -98,7 +98,7 @@ function ruinReport(a,t,pve,m){
 }
 function charged(name){return d.hero.job==='碎夢'&&(name==='無盡·絕'||name==='無盡·閃')}
 function chargeBrief(name){
- if(d.hero.job==='碎夢'&&name==='入夢之光')return '<div class="moveBrief"><div>群體／強化<b>冷卻 14.25 秒</b></div><p>圓形範圍半徑 10，對命中目標附加 5 秒持續傷害。</p><small>截圖未列傷害倍率，請在試算時手動填入。</small></div>'
+ if(d.hero.job==='碎夢'&&name==='入夢之光')return '<div class="moveBrief"><div>群體／強化<b>冷卻 14.55 秒</b></div><p>圓形範圍半徑 10，對命中目標附加 5 秒持續傷害。</p><small>首擊 165%，化境持續傷害 5 秒合計 346.5%。</small></div>'
  if(!charged(name))return ''
  const slash=name==='無盡·絕'
  return '<div class="moveBrief"><div>'+(slash?'群體／遠程<b>冷卻 0 秒':'單體／強化／位移<b>冷卻 0.2 秒')+'</b></div><div>充能 '+(slash?'7 秒／次 · 上限 3 次':'6 秒／次 · 上限 2 次')+'<b>每次千一 −2 秒</b></div>'+

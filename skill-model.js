@@ -353,6 +353,7 @@ function simple43(page){
 function ranks43(page){
  return page.ranks.map(([title,desc,val,more=[]],i)=>'<div class="rank43"><div><span>'+title+'</span><span>'+(['進階','化境','登峰','絕塵','凌雲'][i])+(i>=(page.unlocked??5)?'後解鎖':'（已解鎖）')+'</span></div><div><span>'+words43(desc)+'</span>'+(val?'<span>'+val+'</span>':'')+'</div>'+more.map(([k,v])=>'<div><span>'+e(k)+'</span><span>'+e(v)+'</span></div>').join('')+'</div>').join('')
 }
+const numericCards=new Set()
 function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const percent=percent39.has(n)
  const atlas=i===-1,job=x?.cat||d.hero.job,spec=specialsFor(job).find(z=>z.name===n),shadow=n==='荊軻·影絕',r=skillRecords[n]||{},lv=skillLevel(n)
@@ -401,7 +402,18 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  if(job==='碎夢'&&['入夢·掠影步','影攝魂·反照'].includes(n))return ''
 
  if(n==='一夢千一')return line('強化效果','斬滅')+line('','爆發、持續、單體或群體招式命中氣血低於 30% 的目標時追加傷害，對無敵目標無效。')
- if(n==='入夢之光'&&job==='碎夢')return line('傷害',ratio?'165%傷害倍率':d.hero.job===job&&skillGrowth.active(d.calc)?skillParts(total(),{name:n,rate:165,elem:165}).panel+'外功金傷害（推估）':'64927外功金傷害（截圖）')+line('會心提高・舞','114')+line('會心提高・舞持續時間','8秒')+line('會心提高・悟','412')+line('化境持續傷害',ratio?'346.5%傷害倍率/5秒':'136346外功金傷害/5秒')+'<small>53 級截圖參考值，實際傷害依面板而異。</small>'
+ if(n==='入夢之光'&&job==='碎夢'){
+  // 只在已核對的等級內套用固定差額。會心加成不吃傷害倍率。
+  const known=lv>=53&&lv<=55
+  const crit=(start,step)=>known?String(start+(lv-53)*step):'待確認'
+  const stats=!ratio&&d.hero.job===job&&skillGrowth.active(d.calc)?total():null
+  const damage=rate=>stats?fmt(skillParts(stats,{name:n,element:'金',rate,elem:rate},d.calc,lv).panel)+'外功金傷害':rate+'%傷害倍率'
+  const note=known?'舞每級 +2，悟每級 +28（53～55 級）。':'會心僅核對 53～55 級，未向外推算。'
+  return line('傷害',damage(165))+line('會心提高・舞',crit(114,2))+
+   line('會心提高・舞持續時間','8秒')+line('會心提高・悟',crit(412,28))+
+   line('化境持續傷害',damage(346.5)+'／5秒')+
+   '<small>'+lv+' 級 · '+note+(stats?'傷害依面板推估，持續傷害為 5 秒合計。':ratio?'':'切換至碎夢並啟用等級成長可查看傷害估值。')+'</small>'
+ }
 
  if(shadow){
   const shadowStats=!ratio&&skillGrowth.active(d.calc)&&d.hero.job==='碎夢'?total():null
@@ -453,6 +465,7 @@ document.addEventListener('click',ev=>{
 
  const x=atlas?show.variant(b,n,num):lookup(d.hero.job,n)
  if(atlas&&!x)return
+ if(!atlas){if(num)numericCards.add(n);else numericCards.delete(n)}
  let preview=''
  if(i>=0){
   const m=liveBranch(d.hero.skills[i])
@@ -496,7 +509,7 @@ show.default67=n=>{
  return {rate:rows[0].p,elem:rows[0].q}
 }
 show.has=(job,name)=>name!=='普通攻擊'&&!!lookup(job,name)
-show.equippedIntro=(m,i)=>card38(m.name,i)
+show.equippedIntro=(m,i)=>card38(m.name,i,undefined,'',numericCards.has(m.name))
 show.extra38=n=>{const x=lookup(d.hero.job,n);return x?.cat?skillNumbers(x,true):''}
 
 
