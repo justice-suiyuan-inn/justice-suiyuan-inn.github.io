@@ -96,6 +96,35 @@ function skillNumbers(x,compact=false){
  const body=stats+details+source+awake+files+pending+(tables?fileValues.fold('先前版本的欄位對照',tables):'')
  return body?'<div class="atData">'+body+'</div>':''
 }
+const companionCards={
+ 萌虎出擊:{
+  shot:'0916～0919',motto:'嗷嗚，嗷嗚！',cd:40,tags:'群體 強控 重創',
+  intro:['投擲爆竹，造成忽視減傷的傷害和短暫暈眩。',['暈眩生效','召喚小包助陣，持續造成傷害和暈眩。',true],['暈眩未生效','技能冷卻大幅縮短，召喚傷害較低的小小包。小小包可被攻擊，但無法被擊敗。',true],['追加爆竹','小包和小小包攻擊高減傷敵人時追加爆竹傷害，不會造成暈眩。',true],['公平論武','敵人被爆竹或小包暈眩後，40 秒內免疫萌虎出擊的爆竹和小包效果。技能冷卻退還提高至 20 秒。',true]],
+  rows:[['爆竹傷害','184%傷害倍率'],['重創率','49%，持續2秒'],['爆竹攻擊忽視減傷','50%'],['爆竹暈眩時間','0.5秒'],['追加爆竹攻擊冷卻','3秒'],['小小包助陣持續','15秒'],['小小包助陣時技能冷卻','縮短至12秒'],['小包助陣咆哮傷害','共826%傷害倍率'],['小包助陣咆哮暈眩','1.75秒']],
+  ranks:[['嗷嗚','依力量／氣海提升招式威力','約4%到7%'],['砰！','目標的減傷招式持續越久，小包和小小包的爆竹攻擊冷卻越短，最短為0.5秒。'],['砰砰！','爆竹投擲距離提升','2丈'],['砰砰砰！','暈眩時間延長','10%'],['掌門之威','小包或小小包登場時，主人獲得不可選中和仇恨減少效果，持續5秒。']],
+  range:'半徑為14的圓形',shape:'circle46'
+ },
+ 蜜語含香:{
+  shot:'0920～0922',motto:'香衣迷艷影，紅裳舞花前。',cd:30,tags:'單體 消仇',
+  intro:['對一名首領或菁英怪施加花瓣印記。自身攻擊被標記的敵人時，提升攻擊力和傷害。印記可被驅散。',['共用冷卻','與打虎一式、善惡斷・伶音、醉攬月、雲影濯香、流月無痕共用冷卻時間。',true]],
+  rows:[['對標記怪物的自身攻擊力增加','843'],['對標記怪物的自身傷害增加','4%'],['效果持續時間','30秒']],
+  ranks:[['摧破','提升攻擊力加成','35'],['含羞','印記生效期間降低仇恨獲得量','15%'],['善舞','持續期間減免一次所受高額傷害的20%，僅對倍率大於300%的技能生效。'],['飛花','提升攻擊力加成','35'],['輕舞','技能冷卻時間減少','3秒']],
+  range:'15距離內的單體目標'
+ },
+ 貫破連城:{
+  shot:'0932～0934',motto:'任諸行無常，我自巋然不動。',cd:25,tags:'單體 遠程',
+  intro:['向前方連續擊出拳風和掌風，以一記重拳拳風收尾，造成大量傷害。',['蓄力','技能結束後的25秒內持續積蓄勁力，下次施放貫破連城時依勁力附加額外傷害。施放時若被提前打斷，會損失部分勁力。'],['貫通','技能期間回復流派戰鬥資源。'],['森然','對非建築怪物傷害大幅提高。']],
+  rows:[['連拳傷害','65%傷害倍率，共5段'],['終結重拳傷害','193%傷害倍率'],['額外傷害','最多附加50%傷害'],['每次技能附加傷害上限','150000'],['九州飛光賽季額外傷害上限提高','20%'],['對非建築怪物傷害提升','300%']],
+  ranks:[['摧破','依力量／氣海提升技能傷害','約4%到7%'],['斷惡','終結重拳傷害提高','25%'],['重巒','釋放後會心提高','120點',[['持續時間','30秒']]],['春溪','釋放期間獲得近戰傷害減免','50%'],['破鼎','釋放後爆發技能與單體技能傷害提升400點，持續30秒。無法加成普通攻擊。']]
+ }
+}
+for(const [name,c] of Object.entries(companionCards)){
+ c.grade='凌雲'
+ c.source='54 級凌雲 · 依遊戲畫面列出，升階效果分列。覺版僅特效不同。'
+ skillNotes[name]=[c.tags,c.intro[0],c.intro.slice(1).map(([k,v])=>k+' · '+v).join(' '),'',[]]
+ skillRecords[name]={...skillRecords[name],shot:c.shot,stat:'54 級凌雲 · 冷卻 '+c.cd+' 秒 · '+c.rows.map(pair=>pair.join(' ')).join('、')}
+ skillSources[name]=['台服群俠技能','']
+}
 for(const name of ['劍霄飛流','花繁凌波','流風千刃']){
  const u=ult53[name]
  skillRecords[name]={...skillRecords[name],stat:'截圖 '+u.refLevel+' 級凌雲 · '+u.rows.map(([k,v,rate,suffix])=>k+' '+(rate?rate+'%'+(suffix||''):v)).join('、'),
@@ -363,13 +392,14 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const percent=percent39.has(n)
  const atlas=i===-1,job=x?.cat||d.hero.job,spec=specialsFor(job).find(z=>z.name===n),shadow=n==='荊軻·影絕',r=skillRecords[n]||{},lv=skillLevel(n)
  const icon=(a,y)=>sojPics.skill(y)||art93('技能',a,job)||'<span>'+e(a.split('·').at(-1)[0])+'</span>'
- const isStudy=borrowed(n),shared=study54[n],nativePage=nativeGate(n)?gate57:ult53[n]||(job==='碎夢'||ultimateOwners.has(n))&&pages43[n]
+ const isStudy=borrowed(n),shared=study54[n],nativePage=companionCards[n]?companionCards[n]:nativeGate(n)?gate57:ult53[n]||(job==='碎夢'||ultimateOwners.has(n))&&pages43[n]
  const family=isStudy?[]:(baiVersions(n)||families38.find(f=>f.includes(n))||[]).map(a=>lookup(job,a)).filter(y=>y?.cat&&y.cat===job)
  const page43=isStudy?{...(shared||{}),study:true,grade:'初傳',refLevel:shared?54:lv,shape:shared?.shape||'circle46',motto:shared?.motto||nativePage?.motto||'',tags:shared?.tags||nativePage?.tags||'',ranks:[],intro:shared?.intro||nativePage?.intro||[x?.profile?.[1]||x?.a||'介紹待補。'],source:shared?'潛學初傳・54級，與本家數值分開。':'潛學數值待補。'}:nativePage
  const cd=page43?page43.cd:n==='入夢之光'?'14.55':shadow?'7.76':({'無盡·絕':'0','無盡·閃':'0.2'}[n]||r.stat?.match(/冷卻\s*([\d.]+)\s*秒/)?.[1]||shots[n]?.[1].match(/^([\d.]+) 秒冷卻/)?.[1])
  const intro=n==='一夢千一'?'觸發千一時提高外功攻擊與元素攻擊。斬滅是強化版的一夢千一，無須另外裝配。':spec?.desc?.split('｜')[1]|| (shadow?'向前方斬擊，造成範圍傷害並附帶重創和流血效果。':x?.profile?.[1]||x?.a||(n==='普通攻擊'?'使用目前流派的基本攻擊。':'尚無技能說明。'))
  const line=(k,v)=>'<div class="s38row"><span>'+e(k)+'</span><span>'+gold38(v)+'</span></div>'
  function figures39(ratio){
+ if(companionCards[n])return (lv===54?'':'<small>以下為54級凌雲紀錄，未換算至目前等級。</small>')+page43.rows.map(([k,v])=>line(k,v)).join('')
  if(page43){
   if(n==='花繁凌波'||n==='長歌獻君'||n==='狂發一怒'||n==='流風輕雲')return page43.rows.map(([k,v])=>line(k,v)).join('')
   if(ult53[n]||page43===gate57){
@@ -446,7 +476,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(page43?.branchOnly?'':'<b>'+lv+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(page43?(page43.branchOnly?'':page43.study?'<i class="study51">初傳</i>':page43.grade?'<i class="ultimate50">'+e(page43.grade)+'</i>':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(slotFor(x)>=0?'<button data-equip="1">'+(d.hero.skills.some(m=>equipped(m)&&m.name===n)?'已裝配':baiVersions(n)&&occupiedElsewhere(d.hero.skills,-1,n)?'切換':'裝配')+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
  '<div class="s38bar">'+(cd?'<span>◷ '+cd+'秒</span>':'')+(spec?.desc?.split('｜')[0]||page43?.tags||tags38[n]||'').split(/[ ·]+/).filter(Boolean).map(v=>'<span>'+e(v)+'</span>').join('')+'<div>'+['簡','數'].map((v,j)=>'<button type="button" data-view38="'+j+'" aria-pressed="'+(!!j===num)+'">'+v+'</button>').join('')+'</div></div>'+
  (preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body">'+(native67(x)?'<small class="native67">本家 · 2 階</small>':'')+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+ (shadow?compare65(lv):'')+formula53(n)+end43:page43?simple43(page43):shared?simple43({intro:shared.intro}):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
- (num?'<label class="s38pct">顯示百分比數值<input type="checkbox" data-pct38 '+(percent?'checked':'')+'></label>':'')+'</div>'
+ (num&&!companionCards[n]?'<label class="s38pct">顯示百分比數值<input type="checkbox" data-pct38 '+(percent?'checked':'')+'></label>':'')+'</div>'
 }
 document.addEventListener('change',ev=>{
  const check=ev.target.closest('input[data-pct38]')
@@ -516,6 +546,7 @@ show.default67=n=>{
  return {rate:rows[0].p,elem:rows[0].q}
 }
 show.has=(job,name)=>name!=='普通攻擊'&&!!lookup(job,name)
+show.companionLevel=n=>companionCards[n]?54:undefined
 show.equippedIntro=(m,i)=>card38(m.name,i,undefined,'',numericCards.has(m.name))
 show.extra38=n=>{const x=lookup(d.hero.job,n);return x?.cat?skillNumbers(x,true):''}
 
