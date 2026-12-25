@@ -535,7 +535,11 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  if(d.hero.job==='碎夢'&&m.name==='無盡·絕')normal*=1.16
  if(m.name==='花繁凌波'||m.name==='長歌獻君'||m.name==='流風輕雲'||m.name==='狂發一怒'||d.hero.job==='碎夢'&&['夢隱','無盡·閃'].includes(m.name))normal=0
  normal*=(1+neck/100)*(1+woodBonus(a,m)/100)*north
- let crit=normal*Math.max(1,(a['會心傷害%']-f(t,'會心防禦%'))/100),avg=h*(normal+(crit-normal)*c)*m.hits
+ // 每次只試算選定的傷害欄位。命中次數按同一目標計算。
+ const card=window.showSuiyuanAtlas?.baiRecord?.(m.name)
+ if(card?.guaranteedCrit)c=1
+ const hits=card?.falloff?Math.min(m.hits,1)+.5*cap(m.hits-1)+.1*Math.max(0,m.hits-2):m.hits
+ let crit=normal*Math.max(1,(a['會心傷害%']-f(t,'會心防禦%'))/100),avg=h*(normal+(crit-normal)*c)*hits
  return {h,c,normal,crit,avg,parts,converted,neck,north,shoe:pve?a.鞋子首領:0,cyclePct:Math.round((cyclePct-(pve?f(a,'鞋子首領'):0)-(pve?f(a,'百鍊首領'):0))*100)/100,bai:a.百鍊加成,pierce,ignore,teamResist:pve?f(a,'首領抵禦%'):0,mirror:pve&&a.藏機,arena:!pve&&a.競技特效}
 }
 function raid(a=total()){

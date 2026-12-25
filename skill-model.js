@@ -97,7 +97,31 @@ function skillNumbers(x,compact=false){
  return body?'<div class="atData">'+body+'</div>':''
 }
 // 百家「數」以截圖欄位為準。只有同時記錄傷害與倍率時才提供切換。
+const throwHits=[['第1次命中','100%'],['第2次命中','50%'],['第3次起每次命中','10%']]
+const throwNote='增量符合 81.6 × 攻擊係數的取整範圍。沿用反推面板時，等級減 4 才吻合兩級傷害，原因待核，未推算其他等級。'
 const baiCards={
+ 乾坤一擲:{
+  shot:'1109～1111',motto:'長風一蓑，乾坤一擲',cd:20,tags:'單體 遠程',range:'半徑為9的圓形',shape:'circle46',
+  intro:['拋擲大量暗器造成傷害。',['乾坤未定','可切換技能風格，拋擲不同類型的武器。'],'在效能最佳化場景下，傷害次數降低，總傷害不變。'],
+  observedOnly:true,rateSource:'960370、962524（兩組係數相同）',growthNote:throwNote,
+  damage:[['暗器傷害','雷',54982,55081,122,121.99]],rows:[['傷害次數','5次']],
+  effectNote:'多人重複命中玩家目標時，傷害大幅降低。'
+ },
+ '乾坤一擲·刃':{
+  shot:'1112～1114',motto:'長風一蓑，乾坤一擲',cd:8,tags:'單體 削弱 遠程',range:'半徑為12的扇形',shape:'fan43',
+  intro:['向前拋擲 5 枚迴旋飛刀造成傷害。',['掠影','飛刀會折返飛向自身。若此時發動攻擊，飛刀會一同飛向目標。折返的飛刀附帶減速和減防，多枚命中可疊加減防。減防對首領無效。'],['乾坤未定','可切換技能風格，拋擲不同類型的武器。']],
+  observedOnly:true,rateSource:'960368',growthNote:throwNote,falloff:true,
+  damage:[['拋擲飛刀傷害','雷',19831,19867,44,44],['回收飛刀傷害','雷',59493,59601,132,132]],
+  rows:[...throwHits,['減防效果','7%／5秒'],['每枚減防疊加','2%'],['減速效果','40%，持續3秒']],
+  effectNote:'減防對首領無效。'
+ },
+ '乾坤一擲·金':{
+  shot:'1115～1117',cd:8,tags:'爆發 遠程',range:'半徑為13的扇形',shape:'fan43',
+  intro:['消耗 125 交子，向前拋擲 5 枚金幣，命中敵人後炸開造成範圍傷害。',['千金萬兩','金幣爆炸必定觸發會心。'],['乾坤未定','可切換技能風格，拋擲不同類型的武器。']],
+  observedOnly:true,rateSource:'960408',growthNote:throwNote,falloff:true,guaranteedCrit:true,
+  damage:[['金幣爆炸傷害','金',65443,65561,145,145.2]],rows:throwHits,
+  effectNote:'金幣爆炸必定觸發會心。'
+ },
  天魔嘯:{
   shot:'1099～1101',motto:'困魔嘯天，此恨難絕',cd:25,tags:'持續 強控 霸體 驅散',range:'半徑為6的圓形',shape:'circle46',
   intro:['咆哮對周圍造成持續傷害，持續施加減速、封脈效果。技能期間獲得霸體。',['破膽','每一擊驅散敵人 1 個有利效果。'],['終結一擊','使敵人暈眩。技能結束時自身也會力竭暈眩。']],
@@ -223,7 +247,7 @@ for(const [name,c] of Object.entries(baiCards)){
  if(c.effectNote)effects.push(c.effectNote)
  const hits=(c.damage||[]).map(([k,type,a,b,r])=>k+' '+a+' → '+b+'（+'+(b-a)+'）外功'+type+'傷害（'+r+'%）')
  skillNotes[name]=[c.tags,c.intro[0],c.intro.slice(1).map(v=>Array.isArray(v)?v.join(' · '):v).join(' '),'',[]]
- skillRecords[name]={bai:true,ids:[],shot:c.shot,sample:c.observedOnly?'倍率符合係數表 '+c.rateSource+'。截圖增量與 81.6 × 攻擊係數不符，僅記錄 54、55 級。':c.onlyLevel?'僅記錄 '+c.onlyLevel+' 級，未推算其他等級。':c.parts.length?'係數表 '+c.formulaId+' · '+c.parts.map(r=>r.element+' '+r.p+'%').join('、')+'。同角色推算面板代入修正版，54、55 級各段皆吻合。':c.hasSamples?'僅記錄 54、55 級的變化，未套用傷害公式。':'54 → 55 級各欄顯示值未變。',stat:c.source+' · 冷卻 '+c.cd+' 秒 · '+[...hits,...effects,c.range].filter(Boolean).join('、')}
+ skillRecords[name]={bai:true,ids:[],shot:c.shot,sample:c.observedOnly?'倍率符合係數表 '+c.rateSource+'。'+(c.growthNote||'截圖增量與 81.6 × 攻擊係數不符，僅記錄 54、55 級。'):c.onlyLevel?'僅記錄 '+c.onlyLevel+' 級，未推算其他等級。':c.parts.length?'係數表 '+c.formulaId+' · '+c.parts.map(r=>r.element+' '+r.p+'%').join('、')+'。同角色推算面板代入修正版，54、55 級各段皆吻合。':c.hasSamples?'僅記錄 54、55 級的變化，未套用傷害公式。':'54 → 55 級各欄顯示值未變。',stat:c.source+' · 冷卻 '+c.cd+' 秒 · '+[...hits,...effects,c.range].filter(Boolean).join('、')}
  skillSources[name]=['台服百家技能','']
 }
 function baiFigures(name,c,lv,ratio,line){
@@ -245,7 +269,8 @@ function baiFigures(name,c,lv,ratio,line){
  if(c.observedOnly){
   const observed=c.damage.map(([label,type,a,b])=>line(label+' · '+type,pair(a,b)))
   return '<small>截圖對照 · 54 → 55 級（增量）</small>'+combine(observed)+
-   '<small>截圖增量約為通用公式的一半，未推算其他等級。</small>'
+   '<small>'+e(c.growthNote||'截圖增量約為通用公式的一半，未推算其他等級。')+'</small>'+
+   (c.growthNote?'<details class="growth62"><summary>原始倍率與每級理論增量</summary>'+c.rates.map((r,i)=>'<p>'+e(c.damage[i][0])+' · '+r.p+'%<br>每級約 +'+Number((81.6*r.p/100).toFixed(6))+'</p>').join('')+'</details>':'')
  }
  const sample=c.damage.map(([label,type,a,b],i)=>{
   const part=c.parts[i]
@@ -542,7 +567,9 @@ show.picker=(m,p)=>{
  const prompt=x.src==='語音'?'語音名稱待核。':''
  const hint=foreign?'沿用'+e(d.hero.job)+'面板模擬'+e(x.cat)+'招式。':''
  const missing=!m.rate&&!m.elem&&!m.flat&&!dreamForm(m.name)?(rows.length?'尚未帶入倍率，請選擇下方資料庫欄位或手填。':'未確認傷害公式，新配置預設為 0，可手填。'):''
- const brief=(baiCards[m.name]?.observedOnly?'本招只帶入倍率，不加等級成長。截圖總傷害不直接套用。':'')+prompt+(rows.length?'':hint)+missing
+ const info=baiCards[m.name]
+ const rules=info?.falloff?'「每次段數」填同一目標命中次數，依序按 100%、50%、第 3 次起各 10% 計算。'+(info.guaranteedCrit?'金幣爆炸命中必會心。':'拋擲和回收分開選算，未另計減防。'):''
+ const brief=rules+(info?.observedOnly?'本招只帶入倍率，不加等級成長。截圖總傷害不直接套用。':'')+prompt+(rows.length?'':hint)+missing
  if(!rows.length)return brief?'<small>'+brief+'</small>':''
  if(m.mode==='圖 5 參照'||isRuin(x.n)||isSoul(x.n)||charged(x.n))return ''
  return (foreign?'<small>'+hint+'</small>':'')+'<details '+(!m.rate&&!m.elem?'open ':'')+'class="dbPanel" id="db'+p.replaceAll('.','')+'"><summary>資料庫倍率 · '+rows.length+' 筆可選</summary><small>'+brief+'每次只帶入一個說明欄的攻擊及元素倍率，保留固定傷害和段數。查表值未補齊，效果、治療與分段欄不代表整招傷害。</small><label>倍率欄位<select aria-label="資料庫倍率">'+rows.map((o,i)=>choice(i,o.desc,false)).join('')+'</select></label><button type="button" data-dbapply="'+p+'">帶入所選倍率</button></details>'
@@ -602,7 +629,7 @@ const families38=`荊軻現匕 荊軻·影絕
 傾河 傾河·卷浪
 珠雨 珠雨·飛流
 善惡斷·黑 善惡斷·伶音 善惡斷·白
-乾坤一擲 乾坤一擲·金 乾坤一擲·刃
+乾坤一擲 乾坤一擲·刃 乾坤一擲·金
 打狗棍 打狗棍·絆 打狗棍·戳
 金剛通臂 金剛通臂·匡世
 鐵山靠 鐵山靠·止隱
