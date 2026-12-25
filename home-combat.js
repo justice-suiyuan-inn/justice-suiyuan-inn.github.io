@@ -34,6 +34,11 @@ const combat=(()=>{
     if(d.buff.增傷&&[S,S+'·悟'].includes(d.buff.名稱.replace(/（.*?）/g,'').trim()))effect('木樁自訂增益','沿用自訂增傷，不套用平均覆蓋率',0,{'增傷%':d.buff.增傷})
     else if(S==='清泉'||S==='清泉·悟')effect('清泉·悟','副本設定的 53 級參考值',0,{'增傷%':1.2},{ref:true})
     switch(S){
+     case '如封似閉':{
+      const known=[54,55].includes(skillLevel(S))
+      effect('形意','屏障期間生效，高障持續 2.5 秒。',5.5,known?{'傷害減免%':25,'遠程抗性%':15}:{},{...cast,off59:true,unknownLevel:!known})
+      break
+     }
      case '打狗棍·截':
      case '打狗棍·絆':
      case '移步生塵':{
