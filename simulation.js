@@ -448,7 +448,11 @@ function levelPicker(n,m){
  if(!n)return ''
  const lv=skillLevel(n),family=skillFamily(n),dagger=d.hero.job==='碎夢'&&isDagger(n)
  const bai=window.showSuiyuanAtlas?.baiRecord?.(n)
- const note=bai?.heldRate&&m?.rate===bai.heldRate?"此段僅計倍率，等級成長待核。":bai?.review||(bai?.sampleBases?(skillGrowth.useSamples(bai,d.calc,lv)?'修正版依 54、55 級樣本估算，木樁採用選定分段。':'僅修正版 54、55 級有樣本估值，目前只計倍率。'):bai?.observedOnly?'54 → 55 級僅供截圖對照。木樁只計選用倍率，不加等級成長。':bai?.onlyLevel?'百家初傳 · 僅有 '+bai.onlyLevel+' 級紀錄。':bai?(bai.parts.length&&skillGrowth.active(d.calc)?'切到「數」可看各段成長。木樁只計選用的倍率。':'百家初傳 · 54 → 55 級截圖對照。'):skillGrowth.active(d.calc)?(family!==n?'與'+esc(family)+'共用等級 · ':'')+'依有效等級與攻擊係數推估，特殊效果另計。':n==='荊軻·影絕'?'與荊軻現匕共用等級 · 53、60 級有截圖，固定項待補':dagger?(lv===53||lv===54?'53 → 54 級實測 +224':'超出 53～54 級，沿用每級 +224 線性推估'):(family!==n?'與'+esc(family)+'共用 · ':'')+'缺逐級原值，沿用原倍率與參考數值')
+ const curve=skillGrowth.sharedCurve(bai)
+ const note=bai?(bai.heldRate&&m?.rate===bai.heldRate?'此段僅計倍率，成長待核對。':
+  bai.observedOnly?'數值依當級截圖。木樁只計倍率。':
+  curve&&d.calc.面板校正===skillGrowth.revised?(lv===curve.start||lv===curve.start+1?'依目前角色面板估算。':'依已核對的相鄰等級線性推估。')+(bai.heldRate?'未核對的分段僅顯示截圖值。':''):
+  curve&&bai.sampleBases?'切換至修正版可套用成長公式。':''):skillGrowth.active(d.calc)?(family!==n?'與'+esc(family)+'共用等級 · ':'')+'依有效等級與攻擊係數推估，特殊效果另計。':n==='荊軻·影絕'?'與荊軻現匕共用等級 · 53、60 級有截圖，固定項待補':dagger?(lv===53||lv===54?'53 → 54 級實測 +224':'超出 53～54 級，沿用每級 +224 線性推估'):(family!==n?'與'+esc(family)+'共用 · ':'')+'缺逐級原值，沿用原倍率與參考數值'
  const bonus=craftLevel63(n),base=base63(n)
  const extra=bonus?'<strong class="up63">'+base+' ＋ 打造 '+bonus+' ＝ '+lv+' 級</strong>':''
  if(unified63())return '<div class="skillLevel"><span>'+esc(n)+' · '+lv+' 級</span>'+extra+'<small>'+note+'</small>'+(tab!==5&&window.showSuiyuanAtlas.has(d.hero.job,n)?'<button type="button" data-guide-name="'+esc(n)+'">查圖鑑</button>':'')+'</div>'+growth62(n,lv,m)

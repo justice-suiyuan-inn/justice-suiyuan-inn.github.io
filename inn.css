@@ -829,3 +829,12 @@ body:has(#combatDialog[open]){overflow:hidden}
 
 .s38foot:has(button:nth-of-type(5)){gap:1.5%;padding-right:4px}
 .s38foot:has(button:nth-of-type(5)) button{width:min(56px,calc(18.5% - 7px));height:auto;aspect-ratio:1}
+
+/* 數值頁沿用遊戲的單欄排列，長名稱可換行，數字與單位靠右。 */
+.s38 .numbers101{border-top:1px solid #99bdd065;padding-top:5px;font-variant-numeric:tabular-nums}
+.s38 .numbers101 .s38row{background:linear-gradient(90deg,#071a29bd,#10273991);color:#eff8ff;align-items:baseline;line-height:1.45;padding:4px 8px;gap:8px;margin:0 0 5px;font-family:"Noto Serif TC","Songti TC",serif}
+.s38 .numbers101 .s38row span+span{margin-left:auto;max-width:65%;flex:none;text-wrap:pretty}
+.s38 .numbers101 .s38row span:empty+span{max-width:100%;text-align:left;margin:0}
+.s38 .numbers101 em{color:#ebc779;font-family:system-ui,sans-serif;white-space:nowrap}
+.s38 .numbers101 [data-ratio39]>.s38row span:only-child{max-width:100%}
+.s38 .numbers101 [data-ratio39]>small:not(:only-child){display:none}

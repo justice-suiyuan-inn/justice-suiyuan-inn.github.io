@@ -106,7 +106,7 @@ const baiCards={
   formulaId:'962843',sampleBases:{53:4105.78,54:4187.38},petMonster:5,
   damage:[['流星／衝鋒攻擊傷害','金',26405,26453,58,58.16448],['火焰攻擊傷害','火',80517,80663,180,179.52],['旋風攻擊傷害','風',80517,80663,180,179.52]],
   rows:[['火焰與旋風攻擊冷卻時間','10秒'],['協同攻擊狀態持續時間','35秒'],['對怪物傷害提高至','500%']],
-  review:'係數表 962843。修正版僅依 53、54 級截圖校準。',calcHint:'副本怪物傷害為 5 倍。分段選算，性格觸發與共用冷卻請自行調整次數。'
+  review:'係數表 962843。修正版依 53、54 級截圖校準，其他等級線性推估。',calcHint:'副本怪物傷害為 5 倍。分段選算，性格觸發與共用冷卻請自行調整次數。'
  },
  '山萌海誓·絕':{
   petLevel:54,shot:'1326～1328',motto:'不許！欺負主人！',cd:18.75,tags:'群體',range:'半徑為6的扇形',shape:'fan43',
@@ -706,74 +706,31 @@ for(const [name,c] of Object.entries(baiCards)){
  if(c.effectNote)effects.push(c.effectNote)
  const hits=(c.damage||[]).map(([k,type,a,b,r])=>k+' '+a+' → '+b+'（+'+(b-a)+'）外功'+type+'傷害（'+r+'%）')
  skillNotes[name]=[c.tags,c.intro[0],c.intro.slice(1).map(v=>Array.isArray(v)?v.join(' · '):v).join(' '),'',[]]
- skillRecords[name]={bai:true,ids:[],shot:c.shot,sample:c.fixedNote||c.review||(c.sampleBases?'係數表 '+c.formulaId+'。54、55 級依截圖校準，未取得逐級原值。':c.observedOnly?'倍率符合係數表 '+c.rateSource+'。'+(c.growthNote||'截圖增量與 81.6 × 攻擊係數不符，僅記錄 54、55 級。'):c.onlyLevel?'僅記錄 '+c.onlyLevel+' 級，未推算其他等級。':c.parts.length?'係數表 '+c.formulaId+' · '+c.parts.map(r=>r.element+' '+r.p+'%').join('、')+'。同角色推算面板代入修正版，54、55 級各段皆吻合。':c.hasSamples?'僅記錄 54、55 級的變化，未套用傷害公式。':'54 → 55 級各欄顯示值未變。'),stat:c.source+' · 冷卻 '+c.cd+' 秒 · '+[...hits,...effects,c.range].filter(Boolean).join('、')}
+ skillRecords[name]={bai:true,ids:[],shot:c.shot,sample:c.fixedNote||c.review||(c.sampleBases?'係數表 '+c.formulaId+'。54、55 級依截圖校準，其他等級線性推估。':c.observedOnly?'倍率符合係數表 '+c.rateSource+'。'+(c.growthNote||'截圖增量與 81.6 × 攻擊係數不符，僅記錄 54、55 級。'):c.onlyLevel?'僅記錄 '+c.onlyLevel+' 級，未推算其他等級。':c.parts.length?'係數表 '+c.formulaId+' · '+c.parts.map(r=>r.element+' '+r.p+'%').join('、')+'。同角色推算面板代入修正版，54、55 級各段皆吻合。':c.hasSamples?'僅記錄 54、55 級的變化，未套用傷害公式。':'54 → 55 級各欄顯示值未變。'),stat:c.source+' · 冷卻 '+c.cd+' 秒 · '+[...hits,...effects,c.range].filter(Boolean).join('、')}
  skillSources[name]=[c.petLevel?'台服育寵技能':'台服百家技能','']
 }
 function baiFigures(name,c,lv,ratio,line){
- if(c.petLevel){
-  const a=c.petLevel,levels=a+' → '+(a+1)+' 級',stats=total()
-  const rows=c.rows.map(r=>line(r[0],baiEffect(r)))
-  const hits=c.damage.map(([label,type,v,w,r])=>line(label+' · '+type,ratio?r+'%傷害倍率':baiEffect([label,v,w])))
-  rows.splice(c.damageAt||0,0,...hits)
-  const ref='<small>截圖對照 · '+levels+'</small>'+rows.join('')
-  if(ratio)return ref+(c.formulaId?'<small>精確倍率 · '+c.rates.map(r=>r.p+'%').join(' ／ ')+'</small>':'')
-  if(!c.parts.length||!skillGrowth.active(d.calc)||c.sampleBases&&!skillGrowth.useSamples(c,d.calc,lv))return ref+'<small>'+e(c.review||'')+'</small>'
-  return '<small>目前角色 · '+lv+' 級傷害推估</small>'+c.parts.map(({element,p,q},i)=>{
-   const y=skillGrowth.estimate(stats,{name,element,rate:p,elem:q},d.calc,lv)
-   return line(c.damage[i][0]+' · '+element,y.next==null?String(y.panel):baiEffect(['',y.panel,y.next]))
-  }).join('')+ref
- }
- const at=c.damageAt||0
- const effects=c.rows.map(row=>c.healRatio&&ratio&&row[4]?line(row[0],row[4]):row[2]===undefined?line(row[0],row[1]):
-  '<div class="s38row" style="flex-wrap:wrap"><span>'+e(row[0])+' · 54 → 55 級</span><span style="margin-left:auto">'+gold38(baiEffect(row))+'</span></div>')
- const combine=hits=>{
-  const ordered=effects.slice()
-  hits.forEach((hit,i)=>ordered.splice((ratio?c.ratioSlots?.[i]:undefined)??c.damageSlots?.[i]??(at+i),0,hit))
-  const first=c.gridCount||0
-  const grid=first?'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:6px">'+ordered.slice(0,first).join('')+'</div>':''
-  return grid+ordered.slice(first).join('')+
-  (c.effectNote?'<small>'+e(c.effectNote)+'</small>':'')+
-  (c.hasSamples?'<small>非傷害數值依 54、55 級截圖列出，未推算其他等級。</small>':'')
- }
- if(c.release)return '<small>'+e(c.fixedNote)+'</small>'+combine([])
- if(c.onlyLevel)return (lv===c.onlyLevel?'':'<small>本級無截圖，以下為 '+c.onlyLevel+' 級紀錄。</small>')+combine([])
- const note=c.review?'<small>'+e(c.review)+'</small>':c.hasSamples||lv===54||lv===55?'':'<small>本級無截圖，非傷害效果僅供參照。</small>'
- if(!c.damage)return note+(c.hasSamples?'':'<small>'+e(c.fixedNote||'54 → 55 級 · 各欄顯示增量均為 0')+'</small>')+combine([])
- if(ratio)return (c.fileOnlyRatio?'<small>檔案倍率，已核對兩級傷害</small>':'<small>54、55 級顯示倍率相同</small>')+combine(c.damage.map(([k,,,,r,p])=>line(k,r+'%傷害倍率')))+
-  (c.damage.some((v)=>v[4]!==v[5])?'<small>精確倍率（依上列傷害順序） · '+c.rates.map(r=>r.p+'%').join(' ／ ')+'</small>':'')+note
- const pair=(a,b)=>a+' → '+b+'（+'+(b-a)+'）'
- if(c.observedOnly){
-  const observed=c.damage.map(([label,type,a,b])=>line(label+' · '+type,pair(a,b)))
-  return '<small>截圖對照 · 54 → 55 級（增量）</small>'+combine(observed)+
-   '<small>'+e(c.growthNote||'截圖增量約為通用公式的一半，未推算其他等級。')+'</small>'+
-   (c.growthNote?'<details class="growth62"><summary>原始倍率與每級理論增量</summary>'+c.rates.map((r,i)=>'<p>'+e(c.damage[i][0])+' · '+r.p+'%<br>每級約 +'+Number(((c.candidateStep??81.6)*r.p/100).toFixed(6))+'</p>').join('')+'</details>':'')
- }
- const sample=c.damage.map(([label,type,a,b],i)=>{
+ const start=c.petLevel??c.onlyLevel??54
+ const index=lv-start
+ const known=index===0||index===1&&(c.onlyLevel==null||name.startsWith('千機馭器'))
+ const rows=c.rows.map(([label,a,b,prefix='',percent])=>{
+  if(ratio&&percent)return line(label,percent)
+  if(b===undefined)return line(label,c.onlyLevel&&!known?'待確認':a)
+  return line(label,known?prefix+(index?b:a)+(percent?.includes('治療')?'氣血值':''):'待確認')
+ })
+ const stats=!ratio&&c.parts.length?total():null
+ const side=attackKey(d.hero.job).slice(0,2)
+ c.damage?.forEach(([label,element,a,b,r],i)=>{
   const part=c.parts[i]
-  return '<p>'+e(label)+' · '+type+'<br>'+pair(a,b)+(part?'<br>精確倍率 '+part.p+'% · 54 → 55 級約 +'+Number(((c.sampleBases?c.sampleBases[55]-c.sampleBases[54]:81.6)*part.p/100).toFixed(6)):'')+'</p>'
+  let value=r+'%傷害倍率'
+  if(!ratio){
+   const x=stats&&part&&skillGrowth.estimate(stats,{name,rate:part.p,elem:part.q,element},d.calc,lv)
+   value=x?x.panel+side+element+'傷害':known?(index?b:a)+'外功'+element+'傷害':'待確認'
+  }
+  const at=(ratio?c.ratioSlots?.[i]:undefined)??c.damageSlots?.[i]??((c.damageAt||0)+i)
+  rows.splice(at,0,line(label,value))
  })
- const title='截圖對照 · 54 → 55 級'
- if(c.sampleBases){
-  const ref='<details class="growth62"><summary>'+title+'</summary>'+sample.join('')+'</details>'
-  if(!skillGrowth.useSamples(c,d.calc,lv))return '<small>僅修正版 54、55 級採用樣本推估。以下為截圖紀錄。</small>'+combine(sample)+note
-  const stats=total()
-  const hits=c.parts.map(({p,q,element},i)=>{
-   if(c.heldRate===p)return line(c.damage[i][0]+' · 截圖',pair(c.damage[i][2],c.damage[i][3]))
-   const y=skillGrowth.estimate(stats,{name,rate:p,elem:q,element},d.calc,lv)
-   return line(c.damage[i][0]+' · '+(element||'無元素'),y.next==null?String(y.panel):pair(y.panel,y.next))
-  })
-  return '<small>目前角色 · '+(lv===54?'54 → 55':'55')+' 級傷害推估</small>'+combine(hits)+
-   '<small>以截圖校準，54 → 55 級基值增加 '+(c.sampleBases[55]-c.sampleBases[54]).toFixed(1)+'。其他等級只計倍率。</small>'+ref
- }
- if(!c.parts.length||!skillGrowth.active(d.calc))return '<small>'+title+'</small>'+combine(sample)+note
- const stats=total()
- const rows=c.parts.map(({p,q,element},i)=>{
-  const y=skillGrowth.estimate(stats,{name,rate:p,elem:q,element},d.calc,lv)
-  return line(c.damage[i][0]+' · '+element,pair(y.panel,y.next))
- })
- return '<small>目前角色 · '+lv+' → '+(lv+1)+' 級傷害推估（增量）</small>'+combine(rows)+
-  '<small>'+d.calc.面板校正+' · '+(lv<4?'低等級基值為負，估值不可靠。':'各段分別取整。')+'</small>'+note+
-  '<details class="growth62"><summary>'+title+'</summary>'+sample.join('')+(c.review?'':'<small>僅驗證修正版的 54、55 級。其他等級為推估。</small>')+'</details>'
+ return rows.join('')
 }
 const companionCards={
  流月無痕:{
@@ -938,19 +895,18 @@ const companionSamples={
 function companionFigures(name,page,lv,ratio,line){
  const calc=page.parts.length&&skillGrowth.active(d.calc)&&!ratio
  const stats=calc?total():null
- const header=calc?'<small>'+lv+' → '+(lv+1)+' 級 · '+page.parts[0].element+'傷害推估（增量）'+(lv<4?' · 低等級基值為負，估值不可靠':'')+'</small>':''
  const rows=page.rows.map(([k,v],i)=>{
   const part=page.parts.find(p=>p.index===i)
   if(part){
    if(!stats)return line(k,v.replace(/[0-9.]+%/,part.p+'%'))
    const y=skillGrowth.estimate(stats,{name,rate:part.p,elem:part.q,element:part.element},d.calc,lv)
-   return line(k,v.replace(/[0-9.]+%傷害倍率/,y.panel+' → '+y.next+'（+'+(y.next-y.panel)+'）'))
+   return line(k,v.replace(/[0-9.]+%傷害倍率/,y.panel+attackKey(d.hero.job).slice(0,2)+part.element+'傷害'))
   }
   const sample=companionSamples[name]?.[i]
-  if(sample)return line(k,lv===54?v+' → '+sample+'（55級）':lv===55?sample:'54級 '+v+'／55級 '+sample)
+  if(sample)return line(k,lv===54?v:lv===55?sample:'待確認')
   return line(k,v)
  }).join('')
- return header+rows+(calc?'<small>依目前面板與固定倍率估算，未計額外升階增傷。</small>':'')+(lv!==54?'<small>未換算的效果沿用54級紀錄。</small>':'')
+ return rows
 }
 for(const [name,c] of Object.entries(companionCards)){
  const [element,...rates]=companionRates[name]||[]
@@ -1135,7 +1091,7 @@ const families38=`荊軻現匕 荊軻·影絕
 換生訣 換生訣·永生
 千機馭器 千機馭器·迅`.split('\n').map(s=>s.split(' '))
 const tags38={'荊軻·影絕':'爆發 重創','荊軻現匕':'爆發 位移','無盡·滅':'爆發 無敵 召喚','無盡·寂滅':'爆發 無敵 召喚','影攝魂':'持續 召喚 重創','影攝魂·遁':'持續 格擋','無盡·絕':'群體 遠程','無盡·閃':'單體 強化 位移','入夢之光':'群體 強化'}
-const gold38=t=>e(t).replace(/(^|[^\d.])(\d+)%/g,'$1$2.0%').replace(/範圍傷害|重創|流血|霸體|無敵|[0-9]+(?:\.[0-9]+)?%?/g,v=>'<em>'+v+'</em>')
+const gold38=t=>e(t).replace(/範圍傷害|重創|流血|霸體|無敵|[0-9]+(?:\.[0-9]+)?%?/g,v=>'<em>'+v+'</em>')
 const percent39=new Set([...Object.keys(study54),...Object.keys(ult53),'追魂','影攝魂·遁','無盡·絕','無盡·閃','流星追月','影攝魂','荊軻現匕','荊軻·影絕','無盡·滅','無盡·寂滅'])
 function ruinPage45(second){
  const opening='碎夢衝向選中目標，對目標造成傷害並在其周圍生成3個影，重置百裂千擊的冷卻時間。'
@@ -1264,7 +1220,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const page43=isStudy?{...(shared||{}),study:true,grade:'初傳',refLevel:shared?54:lv,shape:shared?.shape||'circle46',motto:shared?.motto||nativePage?.motto||'',tags:shared?.tags||nativePage?.tags||'',ranks:[],intro:shared?.intro||nativePage?.intro||[x?.profile?.[1]||x?.a||'介紹待補。'],source:shared?.sample||(shared?'潛學初傳・54級，與本家數值分開。':'潛學數值待補。')}:nativePage
  const cd=page43?page43.cd:n==='入夢之光'?'14.55':shadow?'7.76':({'無盡·絕':'0','無盡·閃':'0.2'}[n]||r.stat?.match(/冷卻\s*([\d.]+)\s*秒/)?.[1]||shots[n]?.[1].match(/^([\d.]+) 秒冷卻/)?.[1])
  const intro=n==='一夢千一'?'觸發千一時提高外功攻擊與元素攻擊。斬滅是強化版的一夢千一，無須另外裝配。':spec?.desc?.split('｜')[1]|| (shadow?'向前方斬擊，造成範圍傷害並附帶重創和流血效果。':x?.profile?.[1]||x?.a||(n==='普通攻擊'?'使用目前流派的基本攻擊。':'尚無技能說明。'))
- const line=(k,v)=>'<div class="s38row"><span>'+e(k)+'</span><span>'+gold38(v)+'</span></div>'
+ const line=(k,v)=>'<div class="s38row"><span>'+e(k)+'</span><span>'+gold38(String(v))+'</span></div>'
  function figures39(ratio){
  if(baiCards[n])return baiFigures(n,page43,lv,ratio,line)
  if(companionCards[n])return companionFigures(n,page43,lv,ratio,line)
@@ -1281,8 +1237,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
     const known=lv===54||lv===55
     const x=skillGrowth.estimate(total(),{name:n,rate:180,elem:180,flat:0},d.calc,lv)
     const value=x?fmt(x.panel)+'金傷害（推估）':known?(lv===54?'27129':'27276')+'外功金傷害（截圖）':'未開啟成長估算'
-    const note=x?'依目前角色試套原版公式，均攻保留小數。下級預估 '+x.next+'（+'+(x.next-x.panel)+'）。':'成長估算已關閉。'
-    return line('傷害',ratio?(known?'180%傷害倍率':'180%（假設倍率）'):value)+(known?shared.rows.slice(1).map(([k,v])=>line(k,v)).join(''):'<small>此等級缺少截圖，固定效果待核。</small>')+'<small>'+note+'</small>'
+    return line('傷害',ratio?'180%傷害倍率':value)+(known?shared.rows.slice(1).map(([k,v])=>line(k,v)).join(''):'')
    }
    const stats=!ratio&&studyRates(n).length?total():null
    return shared.rows.map(([label,value,rate,suffix=''])=>line(label,!rate?value:(ratio?rate+'%傷害倍率':fmt(skillParts(stats,{name:n,rate,elem:rate,flat:0}).panel)+'傷害')+suffix)).join('')+(stats?'<small>按目前面板估算，攻擊與元素暫用同一倍率。</small>':'')
@@ -1304,7 +1259,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
   return page43.rows.map(([label,value,rate])=>{
    if(!rate)return line(label,value)
    if(ratio)return line(label,rate+'%傷害倍率')
-   if(!current)return line(label,value+'外功金傷害（截圖）')
+   if(!current)return line(label,lv===(page43.refLevel??53)?value+'外功金傷害（截圖）':'待確認')
    const part=skillParts(current,{name:n,rate,elem:rate,flat:0},d.calc,lv)
    return line(label,part.panel+'外功金傷害（推估）')
   }).join('')
@@ -1319,24 +1274,21 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
   const crit=(start,step)=>known?String(start+(lv-53)*step):'待確認'
   const stats=!ratio&&d.hero.job===job&&skillGrowth.active(d.calc)?total():null
   const damage=rate=>stats?fmt(skillParts(stats,{name:n,element:'金',rate,elem:rate},d.calc,lv).panel)+'外功金傷害':rate+'%傷害倍率'
-  const note=known?'舞每級 +2，悟每級 +28（53～55 級）。':'會心僅核對 53～55 級，未向外推算。'
   return line('傷害',damage(165))+line('會心提高・舞',crit(114,2))+
    line('會心提高・舞持續時間','8秒')+line('會心提高・悟',crit(412,28))+
-   line('化境持續傷害',damage(346.5)+'／5秒')+
-   '<small>'+lv+' 級 · '+note+(stats?'傷害依面板推估，持續傷害為 5 秒合計。':ratio?'':'切換至碎夢並啟用等級成長可查看傷害估值。')+'</small>'
+   line('化境持續傷害',damage(346.5)+'／5秒')
  }
-
  if(shadow){
   const shadowStats=!ratio&&skillGrowth.active(d.calc)&&d.hero.job==='碎夢'?total():null
   const shot=sample65(lv)
   const value=(rate,i)=>ratio?rate.toFixed(1)+'% 傷害倍率':shadowStats?skillParts(shadowStats,{name:n,rate,elem:rate}).panel+' 外功金傷害（推估）':shot?shot[i].toFixed(1)+' 外功金傷害':'缺本級紀錄'
-  return line('第一段傷害',value(60,0))+line('第二段傷害',value(60,1))+line('流血總傷害',value(300,2)+'／4 秒')+line('完整命中',value(420,3))+line('對怪物額外傷害','+100.0%')+line('對怪物總倍率','840.0%')+line('重創效果','70.0%／6 秒')+line('','同一目標 11 秒內不會再受此重創。玩家或影子消失時移除流血。')+line('範圍','長 15、寬 5 的矩形')+(ratio?'':'<small>'+lv+' 級 · '+(shot?'截圖面板，合計按三欄相加，未套用目前配裝。':'缺少查表原值。可展開下方逐級比較。')+'</small>')
+  return line('第一段傷害',value(60,0))+line('第二段傷害',value(60,1))+line('流血總傷害',value(300,2)+'／4 秒')+line('完整命中',value(420,3))+line('對怪物額外傷害','+100.0%')+line('對怪物總倍率','840.0%')+line('重創效果','70.0%／6 秒')+line('','同一目標 11 秒內不會再受此重創。玩家或影子消失時移除流血。')+line('範圍','長 15、寬 5 的矩形')+(ratio?'':'<small>'+lv+' 級 · '+(shot?'截圖面板，合計按三欄相加，未套用目前配裝。':'缺少查表原值。')+'</small>')
  }
  if(spec?.name==='碎影'||spec?.name==='碧血丹青'){
   return spec.stats.filter(([k])=>k!=='冷卻'&&(spec.name==='碎影'||k!==(ratio?'截圖外功金傷害':'整招倍率'))).map(([k,v])=>line(k,(spec.name==='碎影'&&v.includes(' · ')?v.split(' · ')[ratio?0:1]:v).replace(/,(?=\d{3})/g,''))).join('')+'<small>'+e(spec.note||'')+'</small>'
  }
  const values=spec?.stats?spec.stats.filter(z=>z[0]!=='冷卻').map(([k,v])=>line(k,v.replace(/,(?=\d{3})/g,''))).join('')+'<small>'+e(spec.note||'')+'</small>':
- [r.stat||shots[n]?.[1],r.effect||shots[n]?.[2],detail,r.sample].filter(Boolean).flatMap(t=>t.split('。').filter(Boolean)).map(t=>line('',t)).join('')||(x?.fields?.length?x.fields.map(f=>line(label(f),Fval(f,x))).join(''):'<small>尚無可核對的技能數值。</small>')
+ [r.stat||shots[n]?.[1],r.effect||shots[n]?.[2],detail].filter(Boolean).flatMap(t=>t.split('。').filter(Boolean)).map(t=>line('',t)).join('')||(x?.fields?.length?x.fields.map(f=>line(label(f),Fval(f,x))).join(''):'<small>尚無可核對的技能數值。</small>')
  if(!ratio&&x?.cat==='群俠'&&skillGrowth.active(d.calc)){
   const seen=new Set(),stats=total()
   const parts=optionsFor(x).filter(r=>r.p>0&&Number.isFinite(r.q)).map(r=>{
@@ -1344,9 +1296,9 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
    if(seen.has(key))return ''
    seen.add(key)
    const y=skillGrowth.estimate(stats,{name:n,rate:r.p,elem:r.q,element:r.element},d.calc,lv)
-   return line(r.desc.split(' · ').slice(0,2).join(' · ')+' '+r.element,y.panel+' → '+y.next+'（+'+(y.next-y.panel)+'）')
+   return line(r.desc.split(' · ').slice(0,2).join(' · ')+' '+r.element,y.panel+'傷害')
   }).join('')
-  if(parts)return '<small>'+lv+' → '+(lv+1)+' 級 · 檔案候選分段推估，未合計</small>'+parts+values
+  if(parts)return parts+values
  }
  if(!ratio||shadow)return values
  const rows=x?.cat?optionsFor(x).filter(v=>!v.desc.startsWith('候選')&&v.order<=1&&(v.p||v.q)):[]
@@ -1356,14 +1308,14 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  }
  const stage=stage64(n,x,page43)
  const extra41=page43?ranks43(page43,stage?.index):''
- const end43=page43?(page43.range?'<div class="range43">'+page43.range+'<i class="'+(page43.shape||(n==='百裂千擊'?'fan43':'single43'))+'"></i></div>':'')+'<small>'+(page43.source?e(page43.source):page43.ruin?'倍率與檔案吻合，冷卻時間取自53級截圖。':n==='荊軻現匕'?'倍率採檔案原值，截圖為53級。精通已計入空裝面板。':'倍率優先採用檔案，固定傷害值取自53級截圖。')+'</small>':''
+ const end43=page43?(page43.range?'<div class="range43">'+page43.range+'<i class="'+(page43.shape||(n==='百裂千擊'?'fan43':'single43'))+'"></i></div>':''):''
  const figures=num?(baiCards[n]&&!baiCards[n].damage?[false]:[false,true]).map(v=>'<div data-ratio39="'+v+'" '+(v===percent?'':'hidden')+'>'+figures39(v)+'</div>').join(''):''
  const active47=baiVersions(n)?(d.hero.skills.find(m=>equipped(m)&&samePick(n,m.name))?.name||n):isSoul(n)?(d.hero.skills.find(m=>equipped(m)&&isSoul(m.name)&&unlocked(m.name))?.name||'影攝魂'):n
  const branches=family.length>1?'<div class="s38foot"><b>技能分支</b>'+family.map(y=>'<button type="button" '+(y.n==='影攝魂·遁'&&!soulTalent(2)?'class="lock46" aria-description="武韻未解鎖，僅供預覽" ':'')+'data-var38="'+e(y.n)+'" data-active47="'+(y.n===active47)+'" aria-pressed="'+(y.n===n)+'" title="'+e(y.n)+'" aria-label="'+e(y.n)+'">'+icon(y.n,y)+'</button>').join('')+'</div>':''
  return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(page43?.branchOnly||page43?.release?'':'<b>'+lv+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(stage?'<i class="picked64 tier'+stage.index+'">'+stage.label+'</i>'+(page43?.motto?'<small>'+e(page43.motto)+'</small>':''):page43?(page43.release?'<i>預覽</i>':page43.branchOnly?'':page43.study||baiCards[n]?'<i class="study51">初傳</i>':page43.grade?'<i class="ultimate50"'+(page43.grade==='絕塵'?' style="background:#934e9d;color:white"':'')+'>'+e(page43.grade)+'</i>':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(!page43?.release&&slotFor(x)>=0?'<button data-equip="1">'+(d.hero.skills.some(m=>equipped(m)&&m.name===n)?'已裝配':baiVersions(n)&&occupiedElsewhere(d.hero.skills,-1,n)?'切換':'裝配')+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
- '<div class="s38bar">'+(cd||cd===0?'<span>◷ '+(cd===60?'1分鐘':cd===80?'1分鐘20秒':cd+'秒')+'</span>':'')+(spec?.desc?.split('｜')[0]??page43?.tags??tags38[n]??'').split(/[ ·]+/).filter(Boolean).map(v=>'<span>'+e(v)+'</span>').join('')+'<div>'+['簡','數'].map((v,j)=>'<button type="button" data-view38="'+j+'" aria-pressed="'+(!!j===num)+'">'+v+'</button>').join('')+'</div></div>'+
- (stage?.html||'')+(preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body">'+(stage?.reference||'')+(!stage&&native67(x)?'<small class="native67">本家 · 2 階</small>':'')+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+ (shadow?compare65(lv):'')+formula53(n)+end43:page43?simple43(page43):shared?simple43({intro:shared.intro}):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
- (num&&(!baiCards[n]||baiCards[n].damage)&&(!companionCards[n]||companionCards[n].parts.length)?'<label class="s38pct">顯示百分比數值<input type="checkbox" data-pct38 '+(percent?'checked':'')+'></label>':'')+'</div>'
+ '<div class="s38bar">'+(cd||cd===0?'<span>◷ '+(cd>=60?Math.floor(cd/60)+'分鐘'+(cd%60?+(cd%60).toFixed(2)+'秒':''):cd+'秒')+'</span>':'')+(spec?.desc?.split('｜')[0]??page43?.tags??tags38[n]??'').split(/[ ·]+/).filter(Boolean).map(v=>'<span>'+e(v)+'</span>').join('')+'<div>'+['簡','數'].map((v,j)=>'<button type="button" data-view38="'+j+'" aria-pressed="'+(!!j===num)+'">'+v+'</button>').join('')+'</div></div>'+
+ (stage?.html||'')+(preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body'+(num?' numbers101':'')+'">'+(stage?.reference||'')+(!stage&&native67(x)?'<small class="native67">本家 · 2 階</small>':'')+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+ (shadow?compare65(lv):'')+formula53(n)+end43:page43?simple43(page43):shared?simple43({intro:shared.intro}):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
+ (num&&(!baiCards[n]||baiCards[n].damage)&&(!companionCards[n]||companionCards[n].parts.length)?'<label class="s38pct">顯示百分比數值<input type="checkbox" data-pct38 '+(percent?'checked':'')+'></label>':'')+(num?(shadow?compare65(lv):'')+formula53(n):'')+'</div>'
 }
 document.addEventListener('change',ev=>{
  const check=ev.target.closest('input[data-pct38]')
