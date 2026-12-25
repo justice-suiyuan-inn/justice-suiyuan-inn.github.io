@@ -14,11 +14,15 @@ function tiles93(t,i){
  const taken=r=>items.some((x,j)=>j!==i&&equipped(x)&&match(r,x))
  const choices=rows.filter(r=>own(r)||!taken(r))
  if(!sk)choices.sort((a,b)=>Number(b.g===h.job)-Number(a.g===h.job))
+ return choiceList93(t,i,choices,own)
+}
+function choiceList93(t,i,choices,own){
+ const special=t==='特殊技能',sk=special||t==='技能'
  const card=r=>{
-  const pic=art93(t,r.n,r.g),on=own(r)
-  return '<button type="button" data-put93="'+esc(r.v||r.n)+'" data-group93="'+esc(r.g)+'" aria-pressed="'+on+'"><i class="'+(pic?'':'seal93')+'" style="--ink:'+((r.n.codePointAt(0)*7)%155+145)+'">'+(pic||esc(r.n[0]))+'</i><b>'+esc(r.n)+'</b>'+(sk?tileLevel63(r.n):'<small>'+(on?'✓ 已裝備':esc(r.g))+(pic.includes('示意圖')?' · 示意':/推定|線索|候選/.test(pic)?' · 推定':'')+'</small>')+'</button>'
+  const pic=art93(special?'技能':t,r.n,r.g),on=own(r)
+  return '<button type="button" '+(special?'data-act':'data-put93')+'="'+esc(r.v||r.n)+'" data-group93="'+esc(r.g)+'" aria-pressed="'+on+'"><i class="'+(pic?'':'seal93')+'" style="--ink:'+((r.n.codePointAt(0)*7)%155+145)+'">'+(pic||esc(r.n[0]))+'</i><b>'+esc(r.n)+'</b>'+(sk?tileLevel63(r.n):'<small>'+(on?'✓ 已裝備':esc(r.g))+(pic.includes('示意圖')?' · 示意':/推定|線索|候選/.test(pic)?' · 推定':'')+'</small>')+'</button>'
  }
- return '<div class="choices93" data-type93="'+t+'" data-pos93="'+i+'"><div class="tools93"><input type="search" aria-label="搜尋'+t+'" placeholder="搜尋'+t+'名稱"><select aria-label="'+t+'分類"><option value="">全部分類</option>'+unique(choices.map(r=>r.g)).map(g=>'<option>'+esc(g)+'</option>').join('')+'</select></div><div class="cards93">'+choices.map(card).join('')+'</div><small class="none93" '+(choices.length?'hidden':'')+'>沒有符合的'+t+'，請更換搜尋條件。</small><small class="hint93">點選即可裝備 · '+(t==='內功'?'同名內功可在圖鑑切換五行圖示。推定與示意圖尚待核對':'尚未配對的圖示以首字顯示')+'</small></div>'
+ return '<div class="choices93" data-type93="'+t+'" data-pos93="'+i+'"><div class="tools93"><input type="search" aria-label="搜尋'+t+'" placeholder="搜尋'+t+'名稱"><select aria-label="'+t+'分類"><option value="">全部分類</option>'+unique(choices.map(r=>r.g)).map(g=>'<option>'+esc(g)+'</option>').join('')+'</select></div><div class="cards93">'+choices.map(card).join('')+'</div><small class="none93" '+(choices.length?'hidden':'')+'>沒有符合的'+t+'，請更換搜尋條件。</small>'+(special?'':'<small class="hint93">點選即可裝備 · '+(t==='內功'?'同名內功可在圖鑑切換五行圖示。推定與示意圖尚待核對':'尚未配對的圖示以首字顯示')+'</small>')+'</div>'
 }
 function filter93(el){
  const box=el.closest('.choices93'),q=(box.dataset.type93==='技能'?commonName(box.querySelector('input').value.trim()):box.querySelector('input').value.trim()).replace(/[蕩盪]江[鬥門]/g,'蕩江鬥').replace(/役魂術/g,'役傀術').replace(/寒光淩刃/g,'寒光凌刃').replace(/[·．・]/g,''),g=box.querySelector('select').value
@@ -33,8 +37,8 @@ function filter93(el){
  box.querySelector('.cards93').scrollTop=0
 }
 function focusSkills(i,selected=false,t='技能'){
- const board=$(t==='技能'?'moves':'hero'+t)?.querySelector('.cellBlock')
- const slot=board?.querySelector('[data-act="cell:'+t+':'+i+'"]')
+ const special=t==='特殊技能',board=$(special?'specialMoves':t==='技能'?'moves':'hero'+t)?.querySelector('.cellBlock')
+ const slot=board?.querySelector('[data-act="'+(special?'special:':'cell:'+t+':')+i+'"]')
  if(!slot)return
  const cards=board.querySelector('.cards93')
  const pick=cards?.querySelector('[aria-pressed="true"]:not([hidden])')
@@ -48,7 +52,7 @@ function focusSkills(i,selected=false,t='技能'){
  }
  const intro=board.querySelector('.s38,.skillText,.tgDesc')
  const end=Math.max(cards.getBoundingClientRect().bottom,intro?.getBoundingClientRect().bottom||0)
- const top=(t==='技能'?board:slot).getBoundingClientRect().top
+ const top=(special||t==='技能'?board:slot).getBoundingClientRect().top
  const margin=$('nav').getBoundingClientRect().height+10
  const start=Math.min(cards.getBoundingClientRect().top,Math.max(top,end-innerHeight+margin+12))
  if(top<margin||end>innerHeight-12)window.scrollBy(0,start-margin)
@@ -94,7 +98,11 @@ function cellGrid(t){
   return '<button type="button" class="loadCell '+(name?'filled':'empty')+(skill&&i===2?' ultimate':'')+'" data-kind="'+esc(kind)+'" title="'+esc(label+kind)+'" aria-label="'+esc(label+" "+kind)+'" aria-pressed="'+(openCell[t]===i)+'" data-act="cell:'+t+':'+i+'"><i class="'+shape+'" style="--tone:'+(185+(name.codePointAt(0)||0)%96)+'">'+icon+(lv?'<b>'+lv+'</b>':'')+'</i>'+(skill&&!name?'<em>'+(!name&&i===7?'本家・潛學<br>百家':esc(kind))+'</em>':'')+(name?'<small>'+esc(name)+'</small>':'')+'</button>'
  }
  const pos=openCell[t]
- const editor=pos>=0&&items[pos]?'<div class="loadEditor"><div class="row"><strong>'+(skill?(pos<3?'上排':'下排')+'第 '+(pos<3?pos+1:pos-2)+' 格 · '+lanes[pos].join('／'):t+'　·　第 '+(pos+1)+' 格')+'</strong>'+btn('完成','cell:'+t+':'+pos)+'</div>'+(skill&&equipped(items[pos])?'<div class="levelBox62">'+levelPicker(items[pos].name,items[pos])+'</div>':'')+(skill||tab===0?tiles93(t,pos):'')+(skill?skillEditor(d.hero.skills[pos],pos):(gem?innerEditor(pos):traitEditor(pos)))+'</div>':''
+ const editor=pos>=0&&items[pos]?loadEditor93(
+  skill?(pos<3?'上排':'下排')+'第 '+(pos<3?pos+1:pos-2)+' 格 · '+lanes[pos].join('／'):t+'　·　第 '+(pos+1)+' 格',
+  'cell:'+t+':'+pos,skill&&equipped(items[pos])?levelPicker(items[pos].name,items[pos]):'',
+  skill||tab===0?tiles93(t,pos):'',skill?skillEditor(d.hero.skills[pos],pos):(gem?innerEditor(pos):traitEditor(pos))
+ ):''
  const row=(start,len)=>'<div class="loadRow">'+array(len,k=>cell(start+k)).join('')+'</div>'
  const extra=!skill&&items.length>n?fold('其他'+t+'　·　'+(items.length-n)+' 格','<div class="loadRow further">'+array(items.length-n,k=>cell(n+k)).join('')+'</div>','extra'+t):''
  const rows=skill?row(0,3)+row(3,5):gem?innerRows(row):traitRows(row)
@@ -118,4 +126,9 @@ function selectHomeCell(k,j){
   holder.querySelector('.cellBlock').outerHTML=cellGrid(k)
   if(more&&$('extra'+k))$('extra'+k).open=true
   if(k==='技能'||tab===0)focusSkills(pos,false,k)
+}
+
+function loadEditor93(title,close,level,choices,detail){
+ return '<div class="loadEditor"><div class="row"><strong>'+esc(title)+'</strong>'+btn('完成',close)+'</div>'+
+  (level?'<div class="levelBox62">'+level+'</div>':'')+choices+detail+'</div>'
 }

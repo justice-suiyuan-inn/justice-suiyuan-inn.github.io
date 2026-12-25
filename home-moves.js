@@ -1,7 +1,7 @@
-function allLevels63(){
+function allLevels63(id='allLevel63'){
  const val=unified63(),c=d.hero.workshop['necklace'+d.hero.job]
  const art=necklaceArts[d.hero.job]?.find(a=>a.name===c?.name)
- return '<div class="all63"><label for="allLevel63">統一技能等級</label><input id="allLevel63" type="number" min="1" step="1" inputmode="numeric" placeholder="逐招" value="'+(val||'')+'"><small>本家固定 2 階。所有技能共用基礎等級，打造另加。清空可恢復逐招設定。</small>'+(art?'<strong>'+art.name+' · '+art.skill+'及分支 ＋'+craftLevel63(art.skill)+' 級</strong>':'')+'</div>'
+ return '<div class="all63"><label for="'+id+'">統一技能等級</label><input id="'+id+'" type="number" min="1" step="1" inputmode="numeric" placeholder="逐招" value="'+(val||'')+'"><small>本家固定 2 階。所有技能共用基礎等級，打造另加。清空可恢復逐招設定。</small>'+(art?'<strong>'+art.name+' · '+art.skill+'及分支 ＋'+craftLevel63(art.skill)+' 級</strong>':'')+'</div>'
 }
 function audit64(){
  if(d.hero.job!=='碎夢')return ''

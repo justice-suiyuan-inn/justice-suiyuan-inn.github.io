@@ -4,7 +4,7 @@ function homeFile(name){
  if(!homeFiles.has(name)){
   const script=document.createElement('script')
   const task=new Promise((resolve,reject)=>{
-   script.src=name+'.js'+(name==='home-math'?'?v=heroes65':name==='home-combat'?'?v=wind54':['home-moves','home-stat-fields','home-details'].includes(name)?'?v=elem14':'')
+   script.src=name+'.js'+(['home-cells','home-moves','home-special'].includes(name)?'?v=special66':name==='home-math'?'?v=heroes65':name==='home-combat'?'?v=wind54':['home-stat-fields','home-details'].includes(name)?'?v=elem14':'')
    script.onload=()=>resolve()
    script.onerror=()=>{
     homeFiles.delete(name)
@@ -67,7 +67,7 @@ const homeSections={
  hero特質:{title:()=>loadTitle('特質'),files:[...trainingFiles,'home-traits'],body:()=>traitView()},
  hero內功:{title:()=>loadTitle('內功'),files:[...trainingFiles,'inner-lines','coefficients-inner','home-inner'],body:()=>innerView()},
  moves:{title:()=>'攜帶技能　·　'+d.hero.skills.filter(equipped).length+' 項',files:[...cellsFiles,'coefficients-steps','android-notes','home-moves'],body:()=>rotation()},
- specialMoves:{title:specialTitle,files:['slot-icons','coefficients-steps','home-special'],body:()=>specialContent()},
+ specialMoves:{title:specialTitle,files:[...cellsFiles,'coefficients-steps','home-moves','home-special'],body:()=>specialContent()},
  wuyun:{title:()=>'武韻 · 星樞羅盤',files:['home-wuyun'],body:()=>starMap()},
  points:{title:()=>'修行配點　·　'+attackKey(d.hero.job),files:['home-points'],body:()=>practice()},
  math:{title:()=>'試算公式與可調參數',files:['home-math'],body:()=>formulaContent()}

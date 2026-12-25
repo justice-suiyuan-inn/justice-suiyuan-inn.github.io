@@ -281,8 +281,8 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 .loadCell[data-kind="潛學"] em{color:#cfc2ff}
 .loadCell[data-kind="群俠"] em{color:#81e6ce}
 .loadCell[data-kind="百家"] em{color:#aad4ff}
-#moves .loadEditor select{max-width:100%;width:100%}
-#moves .loadEditor label{min-width:0}
+:is(#moves,#specialMoves) .loadEditor select{max-width:100%;width:100%}
+:is(#moves,#specialMoves) .loadEditor label{min-width:0}
 #skillError{color:#ffd18c}
 [data-type="技能"] .loadRow:first-child .loadCell:not(.ultimate) i{margin-bottom:1.45cqw}
 [data-type="技能"] .loadCell.empty:not(.ultimate) .petal{width:clamp(35px,10.3cqw,67px)}
@@ -302,9 +302,6 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 .starSheet .talInfo p b{font:inherit;font-weight:600}
 .bloodControls{display:flex;flex-wrap:wrap;align-items:end;gap:6px 12px;margin:10px 0}
 .bloodControls small{flex:1 1 135px;padding-bottom:5px}
-.specialRow{flex-wrap:wrap;gap:12px}
-.specialRow .loadCell{flex:0 1 76px;max-width:25%}
-.specialRow .round{width:clamp(44px,14cqw,64px)}
 .moveBrief{font-size:14px;line-height:1.55;padding:10px 12px;background:#173449;color:#e4f3fc;border-radius:7px;margin:8px 0}
 .moveBrief>div,.pickLine,.branchPair,.branchPair button{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .moveBrief>div{padding:4px 0;border-bottom:1px solid #ffffff18;flex-wrap:wrap}
@@ -500,39 +497,39 @@ small.tgBadge{color:#ffe0a8;border-color:#7e775b}
 .loadEditor .skillBrief .tgDesc{font-size:15px;line-height:1.6}
 .loadEditor .skillBrief .tgBadge{display:inline-block}
 .loadEditor .skillBrief .pickLine{display:flex;justify-content:space-between;gap:6px}
-:is(#moves,#hero內功,#hero特質) .loadBoard{scroll-margin-top:65px}
-:is(#moves,#hero內功,#hero特質) .cards93{max-height:clamp(118px,28vh,216px);align-content:start}
-:is(#moves,#hero內功,#hero特質) .cards93 button:not([hidden]){padding:6px 2px;gap:3px}
-:is(#moves,#hero內功,#hero特質) .cards93 button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #efcf8e}
-:is(#moves,#hero內功,#hero特質) .cards93 button[aria-pressed=true] small{color:#ffe1a4}
-:is(#moves,#hero內功,#hero特質) .cards93 i,:is(#moves,#hero內功,#hero特質) .cards93 i>*{width:39px;height:39px}
-:is(#moves,#hero內功,#hero特質) .loadEditor>.row{margin-top:0}
-:is(#moves,#hero內功,#hero特質) .loadEditor>.row button,:is(#moves,#hero內功,#hero特質) .pickLine button{font-size:14px;padding:6px 12px;min-height:38px}
-:is(#moves,#hero內功,#hero特質) .skillBrief{background:linear-gradient(105deg,#183e46,#102e39);border:1px solid #3c636a;border-radius:9px;padding:10px 12px;margin:10px 0}
-:is(#moves,#hero內功,#hero特質) .pickLine{align-items:center}
-:is(#moves,#hero內功,#hero特質) .pickLine strong{font:600 19px/1.4 serif;overflow-wrap:anywhere}
-:is(#moves,#hero內功,#hero特質) .pickLine small{display:block;color:#9be0d1;font-size:12px}
-:is(#moves,#hero內功,#hero特質) .pickLine button{flex:none}
-:is(#moves,#hero內功,#hero特質) .skillText{font-size:15px;color:#ecf8f7}
-:is(#moves,#hero內功,#hero特質) .skillTip{margin:7px 0 0;padding:6px 9px}
-:is(#moves,#hero內功,#hero特質) .choices93 .hint93{display:none}
-:is(#moves,#hero內功,#hero特質) .emptyIntro{display:none}
+:is(#moves,#specialMoves,#hero內功,#hero特質) .loadBoard{scroll-margin-top:65px}
+:is(#moves,#specialMoves,#hero內功,#hero特質) .cards93{max-height:clamp(118px,28vh,216px);align-content:start}
+:is(#moves,#specialMoves,#hero內功,#hero特質) .cards93 button:not([hidden]){padding:6px 2px;gap:3px}
+:is(#moves,#specialMoves,#hero內功,#hero特質) .cards93 button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #efcf8e}
+:is(#moves,#specialMoves,#hero內功,#hero特質) .cards93 button[aria-pressed=true] small{color:#ffe1a4}
+:is(#moves,#specialMoves,#hero內功,#hero特質) .cards93 i,:is(#moves,#specialMoves,#hero內功,#hero特質) .cards93 i>*{width:39px;height:39px}
+:is(#moves,#specialMoves,#hero內功,#hero特質) .loadEditor>.row{margin-top:0}
+:is(#moves,#specialMoves,#hero內功,#hero特質) .loadEditor>.row button,:is(#moves,#specialMoves,#hero內功,#hero特質) .pickLine button{font-size:14px;padding:6px 12px;min-height:38px}
+:is(#moves,#specialMoves,#hero內功,#hero特質) .skillBrief{background:linear-gradient(105deg,#183e46,#102e39);border:1px solid #3c636a;border-radius:9px;padding:10px 12px;margin:10px 0}
+:is(#moves,#specialMoves,#hero內功,#hero特質) .pickLine{align-items:center}
+:is(#moves,#specialMoves,#hero內功,#hero特質) .pickLine strong{font:600 19px/1.4 serif;overflow-wrap:anywhere}
+:is(#moves,#specialMoves,#hero內功,#hero特質) .pickLine small{display:block;color:#9be0d1;font-size:12px}
+:is(#moves,#specialMoves,#hero內功,#hero特質) .pickLine button{flex:none}
+:is(#moves,#specialMoves,#hero內功,#hero特質) .skillText{font-size:15px;color:#ecf8f7}
+:is(#moves,#specialMoves,#hero內功,#hero特質) .skillTip{margin:7px 0 0;padding:6px 9px}
+:is(#moves,#specialMoves,#hero內功,#hero特質) .choices93 .hint93{display:none}
+:is(#moves,#specialMoves,#hero內功,#hero特質) .emptyIntro{display:none}
 @container(min-width:600px){
- :is(#moves,#hero內功,#hero特質) .loadEditor{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:14px;align-items:start}
- :is(#moves,#hero內功,#hero特質) .loadEditor>.row,:is(#moves,#hero內功,#hero特質) .compactMove{grid-column:1/-1}
- :is(#moves,#hero內功,#hero特質) .skillBrief{margin:0}
- :is(#moves,#hero內功,#hero特質) .emptyIntro{display:grid;place-content:center;text-align:center;align-self:stretch;gap:6px;border:1px dashed #42666a;border-radius:9px;color:#a5d7d1;padding:14px}
- :is(#moves,#hero內功,#hero特質) .cards93{grid-template-columns:repeat(3,minmax(0,1fr))}
- :is(#moves,#hero內功,#hero特質) .loadBoard{padding-block:13px;gap:12px}
- :is(#moves,#hero內功,#hero特質) .loadRow:first-child{padding-bottom:12px}
- :is(#moves,#hero內功,#hero特質) .compactMove{margin-top:10px}
+ :is(#moves,#specialMoves,#hero內功,#hero特質) .loadEditor{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:14px;align-items:start}
+ :is(#moves,#specialMoves,#hero內功,#hero特質) .loadEditor>.row,:is(#moves,#specialMoves,#hero內功,#hero特質) .compactMove{grid-column:1/-1}
+ :is(#moves,#specialMoves,#hero內功,#hero特質) .skillBrief{margin:0}
+ :is(#moves,#specialMoves,#hero內功,#hero特質) .emptyIntro{display:grid;place-content:center;text-align:center;align-self:stretch;gap:6px;border:1px dashed #42666a;border-radius:9px;color:#a5d7d1;padding:14px}
+ :is(#moves,#specialMoves,#hero內功,#hero特質) .cards93{grid-template-columns:repeat(3,minmax(0,1fr))}
+ :is(#moves,#specialMoves,#hero內功,#hero特質) .loadBoard{padding-block:13px;gap:12px}
+ :is(#moves,#specialMoves,#hero內功,#hero特質) .loadRow:first-child{padding-bottom:12px}
+ :is(#moves,#specialMoves,#hero內功,#hero特質) .compactMove{margin-top:10px}
 }
 @media(max-height:670px){
- :is(#moves,#hero內功,#hero特質) .cards93{max-height:108px}
- :is(#moves,#hero內功,#hero特質) .skillBrief{padding:7px 10px}
- :is(#moves,#hero內功,#hero特質) .loadEditor .tools93{margin-bottom:5px}
+ :is(#moves,#specialMoves,#hero內功,#hero特質) .cards93{max-height:108px}
+ :is(#moves,#specialMoves,#hero內功,#hero特質) .skillBrief{padding:7px 10px}
+ :is(#moves,#specialMoves,#hero內功,#hero特質) .loadEditor .tools93{margin-bottom:5px}
 }
-@container(max-width:330px){:is(#moves,#hero內功,#hero特質) .loadEditor>.row{gap:4px}:is(#moves,#hero內功,#hero特質) .loadEditor>.row strong{font-size:13px}:is(#moves,#hero內功,#hero特質) .loadEditor>.row button{padding-inline:7px}}
+@container(max-width:330px){:is(#moves,#specialMoves,#hero內功,#hero特質) .loadEditor>.row{gap:4px}:is(#moves,#specialMoves,#hero內功,#hero特質) .loadEditor>.row strong{font-size:13px}:is(#moves,#specialMoves,#hero內功,#hero特質) .loadEditor>.row button{padding-inline:7px}}
 
 .cellBlock .loadBoard{grid-template-columns:minmax(0,1fr)}
 .loadBoard .loadEditor{margin:0 1cqw;min-width:0;padding:clamp(9px,2cqw,14px);border-color:#51787d;background:#0b222c}
@@ -549,7 +546,7 @@ small.tgBadge{color:#ffe0a8;border-color:#7e775b}
 .none93:not([hidden]){display:block;padding:20px 0;text-align:center}
 @container(max-width:420px){.cards93{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.cards93 b{font-size:13px}.loadEditor>.row strong{font-size:14px}}
  .andBox{margin:10px 0;background:#102f38;color:#d9efeb;min-width:0;max-width:100%;border:1px solid #42706e;border-radius:10px;padding:10px}.andBox summary{color:#ffdb91;font-size:15px;line-height:1.5;padding:3px;cursor:pointer}.andBox p{font-size:14px;color:#c0dbda}.andGrid{overflow:auto;max-height:305px;margin:9px 0}.andGrid table{width:100%;font-size:14px;border-collapse:collapse}.andGrid :is(th,td){text-align:left;padding:7px;border-bottom:1px solid #36555c;white-space:nowrap}.andGrid td:last-child{white-space:normal;overflow-wrap:anywhere;min-width:105px}.andGrid th{color:#9ee1cf;background:#154149;position:sticky;top:0}.andLink{display:inline-block;color:#a3ebd6;text-decoration:underline;text-underline-offset:4px;padding:7px 10px 7px 0;font-size:14px}.andTop{margin:0 0 10px}#andFrame{display:block;width:100%;height:78vh;height:78dvh;background:#f4f1e8}
-#moves .s38,#sy23 .s38{--ice:#c2ecf6;min-width:0;margin:0;padding:0;overflow:hidden;border:1px solid #557484;border-radius:6px;background:radial-gradient(ellipse at 86% 105%,#38648588,transparent 62%),linear-gradient(#102332,#254357);color:#eef9ff;font:16px/1.65 "Noto Serif TC","Songti TC",serif;box-shadow:inset 0 0 32px #00132633}
+:is(#moves,#specialMoves) .s38,#sy23 .s38{--ice:#c2ecf6;min-width:0;margin:0;padding:0;overflow:hidden;border:1px solid #557484;border-radius:6px;background:radial-gradient(ellipse at 86% 105%,#38648588,transparent 62%),linear-gradient(#102332,#254357);color:#eef9ff;font:16px/1.65 "Noto Serif TC","Songti TC",serif;box-shadow:inset 0 0 32px #00132633}
 .s38 .s38head,.s38 .s38bar,.s38 .s38foot{display:flex;align-items:center;gap:10px}
 .s38 .s38head{background:linear-gradient(110deg,#0d253c,#08141edb);padding-right:10px;min-height:76px}
 .s38 .s38head>div:nth-child(2){flex:1;min-width:0}
@@ -629,13 +626,13 @@ small.tgBadge{color:#ffe0a8;border-color:#7e775b}
 .all63{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#163b41;border:1px solid #4d807a;border-radius:12px;padding:12px 14px;margin:10px 0}
 .all63 label{font-weight:700;color:#e5f8f2;font-size:16px}.all63 input{width:86px;font-size:16px;text-align:center;padding:8px}
 .all63 small{flex:1 1 235px;line-height:1.6;color:#badcd7}.all63 strong{flex-basis:100%;font-size:14px;color:#ffdc92}
-#moves .tier63{font-size:12px;line-height:1.4;color:#b0dacf;margin-top:auto;white-space:normal}
-#moves .tier63.up63,.skillLevel .up63{color:#ffda8a;font-weight:600}
-#moves .cards93 button small,#moves .loadCell.filled em{display:none}
-#moves .cards93 button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #bcf2ef}
-#moves .cards93 button i{border-radius:50%;overflow:hidden}
-#moves .cards93 button i img{border-radius:50%}
-#moves .compactMove .branchPair{display:none}
+:is(#moves,#specialMoves) .tier63{font-size:12px;line-height:1.4;color:#b0dacf;margin-top:auto;white-space:normal}
+:is(#moves,#specialMoves) .tier63.up63,.skillLevel .up63{color:#ffda8a;font-weight:600}
+:is(#moves,#specialMoves) .cards93 button small,:is(#moves,#specialMoves) .loadCell.filled em{display:none}
+:is(#moves,#specialMoves) .cards93 button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #bcf2ef}
+:is(#moves,#specialMoves) .cards93 button i{border-radius:50%;overflow:hidden}
+:is(#moves,#specialMoves) .cards93 button i img{border-radius:50%}
+:is(#moves,#specialMoves) .compactMove .branchPair{display:none}
 @media(max-width:450px){.s38 .s38art{width:60px;height:60px}.s38 .s38bar button{padding:0 8px}.s38 .s38head strong{font-size:17px}.s38 .s38row{font-size:14px}.s38 .s38bar span{font-size:13px}.s38 .s38head{gap:6px}}
 .aff35{padding:12px;background:#397f7810;border:1px solid #659c993d;border-radius:12px;margin:10px 0}.aff35 b{color:var(--accent,inherit)}.line35{display:grid;grid-template-columns:16px minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:6px;margin:7px 0}.line35 select,.line35 input{width:100%;min-width:0;min-height:38px;padding:5px;font-size:14px}
 

@@ -57,7 +57,7 @@ function chooseTab(i){if(i!==tab)return visit(i);render(false);scrollTo(0,0)}
 function resetChoice(){d.choice=Math.max(0,d.hero.skills.findIndex(equipped));d.group=d.hero.skills.some(equipped)?'攜帶技能':d.hero.job;if(!d.hero.skills.some(equipped))d.duel=move(split(book[d.hero.job])[0]);ensureDuel()}
 function update(e){
  let el=e.target,p=el.dataset.path
- if(el.id==='allLevel63')return setAllLevels(el,e)
+ if(el.matches('.all63 input'))return setAllLevels(el,e)
  if(el.dataset.count42){
   if(!el.isConnected)return
   if(e.type==='change'&&el.valueAsNumber===d.counts42[el.dataset.count42])return
@@ -124,7 +124,7 @@ function update(e){
  save()
 }
 $('page').oninput=e=>{if(e.target.tagName==='INPUT')update(e)}
-$('page').addEventListener('keydown',ev=>{if(ev.target.id==='allLevel63'&&ev.key==='Enter'){ev.preventDefault();ev.target.blur()}})
+$('page').addEventListener('keydown',ev=>{if(ev.target.matches('.all63 input')&&ev.key==='Enter'){ev.preventDefault();ev.target.blur()}})
 $('page').onchange=update
 document.onclick=e=>{
  const cb=e.target.closest('[data-cb]')
@@ -167,7 +167,7 @@ document.onclick=e=>{
  }
  let command=e.target.closest('[data-act]')?.dataset.act;if(!command)return
  let [act,k,j]=command.split(':'),i=Number(k)
- if(act==='special')return toggleSpecial(i)
+ if(act==='special')return toggleSpecial(i,j==='pick')
  if(act==='soul'){
   const m=d.hero.skills[i],name=soulNames[Number(j)]
   if(!m||!name||!isSoul(m.name)||m.name===name||!allowSoul(name,i))return
@@ -345,6 +345,7 @@ function openSection(id){
  el.scrollIntoView({block:'start'})
 }
 function openPanelHash(){
+ if((tab===0||tab===1)&&location.hash==='#specialMoves')openSection('specialMoves')
  if(tab!==0)return
  if(location.hash==='#combat')switchHomeView('入戰屬性',true)
  if(location.hash==='#wuyun')openSection('wuyun')
