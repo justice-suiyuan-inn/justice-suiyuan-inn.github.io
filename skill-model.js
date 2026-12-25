@@ -113,6 +113,26 @@ const baiCards={
   intro:['在一定時間內提高自身或目標隊員的會心和會心傷害。',['心眼','小隊成員獲得「心眼無量」增益，可以看破隱身狀態。會心增益可被驅散，全隊看破隱身的效果也會隨之移除。']],
   rows:[['會心增加','141點'],['會心傷害增加','7.1%'],['效果持續時間','1800秒']]
  },
+ 荒城劍氣:{
+  shot:'1076～1077',motto:'劍荒一城，氣御千軍',cd:25,tags:'單體 減傷 護盾',range:'自身',shape:'circle46',
+  intro:['施放後獲得劍氣護盾，吸收一定量的傷害。',['劍氣護佑','其他玩家以你為單人目標發動攻擊時，護盾會復原並提高吸收量，同時短暫降低來自該攻擊者的傷害。護盾重置次數有上限，效果可被驅散。'],['比武大會、幫會聯賽','小隊中有 3 人以上使用時，冷卻時間額外增加 20 秒。']],
+  rows:[['基礎護盾值',142812,146028],['劍氣護佑持續時間','7秒'],['護盾增強','每次增加2%'],['短暫減傷','來自攻擊方的傷害降低50%'],['減傷時間','3秒'],['護盾最多重置次數','3次']]
+ },
+ 斷嶽雙絕:{
+  shot:'1078～1080',motto:'斷嶽千秋韻，凌風萬古痕',cd:15,tags:'爆發',range:'半徑為7的圓形',shape:'circle46',
+  intro:['揮刀攻擊近處敵人。怪物開始引導可打斷的技能時，刷新冷卻並強化為「斷嶽驚天」，可打斷怪物技能。',['成功打斷','獲得首領克制增益，短時間內自身其他招式無法再打斷怪物技能。6 人副本最多 3 人獲得增益，12 人副本最多 6 人。'],['刀客','可造成連擊時，單次揮砍的冷卻時間縮短 8 秒，傷害降低 40%。']],
+  formulaId:'964023',
+  damage:[['單次揮砍傷害','水',69071,69196,154,154],['斷嶽驚天總傷害','水',217078,217473,484,484]],
+  rows:[['對怪物傷害提高至','500%'],['對首領打斷量','35%'],['成功打斷獲得首領克制',1601,1624,'18%＋']],
+  effectNote:'首領克制增益會依打斷的招式強弱提高。'
+ },
+ 不攻:{
+  shot:'1081～1083',motto:'刀遁難破，刃藏不攻',cd:19,tags:'群體 減傷 霸體',range:'半徑為7的圓形',shape:'self46',
+  intro:['架刀時獲得減傷和短暫霸體，周圍有 2 名以上敵方玩家時持續獲得霸體。經過一段時間或累計承受一定傷害後，會在霸體和減傷狀態下揮刀。',['轉守為攻','防禦期間承受的招式威力越高，揮刀傷害越高。因累計承傷觸發揮刀時，會擊飛敵人。'],['決勝','揮刀可打斷其他玩家的「不攻」。'],['比武大會、幫會聯賽','小隊中有 3 人以上使用時，冷卻時間額外增加 20 秒。']],
+  formulaId:'960648',damageAt:2,
+  damage:[['揮刀攻擊最大傷害','火',271348,271841,605,605]],
+  rows:[['架刀減傷','60%'],['初始霸體持續時間','1秒'],['最大突進距離','8丈'],['觸發最大傷害時擊飛時間','約1.2秒'],['揮刀期間減傷','60%']]
+ },
  天火伏雷:{
   shot:'1073～1075',motto:'槍挑烈火，劍動驚雷',cd:24,tags:'爆發 強控 位移',range:'長12寬4的矩形',shape:'rect51',
   intro:['獲得免控並旋轉打擊至目標處，施展火焰橫掃。',['再次施放','獲得免控並瞬移至目標處，投擲火槍雷劍攻擊，造成擊倒。'],['烈火驚雷','技能動作期間獲得減傷。同一目標在短時間內只能被天火伏雷擊倒一次。']],
@@ -127,35 +147,46 @@ const baiCards={
   rows:[['擊倒時間','1秒'],['自身減傷','25%']]
  }
 }
+// 非傷害欄位可保留兩級的觀測值與固定前綴，不能用傷害公式外推。
+function baiEffect([,a,b,prefix='']){
+ return b===undefined?a:prefix+a+' → '+prefix+b+'（+'+(b-a)+'）'
+}
 for(const [name,c] of Object.entries(baiCards)){
  c.grade='初傳'
  c.ranks=[]
  c.parts=c.formulaId?c.damage.map(([label,element,,,,p])=>({element,p,q:p,order:0,desc:label+' · 攻擊 '+p+'% ／ '+element+' '+p+'%'})):[]
  c.source='台服初傳 · 54 級與 55 級預覽'
- const effects=c.rows.map(([k,v])=>k+' '+v)
+ c.hasSamples=c.rows.some(row=>row[2]!==undefined)
+ const effects=c.rows.map(row=>row[0]+' '+baiEffect(row))
+ if(c.effectNote)effects.push(c.effectNote)
  const hits=(c.damage||[]).map(([k,type,a,b,r])=>k+' '+a+' → '+b+'（+'+(b-a)+'）外功'+type+'傷害（'+r+'%）')
  skillNotes[name]=[c.tags,c.intro[0],c.intro.slice(1).map(([k,v])=>k+' · '+v).join(' '),'',[]]
- skillRecords[name]={bai:true,ids:[],shot:c.shot,sample:c.parts.length?'係數表 '+c.formulaId+' · '+c.parts.map(r=>r.element+' '+r.p+'%').join('、')+'。同角色推算面板代入修正版，54、55 級各段皆吻合。':'54 → 55 級各欄顯示值未變。',stat:c.source+' · 冷卻 '+c.cd+' 秒 · '+[...hits,...effects,c.range].join('、')}
+ skillRecords[name]={bai:true,ids:[],shot:c.shot,sample:c.parts.length?'係數表 '+c.formulaId+' · '+c.parts.map(r=>r.element+' '+r.p+'%').join('、')+'。同角色推算面板代入修正版，54、55 級各段皆吻合。':c.hasSamples?'僅記錄 54、55 級的變化，未套用傷害公式。':'54 → 55 級各欄顯示值未變。',stat:c.source+' · 冷卻 '+c.cd+' 秒 · '+[...hits,...effects,c.range].join('、')}
  skillSources[name]=['台服百家技能','']
 }
 function baiFigures(name,c,lv,ratio,line){
- const effects=c.rows.map(([k,v])=>line(k,v)).join('')
- const note=lv===54||lv===55?'':'<small>本級無截圖，非傷害效果僅供參照。</small>'
- if(!c.damage)return note+'<small>54 → 55 級 · 各欄顯示增量均為 0</small>'+effects
- if(ratio)return '<small>54、55 級顯示倍率相同</small>'+c.damage.map(([k,,,,r])=>line(k,r+'%傷害倍率')).join('')+effects+note
+ const at=c.damageAt||0
+ const effects=c.rows.map(row=>row[2]===undefined?line(row[0],row[1]):
+  '<div class="s38row" style="flex-wrap:wrap"><span>'+e(row[0])+' · 54 → 55 級</span><span style="margin-left:auto">'+gold38(baiEffect(row))+'</span></div>')
+ const combine=hits=>effects.slice(0,at).join('')+hits+effects.slice(at).join('')+
+  (c.effectNote?'<small>'+e(c.effectNote)+'</small>':'')+
+  (c.hasSamples?'<small>非傷害數值依 54、55 級截圖列出，未推算其他等級。</small>':'')
+ const note=c.hasSamples||lv===54||lv===55?'':'<small>本級無截圖，非傷害效果僅供參照。</small>'
+ if(!c.damage)return note+(c.hasSamples?'':'<small>54 → 55 級 · 各欄顯示增量均為 0</small>')+combine('')
+ if(ratio)return '<small>54、55 級顯示倍率相同</small>'+combine(c.damage.map(([k,,,,r])=>line(k,r+'%傷害倍率')).join(''))+note
  const pair=(a,b)=>a+' → '+b+'（+'+(b-a)+'）'
  const sample=c.damage.map(([label,type,a,b],i)=>{
   const part=c.parts[i]
   return '<p>'+e(label)+' · '+type+'<br>'+pair(a,b)+(part?'<br>精確倍率 '+part.p+'% · 每級約 +'+Number((81.6*part.p/100).toFixed(6)):'')+'</p>'
  }).join('')
  const title='截圖對照 · 54 → 55 級'
- if(!c.parts.length||!skillGrowth.active(d.calc))return '<small>'+title+'</small>'+sample+effects+note
+ if(!c.parts.length||!skillGrowth.active(d.calc))return '<small>'+title+'</small>'+combine(sample)+note
  const stats=total()
  const rows=c.parts.map(({p,q,element},i)=>{
   const y=skillGrowth.estimate(stats,{name,rate:p,elem:q,element},d.calc,lv)
   return line(c.damage[i][0]+' · '+element,pair(y.panel,y.next))
  }).join('')
- return '<small>目前角色 · '+lv+' → '+(lv+1)+' 級傷害推估（增量）</small>'+rows+effects+
+ return '<small>目前角色 · '+lv+' → '+(lv+1)+' 級傷害推估（增量）</small>'+combine(rows)+
   '<small>'+d.calc.面板校正+' · '+(lv<4?'低等級基值為負，估值不可靠。':'各段分別取整。')+'</small>'+note+
   '<details class="growth62"><summary>'+title+'</summary>'+sample+'<small>僅驗證修正版的 54、55 級。其他等級為推估。</small></details>'
 }
