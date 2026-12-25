@@ -544,7 +544,7 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  normal*=(1+neck/100)*(1+woodBonus(a,m)/100)*north
  // 每次只試算選定的傷害欄位。命中次數按同一目標計算。
  const bonus=card?.monsterBonus
- if(pve&&bonus&&m.rate===bonus.rate&&m.elem===bonus.rate)normal*=1+bonus.pct/100
+ if(pve&&bonus&&m.rate===m.elem&&(bonus.rates?rule&&bonus.rates.includes(m.rate):m.rate===bonus.rate))normal*=1+bonus.pct/100
  if(rule&&(pve||!rule.pveOnly)){
   if(rule.unblockable)h=1
   if((!pve||!rule.playerOnly||m.baiTarget!==rule.playerOnly)&&Object.hasOwn(rule.factors,m.baiTarget))normal*=rule.factors[m.baiTarget]
