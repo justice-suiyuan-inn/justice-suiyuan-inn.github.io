@@ -1,31 +1,7 @@
 const openCell={技能:-1,特質:-1,內功:-1}
 const healing=()=>d.hero.job==='素問'&&d.hero.suMode==='素心'
 function heroLabel(){return esc(d.hero.job)+(d.hero.job==='素問'?'・'+d.hero.suMode:d.hero.job==='鐵衣'?'・'+esc(d.hero.stance):'')}
-const dreamForms=[
- {name:'百裂千擊',label:'一般',rate:608.652,damage:281155,time:2.15,cd:5.82},
- {name:'百裂千擊·連擊',label:'連擊',rate:412.764,damage:190668,time:1.26,cd:5.82},
- {name:'剎那',label:'本招',rate:180,damage:83148,cd:7.76},
- {name:'剎那·刃反',label:'刃反',rate:360,monster:720},
- {name:'月輪',label:'月起',rate:86.25,damage:39842,cd:13.58,hint:'第一段 · 鎖魂 3 層，浮空約 1.8 秒。'},
- {name:'月輪·漫天',label:'漫天',rate:331.2,damage:152992,hint:'第二段 · 鎖魂 2 層，追擊約 1.2 秒。請填實際追擊次數。'},
- {name:'荊軻現匕',label:'一般',level:53,rate:273.9,cd:5.82,hint:'一般與連擊共用冷卻。'},
- {name:'荊軻現匕·連擊',label:'連擊',level:53,rate:273.9,cd:5.82,hint:'連擊加快出招，傷害倍率不變。'},
- {name:'荊軻三現',label:'荊軻三現',level:53,rate:135.3,hits:3,hint:'影攝魂後觸發。填三連斬的次數，每次共 405.9%，不可由無盡·滅的影子模仿。'},
- {name:'荊軻·影絕',label:'影絕',level:60,rate:420,monster:840,cd:7.76,hint:'兩段各 60% ＋ 流血 300%，對怪物另加 100%。'},
- {name:'碎影',label:'連斬',rate:132,hint:'逆、鱗、斬合計 132%，破空改為 158.4%。'},
- {name:'碎影·斬',label:'斬',rate:49.5,hint:'第三次斬改為 75.9%。'},
- {name:'碧血丹青',label:'整招',rate:673.2,cd:17.46,hint:'消耗全部無盡刃，倍率為整招合計。'},
- {name:'夢隱',label:'解控',rate:0,cd:17.46,hint:'非傷害招式。'},
- {name:ruinNames[0],label:'突進',rate:276,cd:18,hint:'對怪物額外 +215%，重置百裂千擊冷卻。'},
- {name:ruinNames[1],label:'突進',rate:276,cd:17.5,hint:'對怪物額外 +200%，終結另列。'},
- {name:'無盡·絕',label:'首次拔刀',rate:180.25194},
- {name:'無盡·閃',label:'位移',rate:0},
- {name:'影攝魂',label:'召喚',rate:150,cd:10},
- {name:'影攝魂·遁',label:'影遁',rate:0,cd:4},
- {name:'入夢之光',label:'首擊',rate:165,cd:14.55,hint:'首擊 165%，另有 5 秒持續傷害合計 346.5%，可在資料庫倍率切換，勿逐秒重複套用。'},
- {name:'流星追月',label:'本招',rate:150,cd:14.55,hint:'檔案倍率 150%。'},
- {name:'追魂',label:'斬擊',rate:240,hint:'一次斬擊 240%，收刀另為 480%。'}
-]
+const dreamForms=[...skillPacks.碎夢.forms(ruinNames),...skillPacks.絕技.forms]
 function dreamForm(name){return d.hero.job==='碎夢'&&dreamForms.find(v=>v.name===name)}
 function dreamParams(v,arena=false){
  const rate=arena?v.rate:(v.monster||v.rate)
