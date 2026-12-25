@@ -4,15 +4,12 @@ const skillGrowth=(()=>{
  const active=z=>z.面板校正===revised||z.面板校正===original
  const base=(lv,z)=>81.6*lv-(z.面板校正===original?301:301.1)
  const display=(v,z)=>Math.max(0,z.面板校正===original?Math.round(v+1e-9):Math.ceil(v-1e-9))
- const elementKeys=[...'金木水火土雷冰風'].map(k=>k+'攻擊')
  const nonDamage=new Set(['夢隱','無盡·閃','影攝魂·遁','花繁凌波','長歌獻君','流風輕雲','狂發一怒','其餘傷害'])
  function estimate(a,m,z,level){
   if(!active(z)||!m.name||nonDamage.has(m.name)||m.mode==='圖 5 參照'||m.flat||!(m.rate>0))return null
   const attack=(a.最小攻擊+a.最大攻擊)/2
   const atkRate=m.rate/100,elemRate=(m.elem||0)/100
-  const element=m.element||(elementKeys.some(k=>Number.isFinite(a[k]))?window.showSuiyuanAtlas.elementOf(m):'')
-  const specific=element&&a[element+'攻擊']
-  const elementValue=Number.isFinite(specific)?specific:a.元素攻擊
+  const {element,elementValue}=skillElement(a,m)
   const elemental=elementValue*elemRate
   const value=lv=>(attack+base(lv,z))*atkRate
   const physical=value(level),panel=display(physical+elemental,z)
@@ -24,7 +21,7 @@ const skillGrowth=(()=>{
  function preview(x){
   const gain=x.next-x.panel
   const warning=x.level<=3?'基值為負，低等級估值不可靠。':![53,54,55,60,61].includes(x.level)?'此等級缺少截圖驗證。':''
-  return '<div>等級基值<b>'+x.base.toFixed(1)+'</b></div><div>每級理論增量<b>+'+Number(x.step.toFixed(6))+'</b></div>'+
+  return '<div>'+(x.element||'元素')+'攻擊<b>'+Number(x.elementValue.toFixed(1))+'</b></div><div>等級基值<b>'+x.base.toFixed(1)+'</b></div><div>每級理論增量<b>+'+Number(x.step.toFixed(6))+'</b></div>'+
    '<div>下級預估 · '+(x.level+1)+' 級<b>'+x.next+'（+'+gain+'）</b></div><small>'+x.model+' · '+warning+'實際增量受取整影響。</small>'
  }
  function info(n,lv,m){

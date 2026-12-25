@@ -171,6 +171,7 @@ const combat=(()=>{
   const b={...a},fixed={},pct={}
   function inc(k,v,rate=false){
    if(k==='攻擊'){inc('最小攻擊',v,rate);inc('最大攻擊',v,rate);return}
+   if(k==='元素攻擊')for(const sub of elementStats)inc(sub,v,rate)
    const pair=pairs.find(r=>r[0]===k)
    if(pair){for(const key of pair.slice(1))inc(key,v,rate);return}
    const bucket=rate?pct:fixed

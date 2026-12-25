@@ -480,7 +480,7 @@ show.elementOf=m=>{
  const x=lookup(d.hero.job,m.name)
  if(x&&!borrowed(m.name)){
   const kinds=new Set(optionsFor(x).filter(r=>r.p===m.rate&&r.q===m.elem).map(r=>r.element))
-  if(kinds.size===1)return [...kinds][0]
+  if(kinds.size===1&&elementStats.includes([...kinds][0]+'攻擊'))return [...kinds][0]
  }
  return dreamForm(m.name)?'金':''
 }

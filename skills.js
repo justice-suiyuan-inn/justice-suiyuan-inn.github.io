@@ -117,7 +117,7 @@ function detail(){
  html+='<section><h3>目前角色 · '+e(x.g)+'</h3>'+levelPicker(x.n);
  if(x.k===911060){
  const a=total(),m={...move(x.n),rate:273.9,elem:273.9};
- html+=kpis([['外功均攻',fmt((a.最小攻擊+a.最大攻擊)/2)],['元素攻擊',fmt(a.元素攻擊)]])+daggerSummary(a,m)+note('此處沿用角色試算設定。下方採用本家 2 階係數，與截圖校正分開顯示。')
+ html+=kpis([['外功均攻',fmt((a.最小攻擊+a.最大攻擊)/2)],['金攻擊',fmt(elementBase(a,'金攻擊'))]])+daggerSummary(a,m)+note('此處沿用角色試算設定。下方採用本家 2 階係數，與截圖校正分開顯示。')
  }
  html+='</section>'
  }

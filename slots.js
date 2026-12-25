@@ -132,7 +132,7 @@ function soulReport(a,t,pve,m){
  if(m.name!==soulNames[0]||d.hero.job!=='碎夢')return ''
  const pct=a.通用進階?.[3]?65:45,blade=!!orbitData().ranks.中03
  const shadow={...a}
- for(const k of ['最小攻擊','最大攻擊','元素攻擊'])shadow[k]*=pct/100
+ for(const k of scaledAttacks)shadow[k]*=pct/100
  const preview=(name,drawIndex=0)=>{
   const v=dreamForm(name)
   return fmt(hit(shadow,t,pve,{...move(name),...dreamParams(v,!pve),drawIndex},d.calc,false).avg*(blade?1.04:1))

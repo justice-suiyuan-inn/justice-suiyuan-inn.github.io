@@ -212,6 +212,7 @@ function skillNotes(){
 }
 const fitScopes=['舊版荊軻現匕與連擊','擴大至碎夢已知倍率（推估）','關閉校正',skillGrowth.revised,skillGrowth.original]
 function migrate(x){
+ if(x.calc)restoreModel(x.calc)
  if(x.calc&&!fitScopes.includes(x.calc.面板校正))x.calc.面板校正=skillGrowth.revised
  x.zhou=readZhou(x.zhou);x.counts42=counts42(x.counts42)
  x.hero.workshop=workshopData(x.hero.workshop,x.hero.job)
@@ -236,7 +237,7 @@ function migrate(x){
  return arrangeSkills(x)
 }
 const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({workshop:workshopData(),job:'碎夢',stance:'御',suMode:'天問',locked:true,stats:{...naked},load:{...gear(),特質:array(7,()=>item())},points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
-const fresh=()=>arrangeSkills({version:3,zhou:readZhou(),counts42:counts42(),starPlans:starPlans(),starMode:'競技',hero:setup(),raid:{...dummy},custom:{...dummy,名稱:'自訂木樁'},target:'團本木樁，淨土',buff:{名稱:'入夢之光·悟',增傷:0,覆蓋率:100},enemy:{job:'鐵衣',splitDef:true,stats:{氣血上限:997143,...def,抵禦:0},load:gear(),額外減傷:0,額外元素抗性:0,額外會心抗性:0},group:'攜帶技能',choice:0,manual:{},duel:move(),gems:[gem('逢虛'),gem('熔甲')],replace:'額外加入',compare:'競技木樁',calc:{防禦常數:50000,抗性常數:20000,克制常數:50000,會心常數:3136,命中常數:20000,技能常數:30000,競技倍率:100,面板校正:skillGrowth.revised}})
+const fresh=()=>arrangeSkills({version:3,zhou:readZhou(),counts42:counts42(),starPlans:starPlans(),starMode:'競技',hero:setup(),raid:{...dummy},custom:{...dummy,名稱:'自訂木樁'},target:'團本木樁，淨土',buff:{名稱:'入夢之光·悟',增傷:0,覆蓋率:100},enemy:{job:'鐵衣',splitDef:true,stats:{氣血上限:997143,...def,抵禦:0},load:gear(),額外減傷:0,額外元素抗性:0,額外會心抗性:0},group:'攜帶技能',choice:0,manual:{},duel:move(),gems:[gem('逢虛'),gem('熔甲')],replace:'額外加入',compare:'競技木樁',calc:{...modelDefaults,防禦常數:50000,抗性常數:20000,克制常數:50000,會心常數:3136,命中常數:20000,技能常數:30000,競技倍率:100,面板校正:skillGrowth.revised}})
 let d,mode='主要屬性'
 const key='tide-character-3'
 function save(){try{localStorage.setItem(key,JSON.stringify(d));$('toast').textContent='已儲存於本機'}catch{$('toast').textContent='無法儲存，請匯出備份'}}
@@ -249,7 +250,10 @@ function field(p,label='',opts=null,more=''){
 }
 const group=(p,keys)=>'<div class="grid">'+keys.map(k=>field(p+'.'+k,k)).join('')+'</div>',btn=(label,action,cls='')=>'<button class="'+cls+'" data-act="'+esc(action)+'">'+esc(label)+'</button>',metric=(n,v)=>'<div class="metric"><small>'+esc(n)+'</small><b>'+esc(v)+'</b></div>',fold=(n,content,id='',open=false)=>'<details id="'+id+'" '+(open?'open':'')+'><summary>'+esc(n)+'</summary>'+content+'</details>'
 const unique=a=>[...new Set(a)],dl=(id,a)=>'<datalist id="'+id+'">'+unique(a).map(x=>'<option value="'+esc(x)+'"></option>').join('')+'</datalist>'
-function add(s,k,v){if(k==='攻擊'){s.最小攻擊=(s.最小攻擊||0)+v;s.最大攻擊=(s.最大攻擊||0)+v}else{if(k==='全元素抗性')k='元素抗性';s[k]=(s[k]||0)+v}}
+function add(s,k,v){
+ if(k==='全元素攻擊')k='元素攻擊'
+ if(k==='元素攻擊')for(const name of elementStats)if(Object.hasOwn(s,name))s[name]+=v
+ if(k==='攻擊'){s.最小攻擊=(s.最小攻擊||0)+v;s.最大攻擊=(s.最大攻擊||0)+v}else{if(k==='全元素抗性')k='元素抗性';s[k]=(s[k]||0)+v}}
 function apply(s,mods){for(let m of mods)add(s,m.key,m.val)}
 function active(g){return 3+Math.floor(g.lv/5)}
 function attackKey(job){return ['九靈','素問','龍吟','潮光','神相'].includes(job)?'內功攻擊':'外功攻擊'}
@@ -266,12 +270,13 @@ function innerPassive37(s,slots){
  if(f)for(const k of ['增傷%','治療效果%'])if(!f.mods.some(m=>m.key===k&&m.val))add(s,k,has(f)?2.5:2)
  if(j&&has(j))add(s,'會心',Math.min(1250,s.會心*.09))
  if(p){
-  for(const k of ['最小攻擊','最大攻擊','元素攻擊'])s[k]*=has(p)?1.04:1.03
+  for(const k of scaledAttacks)s[k]*=has(p)?1.04:1.03
   s['破戟承傷%']=has(p)?3.5:3
  }
 }
 function total(who='hero',g=null){
  let a=d[who],origin=who==='hero'?baseFor(a.job):a.stats,s={...origin}
+ for(const name of elementStats)s[name]=elementBase(origin,name)
  if(who==='hero')for(const skill of a.skills.concat(a.procs.filter(m=>specialOf(a.job,m.name))))if(skill.name.trim())apply(s,skill.mods)
  for(let [t,items] of Object.entries(a.load))if(t!=='武蘊'||who!=='hero')items.forEach((x,i)=>{if(t==='裝備'){if(who==='hero'?equipped(x):!x.off)apply(s,equipmentMods(x,i).map(m=>m.key==='攻擊'?{...m,key:attackKey(a.job)}:m));return}if(who==='hero'&&!equipped(x))return;if(g&&t==='內功'&&d.replace==='第 '+(i+1)+' 格')return;apply(s,x.mods);if(t==='內功'&&equipped(x))innerApply(s,x.gem,a.job)})
 
@@ -461,8 +466,9 @@ function skillParts(a,m,z=d.calc,level=skillLevel(m.name)){
  const atkRate=calibrated?bladeFit.slope:m.rate/100,elemRate=calibrated?bladeFit.slope:m.elem/100
  const levelDelta=calibrated?(level-53)*daggerStep:0
  const fixed=calibrated?bladeFit.offset*atkRate+levelDelta:projected?4031*atkRate:m.flat
- const physical=(calibrated?Math.floor(attack):attack)*atkRate+fixed,elemental=a.元素攻擊*elemRate
- return {level,levelDelta,attack,atkRate,elemRate,fixed,physical,elemental,panel:Math.max(0,calibrated?Math.ceil(physical+elemental-1e-9):Math.round(physical+elemental)),calibrated,projected}
+ const {element,elementValue}=skillElement(a,m)
+ const physical=(calibrated?Math.floor(attack):attack)*atkRate+fixed,elemental=elementValue*elemRate
+ return {level,levelDelta,element,elementValue,attack,atkRate,elemRate,fixed,physical,elemental,panel:Math.max(0,calibrated?Math.ceil(physical+elemental-1e-9):Math.round(physical+elemental)),calibrated,projected}
 }
 function daggerSummary(a,m){
  const x=skillParts(a,m)
@@ -472,7 +478,7 @@ function panelLine(a,m,parts){
  const x=parts||skillParts(a,m)
  if(!x.atkRate&&!x.elemRate&&!x.fixed)return ''
  const num=v=>Number(v.toFixed(10))
- return '<div class="moveBrief"><div>技能面板估值 · 單段<b>'+fmt(x.panel)+'</b></div>'+levelPreview(x)+'<div>平均攻擊 '+num(x.attack)+'<b>每點 +'+num(x.atkRate)+'</b></div><div>元素攻擊 '+num(x.elementValue??a.元素攻擊)+'<b>每點 +'+num(x.elemRate)+'</b></div>'+
+ return '<div class="moveBrief"><div>技能面板估值 · 單段<b>'+fmt(x.panel)+'</b></div>'+levelPreview(x)+'<div>平均攻擊 '+num(x.attack)+'<b>每點 +'+num(x.atkRate)+'</b></div><div>'+(x.element||'元素')+'攻擊 '+num(x.elementValue??a.元素攻擊)+'<b>每點 +'+num(x.elemRate)+'</b></div>'+
  (x.fixed?'<div>'+(x.growth||x.calibrated||x.projected?'推估基礎傷害':'固定傷害')+'<b>'+num(x.fixed)+'</b></div>':'')+
  '<small>'+(x.growth?'按目前等級計算，基值計入攻擊項。':x.calibrated?'依 53 級荊軻現匕校正，採檔案倍率 273.9%。'+(m.name==='荊軻現匕·連擊'?'連擊沿用同倍率推估。':''):x.projected?'沿用荊軻等效基值推估，尚無本招實測。':isDagger(m.name)?'依目前倍率試算，等級增幅未套用。':'依目前攻擊與元素倍率試算。')+'尚未套用目標防禦、抗性、命中、會心及額外增減傷。</small></div>'
 }
@@ -500,6 +506,15 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  let elem=Math.max(0,parts.elemental)*shield(t.元素抗性-a.忽視元素抗性-ignore,'抗性常數')
  let ctrl=pve?a.首領克制:a.流派克制+f(a,attackKey(d.enemy.job).slice(0,2)+'克制'),res=f(t,'抵禦')+(pve?0:f(t,'流派抵禦'))
  let adj=(K('克制常數')+Math.max(0,ctrl))/(K('克制常數')+Math.max(0,res))
+ if(z.攻防模型===combatModels[0]){
+  const {P,Q,c:chance}=combat14(z,pve,gap,f(a,'會心率%')/100,t.防禦,a.破防+pierce,t.元素抗性,a.忽視元素抗性+ignore,f(a,'忽視防禦%'),f(a,'忽視全元素抗性%'))
+  const net=ctrl-res-Math.max(0,f(t,'氣盾')-a.破盾)
+  const split=splitDamage14(parts,net,P,Q)
+  c=chance
+  phys=split.phys
+  elem=split.elem
+  adj=1
+ }
  const cyclePct=pve?f(a,'首領克制%'):0
  let up=Math.max(0,1+(cyclePct+a['增傷%']+a['技能增強%']+(pve?a['怪物克制%']:a['流派克制%']))/100)
  let down=cap(1-(f(t,'傷害減免%')+f(t,'技能減免%')+f(t,'技能傷害減免%')+(pve?0:f(t,'流派抵禦%')))/100)

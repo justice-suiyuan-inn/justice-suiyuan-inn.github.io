@@ -1,5 +1,6 @@
 const statPairs=['怪物克制','首領克制','建築克制','流派克制','流派抵禦','怪物抵禦','首領抵禦','技能增強','技能減免']
 function panelValue(a,k){
+ if(elementStats.includes(k))return elementBase(a,k)
  if(k==='怪物克制'||k==='怪物克制%'){
   const unit=k.endsWith('%')?'%':''
   return ((a['首領克制'+unit]||0)+(a['建築克制'+unit]||0))/2
@@ -31,6 +32,7 @@ function statSections(statPanel){
   statPanel('♢　防禦',split('防禦 格擋 會心抗性 會心防禦% 氣盾 元素抗性 控制抗性 流派抵禦 內功抵禦 外功抵禦 怪物抵禦 首領抵禦 傷害減免% 技能減免 技能傷害減免%'))
 }
 function statChildren(k){
+ if(k==='元素攻擊')return elementStats
  if(k==='攻擊區間')return ['外功攻擊區間','內功攻擊區間','攻擊速度','攻擊範圍']
  if(k==='怪物克制')return ['首領克制','建築克制']
  if(k==='防禦'||k==='氣盾'||k==='元素抗性'||k==='格擋')return ['外功'+k,'內功'+k]

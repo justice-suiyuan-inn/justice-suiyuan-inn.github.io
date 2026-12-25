@@ -96,7 +96,7 @@ const schoolBases=Object.freeze({
 })
 const baseFor=(job,stance=d.hero.stance,suMode=d.hero.suMode)=>job==='素問'&&suMode==='素心'?suxin:job==='鐵衣'&&stance==='破'?ironAttack:Object.hasOwn(schoolBases,job)?schoolBases[job]:naked
 const equipped=x=>!!x.name.trim()&&!x.off
-const slots=split('頭盔 護腕 手套 衣服 腰帶 鞋子 武器 項鍊 飾品一 飾品二 戒指一 戒指二'),types=split('裝備 特質 內功 武蘊'),aff=['攻擊','外功攻擊','內功攻擊',...Object.keys(def).slice(15),...Object.keys(atk),...Object.keys(def).slice(0,15),'氣血上限','氣血回復','力量','氣海','身法','根骨','耐力','總評','副本進攻能力','防守能力','治療強度','副本治療能力','移動速度','幸運','輕功','抵禦','全元素抗性','會心率%','命中率%','首領克制%','建築克制','建築克制%','首領抵禦','首領抵禦%','攻擊速度','攻擊範圍'],listOf=t=>db.filter(a=>a[0]===t).map(a=>a[1]),array=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)),mod=(key='攻擊')=>({key,val:0}),item=(name='')=>({name,mods:[]})
+const slots=split('頭盔 護腕 手套 衣服 腰帶 鞋子 武器 項鍊 飾品一 飾品二 戒指一 戒指二'),types=split('裝備 特質 內功 武蘊'),aff=['攻擊','外功攻擊','內功攻擊',...Object.keys(def).slice(15),...Object.keys(atk),...elementStats,'忽視防禦%','忽視全元素抗性%',...Object.keys(def).slice(0,15),'氣血上限','氣血回復','力量','氣海','身法','根骨','耐力','總評','副本進攻能力','防守能力','治療強度','副本治療能力','移動速度','幸運','輕功','抵禦','全元素抗性','會心率%','命中率%','首領克制%','建築克制','建築克制%','首領抵禦','首領抵禦%','攻擊速度','攻擊範圍'],listOf=t=>db.filter(a=>a[0]===t).map(a=>a[1]),array=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)),mod=(key='攻擊')=>({key,val:0}),item=(name='')=>({name,mods:[]})
 const gear=()=>Object.fromEntries(types.map((t,i)=>[t,array([12,6,6,4][i],()=>item())]))
 const innerKeys=split('未選擇 靈韻 力量/氣海 身法 破防 攻擊 最小攻擊 最大攻擊 元素攻擊 會心 命中 破盾 根骨 耐力 氣血上限 防禦 內功防禦 外功防禦 氣盾 內功氣盾 外功氣盾 格擋 內功格擋 外功格擋 元素抗性 內功元素抗性 外功元素抗性 會心抗性 抗內會心 抗外會心 首領克制 內功克制 外功克制 內功抵禦 外功抵禦')
 const gem=name=>({...item(name),lv:25,lines:[{key:'氣血上限',val:24491},...array(7,()=>mod('未選擇'))]})
@@ -510,7 +510,7 @@ function starBonuses(s){
  if(shared.some(Boolean))s.通用進階=shared
  if(active.some(Boolean))s.副本天賦=active
  if(active[1]){
-  for(const k of ['最小攻擊','最大攻擊','元素攻擊'])s[k]=Math.round(s[k]*1.02)
+  for(const k of scaledAttacks)s[k]=Math.round(s[k]*1.02)
   add(s,'首領克制%',3)
  }
  if(['war','raid'].includes(p.talent))add(s,p.talent==='war'?'流派抵禦%':'首領克制%',5)
@@ -544,7 +544,7 @@ function riverApply42(s,slots){
  switch(riverState42().k){
   case '金':add(s,'會心傷害%',12);break
   case '木':add(s,'流派技能傷害%',9);break
-  case '火':for(const k of ['最小攻擊','最大攻擊','元素攻擊'])s[k]*=1.06;break
+  case '火':for(const k of scaledAttacks)s[k]*=1.06;break
   case '土':add(s,'傷害減免%',6);break
  }
 }

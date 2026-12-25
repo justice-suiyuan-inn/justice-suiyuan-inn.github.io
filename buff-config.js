@@ -6,7 +6,7 @@ const buffConfig=(()=>{
  ['防禦','外功防禦 內功防禦 外功格擋 內功格擋 格擋比例% 抗外會心 抗內會心 會心防禦% 內功抵禦 外功抵禦 內功氣盾 外功氣盾 內功元素抗性 外功元素抗性 氣盾 護盾 元素抗性 遠程抗性% 控制抗性 技能減免 技能減免% 技能傷害減免% 傷害減免% 內外功減傷%'],
  ['抵禦','流派抵禦 流派抵禦% 首領抵禦 首領抵禦% 怪物抵禦 怪物抵禦%']
  ].map(([name,s])=>[name,split(s)])
- const flat=['攻擊','防禦','格擋','會心抗性',...statGroups.flatMap(r=>r[1])]
+ const flat=[...elementStats,'攻擊','防禦','格擋','會心抗性',...statGroups.flatMap(r=>r[1])]
  const scale=split('攻擊 元素攻擊 會心 命中 破防 破盾 防禦 格擋 會心抗性 氣血上限 移動速度 攻擊速度 治療強度 力量 氣海 根骨 身法 耐力').map(k=>'×'+k)
  const allowed=new Set([...flat,...scale])
  function read(raw){

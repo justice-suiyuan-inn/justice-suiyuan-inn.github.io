@@ -33,3 +33,5 @@
 可用 `index.html?cell=技能&slot=3`、`index.html?cell=內功&slot=0`、`index.html?cycle=金`、`index.html#combat` 和 `index.html#wuyun` 驗證直接定位。
 
 技能等級估值在 `skill-growth.js`。面板與木樁共用 `simulation.js` 的 `skillParts`，試算模式在 `home-math.js`，圖鑑招式明細在 `skill-model.js`。
+
+八系元素順序、單系取值與第 14 版攻防公式在 `stat-formulas.js`。詳細屬性的元素子列由 `home-stat-fields.js` 定義，截圖只供對照。

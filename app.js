@@ -93,10 +93,10 @@ function update(e){
  let value=el.value
  if(p.startsWith('hero.load.內功.')&&p.endsWith('.name')&&e.type==='change'){let x=path(p.slice(0,-5));if(x.gem&&x.gem.name!==value){delete x.gem;put(p,value);render();save();return}}
  if(typeof path(p)==='number'){
- let n=Number(value)||0,min=p.endsWith('.hits')||p.startsWith('calc.')&&p.endsWith('常數')?1:p.includes('.mods.')?-1e7:p.endsWith('.hpBonus')?-100:0
+ let n=Number(value)||0,min=p.endsWith('.hits')||p.startsWith('calc.')&&(p.endsWith('常數')||p.endsWith('等級')||p.endsWith('係數'))?1:p.includes('.mods.')?-1e7:p.endsWith('.hpBonus')?-100:0
  n=Math.max(min,Math.min(n,p.endsWith('覆蓋率')||p.endsWith('.hpLimit')?100:p.endsWith('.first')?duration:1e9))
  if(p.endsWith('.interval')&&n>0)n=Math.max(.001,n)
- if(/\.(hits|count)$/.test(p)||p.startsWith('hero.points.'))n=Math.trunc(n)
+ if((p.startsWith('calc.')&&p.endsWith('等級'))||/\.(hits|count)$/.test(p)||p.startsWith('hero.points.'))n=Math.trunc(n)
  if(e.type==='change'&&el.tagName==='INPUT')el.value=n
  value=n
  }
