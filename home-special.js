@@ -1,13 +1,13 @@
 function specialContent(){
  const list=specialsFor(d.hero.job)
  if(!list.length)return '<p>'+esc(d.hero.job)+'的特殊技能資料待補。</p>'
- return (d.hero.job==='素問'?'<p>天問與素心共用清單。數值取自素心截圖，驚夢僅在素心姿態受到強控時自動觸發。</p>':'')+allLevels63('specialLevel63')+'<div class="row"><small>特殊技能無需裝配，點選圖示可查看說明與數值。</small></div><div id="specialBody">'+specialBody()+'</div>'
+ return (d.hero.job==='素問'?'<p>天問與素心共用清單。點絳、黯然可升級，其餘五招沒有等級。驚夢僅在素心受強控時觸發。</p>':'')+allLevels63('specialLevel63')+'<div class="row"><small>特殊技能無需裝配，點選圖示可查看說明與數值。</small></div><div id="specialBody">'+specialBody()+'</div>'
 }
 function specialBody(){
  const list=specialsFor(d.hero.job),v=list[specialIndex]
  const buttons=list.map((s,i)=>{
   const name=esc(s.name),icon=art93('技能',s.name)||'<img alt="" src="'+slotArt[s.art]+'">'
-  return '<button type="button" class="loadCell filled" data-kind="特殊技能" data-act="special:'+i+'" aria-label="特殊技能第 '+(i+1)+' 格 '+name+'" aria-pressed="'+(specialIndex===i)+'"><i class="round">'+icon+(s.noLevel?'':'<b>'+skillLevel(s.name)+'</b>')+'</i><small>'+name+'</small></button>'
+  return '<button type="button" class="loadCell filled" data-kind="特殊技能" data-act="special:'+i+'" aria-label="特殊技能第 '+(i+1)+' 格 '+name+'" aria-pressed="'+(specialIndex===i)+'"><i class="round">'+icon+(s.noLevel?'<b>固定</b>':'<b>'+skillLevel(s.name)+'</b>')+'</i><small>'+name+'</small></button>'
  }).join('')
  return '<div class="cellBlock"><div class="loadBoard" data-type="技能"><div class="loadRow'+(list.length>3?' specialGrid':'')+'">'+buttons+'</div>'+(v?specialEditor(v,list):'')+'</div></div>'
 }

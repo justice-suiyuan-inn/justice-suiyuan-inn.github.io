@@ -95,6 +95,14 @@ function detail(){
   })
   return
  }
+ const special=specialOf(x.cat,x.n)
+ if(special?.displayOnly&&special.name===x.n){
+  const growth=special.noLevel?'':x.cat===d.hero.job?levelPicker(x.n):healGrowth(special)
+  $('sdetail').innerHTML=card38(x.n,-1,x,'',atlasMode38)+actions(x)+
+   (growth?'<section>'+growth+'</section>':'')+
+   '<details><summary>進階資料與來源</summary>'+skillNumbers(x)+'</details>'
+  return
+ }
  if(['百家','育寵'].includes(x.cat)&&skillRecords[x.n]?.bai){
   $('sdetail').innerHTML=card38(x.n,-1,x,'',atlasMode38)+actions(x)+'<details><summary>進階資料與來源</summary>'+skillNumbers(x)+'</details><section><h3>目前角色 · '+e(x.cat)+'</h3>'+levelPicker(x.n)+'</section>'
   return

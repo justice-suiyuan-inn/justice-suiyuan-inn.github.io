@@ -386,7 +386,7 @@ function levelKey(n){
  return 'lv:'+d.hero.job+':'+saved
 }
 function unified63(){return d.hero.skillLevels['lv:all:base']}
-function skillLevel(n){return base63(n)+craftLevel63(n)}
+function skillLevel(n){return specialOf(d.hero.job,n)?.noLevel?null:base63(n)+craftLevel63(n)}
 function base63(n){const special=specialOf(d.hero.job,n)
  if(special?.page?.heals)return unified63()??d.hero.skillLevels[levelKey(n)]??special.level
  const pet=window.showSuiyuanAtlas?.baiRecord?.(n)?.petLevel
@@ -437,13 +437,20 @@ function directory62(){
 document.addEventListener('change',ev=>{
  if(ev.target.id==='query62'){ev.stopPropagation();query62=ev.target.value;$('table62').innerHTML=growthTable62(query62)}
 },true)
+function healGrowth(s){
+ const first=s.level,last=first+1
+ const rows=s.page.growth.map(({label,from,to,delta})=>'<div>'+esc(label)+'<b>'+from+' → '+to+'（+'+delta+'）</b></div>').join('')
+ const rates=s.page.growth.map(({label,exact,rate})=>'<div>'+esc(label)+'<b>'+exact+'%（顯示 '+rate+'%）</b></div>').join('')
+ const formula=s.page.formula.map(text=>'<p>'+esc(text)+'</p>').join('')
+ return '<div class="moveBrief"><strong>'+esc(s.name)+' · '+first+' → '+last+' 級治療成長</strong>'+rows+'</div>'+
+  '<details class="growth62"><summary>檔案倍率與等級公式</summary><div class="moveBrief">'+rates+'</div>'+formula+
+  '<small>H ＝ 治療強度 ＋ ⌊內功均攻 × 0.6⌋。G 為治療加成的合併係數，N 為各段的等級基值。⌊ ⌋ 無條件捨去，⌈ ⌉ 無條件進位。</small>'+
+  '<small>兩級倍率相同。檔案 '+s.id+' 的逐級基值尚未齊全，僅列出已驗證的兩級。</small></details>'
+}
 function growth62(n,lv,m){
  const special=specialOf(d.hero.job,n)
- if(special?.page?.heals){
-  const first=special.level
-  const lines=special.page.heals.map(([label,rate,a,b])=>'<div>'+esc(label)+'<b>'+a+' → '+b+'（+'+(b-a)+'）</b></div>').join('')
-  return '<details class="growth62"><summary>'+esc(n)+' · '+first+' → '+(first+1)+' 級治療對照</summary><div class="moveBrief">'+lines+'</div><small>'+esc(special.page.source)+' 其他等級尚未驗證。</small></details>'
- }
+ if(special?.noLevel)return ''
+ if(special?.page?.growth)return healGrowth(special)
  if(window.showSuiyuanAtlas?.baiRecord?.(n)&&!m)return ''
  const family=skillFamily(n),rec=files53[n]||files53[family]
  const k=n==='剎那'?(borrowed(n)?null:911080):nativeGate(n)?923500:studyOwners.has(n)&&borrowed(n)!==!!study54[n]?null:rec?.[0]||(d.hero.job==='碎夢'?n==='碎影'?'911000':null:null)
@@ -462,7 +469,7 @@ function levelPicker(n,m){
  const lv=skillLevel(n),family=skillFamily(n),dagger=d.hero.job==='碎夢'&&isDagger(n)
  const bai=window.showSuiyuanAtlas?.baiRecord?.(n)
  const curve=skillGrowth.sharedCurve(bai)
- const note=special?.page?.heals?'素心截圖對照，僅顯示已確認等級的治療量。':bai?(bai.heldRate&&m?.rate===bai.heldRate?'此段僅計倍率，成長待核對。':
+ const note=special?.page?.heals?'僅顯示同面板實測等級的治療量。':bai?(bai.heldRate&&m?.rate===bai.heldRate?'此段僅計倍率，成長待核對。':
   bai.observedOnly?'數值依當級截圖。木樁只計倍率。':
   curve&&d.calc.面板校正===skillGrowth.revised?(lv===curve.start||lv===curve.start+1?'依目前角色面板估算。':'依已核對的相鄰等級線性推估。')+(bai.heldRate?'未核對的分段僅顯示截圖值。':''):
   curve&&bai.sampleBases?'切換至修正版可套用成長公式。':''):skillGrowth.active(d.calc)?(family!==n?'與'+esc(family)+'共用等級 · ':'')+'依有效等級與攻擊係數推估，特殊效果另計。':n==='荊軻·影絕'?'與荊軻現匕共用等級 · 53、60 級有截圖，固定項待補':dagger?(lv===53||lv===54?'53 → 54 級實測 +224':'超出 53～54 級，沿用每級 +224 線性推估'):(family!==n?'與'+esc(family)+'共用 · ':'')+'缺逐級原值，沿用原倍率與參考數值'
