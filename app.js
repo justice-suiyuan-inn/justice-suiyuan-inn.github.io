@@ -270,6 +270,8 @@ function safe(x,model){
  if('baseCount' in model&&['本家','百家','育寵','群俠','絕技','潛學'].includes(x.customType)){
   out.customType=x.customType;out.customJob=schools.includes(x.customJob)?x.customJob:''
  }
+ if(model.mods&&x.link120===true)out.link120=true
+ if(model.mods&&Number.isInteger(x.stanceSlot)&&x.stanceSlot>=3&&x.stanceSlot<8)out.stanceSlot=x.stanceSlot
  if(model.mods&&typeof x.id==='string')out.id=safe(x.id,'')
  if(model.mods&&x.id==='wuya-141'){out.collected=countOf(x.collected,5);out.frost=countOf(x.frost)}
  if(model.mods&&x.id==='qingrui-139')out.think=x.think===true
@@ -314,7 +316,10 @@ d=fresh()
 try{let data=JSON.parse(localStorage.getItem(key));if(data?.version===3){if(!data.hero.locked&&!localStorage.getItem(key+'-before-lock'))localStorage.setItem(key+'-before-lock',JSON.stringify(data));d=migrate(data)}}catch{}
 freshSettings={...fresh().calc}
 for(const m of [...d.hero.skills,...d.hero.reserve,d.duel]){
- if(!m?.name||m.fixed67||m.customType)continue
+ if(!m?.name||m.customType)continue
+ // 約定原先只有名稱，舊版已檢查過的空倍率也要載入連線係數。
+ if(m.fixed67&&(d.hero.job!=='素問'||linkedBase(m.name)!=='約定'||m.link120))continue
+ if(linkedBase(m.name)==='約定')m.link120=true
  if(!m.rate&&!m.elem&&!m.flat&&!m.ref&&!d.manual?.[manualKey(m.name)]&&!borrowed(m.name)&&!nativeGate(m.name)&&!ult53[m.name]){
   const v=dreamForm(m.name)
   const a=v?dreamParams(v,m===d.duel):window.showSuiyuanAtlas.default67(m.name)

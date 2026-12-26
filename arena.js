@@ -12,7 +12,7 @@ function enemyLoadout(t){
  return fold(t+'　·　'+path(p).length+' 格','<p>只填尚未計入面板的差值。</p><div class="two">'+rows+'</div>'+add,'enemy'+t)
 }
 function duelChoices(group){
- const entries=split(book[group]).filter(n=>stanceAllows(group,n)&&currentQingfeng(group,n)&&!specialOf(group,n)?.displayOnly)
+ const entries=split(book[group]).filter(n=>stanceAllows(group,n)&&currentLinked(group,n)&&!specialOf(group,n)?.displayOnly)
  if(group!=='江湖與百家')return entries
  return unique([...entries,...sharedSkills.百家.filter(n=>window.showSuiyuanAtlas.baiRecord(n))]).filter(n=>!window.showSuiyuanAtlas.baiRecord(n)?.release)
 }

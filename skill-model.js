@@ -246,14 +246,14 @@ function branchSlot(name){
 }
 function slotFor(x){
  const h=d.hero, name=x.n, k=category({name},h.job);
- if(!k||!unlocked(name)||!stanceAllows(x.cat,name)||!currentQingfeng(x.cat,name))return -1
+ if(!k||!unlocked(name)||!stanceAllows(x.cat,name)||!currentLinked(x.cat,name))return -1
  const existing=branchSlot(name)
  if(existing>=0)return existing
  return h.skills.findIndex((m,i)=>!equipped(m)&&!m.name&&!m.mods.length&&permits(h.skills,i,k,h.job)&&allowSoul(name,i)&&allowRuin(name,i)&&(!isBlade(name)||!hasOtherBlade(i)))
 }
 function optionsFor(x){
  const native=skillPacks[x.cat]?.nativeCards?.[x.n]
- if(native)return native.rate?[{p:native.rate,q:native.rate,desc:native.id+' · 2 階 · 內功水傷害 '+native.rate+'%',element:'水',order:0}]:[]
+ if(native)return native.rate?[{p:native.rate,q:native.rate,desc:native.id+' · 2 階 · 內功'+(native.element||'水')+'傷害 '+native.rate+'%',element:native.element||'水',order:0}]:[]
  if(borrowed(x.n))return []
  if(baiCards[x.n])return baiCards[x.n].rates
  if(companionCards[x.n]?.parts.length)return companionCards[x.n].parts
@@ -345,6 +345,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
   const offset=lv-native.refLevel,known=offset===0||offset===1
   const vals=known?native.samples.map(row=>row[1+offset]):native.project?.(lv)
   const label=known?'素心截圖':vals?'素心參考面板 · 推估':'僅有 '+native.refLevel+'、'+(native.refLevel+1)+' 級截圖'
+  if(!known&&native.fixedCompare)return '<small>'+e(label)+'，本級效果待核對。</small>'
   const entries=native.samples.map(([key],i)=>{
    const pct=Array.isArray(native.ratio)?native.ratio[i]:native.ratio
    const value=vals?vals[i]+(native.units?.[i]??native.suffix??''):'本級待核對'

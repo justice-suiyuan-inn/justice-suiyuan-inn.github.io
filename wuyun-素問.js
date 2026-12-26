@@ -57,7 +57,7 @@ function northFactor(a,m,pve,single=true,z=d.calc){
  if(n==='翩飛·舞絛'&&keys.includes(n)&&pve)return 2.5
  if(n==='靈犀'&&keys.includes(north[1].name))return 1+Math.max(0,Math.floor(Number(z.靈犀隕星)||0))*(pve?.27:.135)
  if(side[0].targets.includes(n)&&keys.includes(side[0].name))return z.星海命中==='本體與完整隕星雨'?2.8:z.星海命中==='僅完整隕星雨'?1.2:1.6
- if(side[1].targets.includes(n)&&keys.includes(side[1].name)&&z.約定計算==='連線')return 2
+ if(side[1].targets.includes(n)&&keys.includes(side[1].name)&&z.約定計算==='連線'&&!m.flat&&m.mode!=='圖 5 參照')return 2
  return 1
 }
 function teamBonus(a){
@@ -105,7 +105,7 @@ function combatEffects(t,n,effect,active){
  if(t==='技能'&&active.has(side[0].key)&&side[0].targets.includes(n))
   effect('星塵','施放星落花海後',15,{'首領克制%':3,首領克制:1500},{off59:true})
  if(t==='技能'&&active.has(side[1].key)&&side[1].targets.includes(n))
-  effect('聚霓','約定持續期間',0,{'首領抵禦%':5,首領抵禦:1500},{off59:true})
+  effect('聚霓','約定持續期間',5,{'首領抵禦%':5,首領抵禦:1500},{off59:true})
  if(t==='技能'&&active.has('萬夫不敵')&&guards.includes(n))
   effect('萬夫不敵',n==='不攻'?'揮刀結束後':'開啟技能後',n==='不攻'?2:1,{'傷害減免%':25},{off59:true,mutex:'萬夫不敵'})
 }
