@@ -87,7 +87,7 @@ const baseFor=(job,stance=d.hero.stance,suMode=d.hero.suMode)=>job==='素問'&&s
 const equipped=x=>!!x.name.trim()&&!x.off
 const slots=split('頭盔 護腕 手套 衣服 腰帶 鞋子 武器 項鍊 飾品一 飾品二 戒指一 戒指二'),types=split('裝備 特質 內功 武蘊'),aff=['攻擊','外功攻擊','內功攻擊',...Object.keys(def).slice(15),...Object.keys(atk),...elementStats,'忽視防禦%','忽視全元素抗性%',...Object.keys(def).slice(0,15),'氣血上限','氣血回復','力量','氣海','身法','根骨','耐力','總評','副本進攻能力','防守能力','治療強度','副本治療能力','移動速度','幸運','輕功','抵禦','全元素抗性','會心率%','命中率%','首領克制%','建築克制','建築克制%','首領抵禦','首領抵禦%','攻擊速度','攻擊範圍'],listOf=t=>db.filter(a=>a[0]===t).map(a=>a[1]),array=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)),mod=(key='攻擊')=>({key,val:0}),item=(name='')=>({name,mods:[]})
 const gear=()=>Object.fromEntries(types.map((t,i)=>[t,array([12,6,6,4][i],()=>item())]))
-const mainElements={碎夢:'金',素問:'木水',九靈:'風',龍吟:'雷',神相:'風火冰',血河:'火',鐵衣:'土',玄機:'風',潮光:'水',蒼瀾:'水',滄瀾:'水'}
+const mainElements={碎夢:'金',素問:'風水',九靈:'風',龍吟:'雷',神相:'風火冰',血河:'火',鐵衣:'土',玄機:'風',潮光:'水',蒼瀾:'水',滄瀾:'水'}
 const innerElements={'元素·謫仙島':'金雷木','元素·藥王谷':'風水木','元素·碧血營':'土火金','元素·逐浪灣':'水冰雷','元素·白帝城':'冰火風'}
 const mainElementText=job=>[...(mainElements[job]||'')].join('、')
 const innerKeys=split('未選擇 靈韻 力量/氣海 身法 破防 攻擊 最小攻擊 最大攻擊 元素攻擊 會心 命中 破盾 根骨 耐力 氣血上限 防禦 內功防禦 外功防禦 氣盾 內功氣盾 外功氣盾 格擋 內功格擋 外功格擋 元素抗性 內功元素抗性 外功元素抗性 會心抗性 抗內會心 抗外會心 首領克制 內功克制 外功克制 內功抵禦 外功抵禦')
