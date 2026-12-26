@@ -31,9 +31,9 @@ const skillGrowth=(()=>{
   // 未標級的落花預覽只計倍率。遺光每段及收尾共用分支曲線。
   if(native?.previewPair)return null
   const matched=native?.curve&&m.elem===m.rate&&(m.rate===native.rate||native.parts?.some(([,p])=>p===m.rate))
-  if((native?.levelFrom||native?.id===916001)&&!matched)return null
+  if((native?.levelFrom||native?.curve===skillPacks.素問.skyCurve)&&!matched)return null
   const curve=matched?native.curve:sharedCurve(bai)
-  if(native?.levelFrom||native?.id===916001)z={...z,面板校正:revised}
+  if(native?.levelFrom||native?.curve===skillPacks.素問.skyCurve)z={...z,面板校正:revised}
   if(bai&&(!curve||bai.heldRate===m.rate||!bai.parts.some(r=>r.p===m.rate&&r.q===(m.elem||0))||bai.sampleBases&&z.面板校正!==revised))return null
   const mean=(a.最小攻擊+a.最大攻擊)/2
   const attack=z.面板校正===revised?Math.floor(mean):mean
@@ -45,7 +45,7 @@ const skillGrowth=(()=>{
   const sharedBase=companion||!!bai?.parts.length
   const levelBase=lv=>curve&&z.面板校正===revised?+(curve.anchor+(lv-curve.start)*curve.step).toFixed(6):companion&&z.面板校正===revised?81.6*lv-300.62:base(lv,z)
   const value=lv=>(attack+levelBase(lv))*atkRate
-  // 飄絮、遺光依遊戲欄位分段取整，木樁保留未取整的攻擊與元素。
+  // 天問連擊與持續傷害依遊戲欄位分段取整，木樁保留未取整的攻擊與元素。
   const rounded=lv=>native?.roundedTotal&&m.rate===native.rate?native.roundedTotal(attack+elementValue+levelBase(lv)):display(value(lv)+elemental,z)
   const physical=value(level),panel=rounded(level)
   const next=rounded(level+1)

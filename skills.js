@@ -26,7 +26,8 @@ function show(){
  root.onclick=ev=>{ev.stopPropagation();if(training.action(ev))return;const b=ev.target.closest('button');if(!b)return;
  if(b.dataset.suPreview){
   previewStance=b.dataset.suPreview
-  key=suBasic(current?.n)?lookup('素問',skillPacks.素問.basicAttack[previewStance])?.k:null
+  const n=suBasic(current?.n)?skillPacks.素問.basicAttack[previewStance]:['彩翼','靈犀'].includes(current?.n)?(previewStance==='天問'?'靈犀':'彩翼'):null
+  key=n?lookup('素問',n)?.k:null
   query='';sync();return
  }
  if(b.dataset.fileFilter){group=query='';filter=b.dataset.fileFilter;key=null;sync();return}
@@ -62,8 +63,8 @@ function sync(){
  valid=book.filter(x=>currentLinked(x.cat||x.g,x.n)&&stanceAllows(x.cat||x.g,x.n,atlasStance())&&(!group||x.g===group)&&(!filter||(filter==='可算至封頂'?x.t?.cap||x.k===912198:filter==='具名介紹'?x.n&&x.a:filter==='有名稱'?x.n&&!x.code:x.tags.includes(filter)))&&(!term||[x.n,x.g,x.k,x.a,x.b,x.hint,x.cat,...(fileValues.source[x.k]?.hero||[]).map(r=>r[0]),...(fileValues.source[x.k]?.mods||[]).map(r=>r[0]),...(x.profile||[]).slice(0,3),...(x.routes||[]).flat(),x.t?.attr,x.t?.title,x.t?.lookup,...x.tags,...(x.cat?Object.values(skillRecords[x.n]||{}):[]),...x.fields.map(f=>f[6]),...x.static.flat()].join(' ').toLowerCase().includes(term)));
  if(['江月遺光','916540','916040'].includes(term)&&atlasStance()==='天問'&&(!group||group==='素問')&&!filter)valid=[lookup('素問',term==='916040'?'江月見重山':'江月·遺光')]
  if(['落花引風遊','916537','916050'].includes(term)&&atlasStance()==='天問'&&(!group||group==='素問')&&!filter)valid=[lookup('素問',term==='916050'?'落花舞風輕':'落花·引風遊')]
- if(['916001','916006'].includes(term)&&(!group||group==='素問')&&!filter){
-  const n=term==='916001'?'飄絮':'點絳'
+ if(['916001','916006','916020','916065'].includes(term)&&(!group||group==='素問')&&!filter){
+  const n={916001:'飄絮',916006:'點絳',916020:'花間',916065:'靈犀'}[term]
   valid=stanceAllows('素問',n,atlasStance())?[lookup('素問',n)]:[]
  }
  if(linkedBase(term))valid=valid.filter(x=>x.n===term)

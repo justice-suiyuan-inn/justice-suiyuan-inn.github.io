@@ -9,17 +9,16 @@
  const labels=['第一段','第二段','第三段']
  const hits=base=>rates.map(rate=>Math.max(0,Math.ceil(base*rate/100-1e-9)))
  const samples=labels.map((name,i)=>[name,[15344,25574,17902][i],[15372,25620,17934][i]])
- // 由六個讀值的向上取整區間得到 54 級有效總基值 (44754.98775,44755.57112]，採用 44755。
- const curve={start:54,anchor:44755-26210-14151,step:81.6}
+ const curve=pack.skyCurve
  const flutter=pack.nativeCards.飄絮={
   id:916001,shot:'1463、1465～1467',refLevel:54,motto:'楊柳堆煙，簾幕無重數',tags:'單體 資源',
   intro:['揮動絲帶發動三段連擊，施放時可以移動。',['花漸隱','每段都有機率對目標附加花間纏繞，僅造成傷害，對怪物另有旋轉效果。觸發間隔 2 秒。'],['粉蝶','成功施展第三段可獲得 1 隻粉色蝴蝶。']],
   samples,suffix:' 內功風傷害',ratio:rates.map(p=>Math.round(p)+'% 傷害倍率'),rows:[['對怪物傷害增加','20%']],
   sampleNote:'天問截圖 · 三段連擊',ranks:[['飛花','提高花間纏繞的傷害效果。'],['精通','會心 +40、抗會心 +70。全職業相同，無需裝配，已含於基礎面板。']],
   element:'風',rate:combo,curve,monsterPct:20,parts:[['完整三段',combo],...labels.map((label,i)=>[label,rates[i]])],
-  project:lv=>hits(44755+curve.step*(lv-54)),roundedTotal:value=>hits(value).reduce((a,b)=>a+b,0),totalLabel:'完整三段',
+  project:lv=>hits(pack.skyBase(lv)),roundedTotal:value=>hits(value).reduce((a,b)=>a+b,0),totalLabel:'完整三段',
   calcHint:'完整連擊或指定段各算 1 次。第二段已含兩次命中。副本對怪物增傷 20%，花間纏繞未計入。',
-  formula:'天問截圖的內功攻擊為 26210，元素攻擊為 14151，未單列風攻擊。依 54、55 級三段傷害校準，54 級取有效總基值 44755。各段按（均攻取整 ＋ 風攻擊 ＋ 4394 ＋ 81.6 ×（等級 − 54））乘以 34.284%、57.14%、39.998%，分別向上取整後相加。4394 含未能拆分的面板差額，其他配裝與等級為推估。第二段為 28.57% × 2，已含兩次命中。截圖合計 58820 → 58926（+106），對怪物增傷另計。'
+  formula:'天問截圖的內功攻擊為 26210，元素攻擊為 14151，未單列風攻擊。依飄絮、花間、靈犀校準，54 級取有效總基值 44755.16。各段按（均攻取整 ＋ 風攻擊 ＋ 4394.16 ＋ 81.6 ×（等級 − 54））乘以 34.284%、57.14%、39.998%，分別向上取整後相加。4394.16 含未能拆分的面板差額，其他配裝與等級為推估。第二段為 28.57% × 2，已含兩次命中。截圖合計 58820 → 58926（+106），對怪物增傷另計。'
  }
  const skills=[
   {name:basic.天問,level:flutter.refLevel,id:flutter.id,shot:flutter.shot,page:flutter,desc:'單體 · 資源｜'+flutter.intro[0],

@@ -102,6 +102,10 @@ function arrangeSkills(x){
  for(const n of nativeOnly54.keys())if(x.manual)delete x.manual['m:潛學:'+n]
  h.skillLevels=readSkillLevels(h.skillLevels)
  // 舊存檔優先保留當前姿態的逐招等級，之後只保存一份。
+ if(h.skillLevels['lv:素問:靈犀']){
+  if(!h.skillLevels['lv:素問:彩翼']||h.job==='素問'&&h.suMode==='天問')h.skillLevels['lv:素問:彩翼']=h.skillLevels['lv:素問:靈犀']
+  delete h.skillLevels['lv:素問:靈犀']
+ }
  if(h.skillLevels['lv:素問:點絳']){
   if(!h.skillLevels['lv:素問:飄絮']||h.job==='素問'&&h.suMode==='素心')h.skillLevels['lv:素問:飄絮']=h.skillLevels['lv:素問:點絳']
   delete h.skillLevels['lv:素問:點絳']
@@ -147,7 +151,7 @@ function arrangeSkills(x){
  }
  // 只補舊名錄留下的空白倍率，保留手動設定及參照傷害。
  if(h.job==='素問')for(const m of [...old,...h.reserve,x.duel]){
-  if(['驚羽','江月見重山','江月·遺光','落花舞風輕','落花·引風遊'].includes(m?.name)&&!m.rate&&!m.elem&&!m.flat&&!m.ref&&m.hits===1&&!x.manual?.['m:'+m.name]&&m.mode!=='圖 5 參照')
+  if(['花間','靈犀','驚羽','江月見重山','江月·遺光','落花舞風輕','落花·引風遊'].includes(m?.name)&&!m.rate&&!m.elem&&!m.flat&&!m.ref&&m.hits===1&&!x.manual?.['m:'+m.name]&&m.mode!=='圖 5 參照')
    m.rate=m.elem=skillPacks.素問.nativeCards[m.name].rate
  }
  for(const m of [...old,...h.reserve,x.duel])if(m&&ult53[m.name]&&m.rate===100&&m.elem===100&&!m.flat&&!m.ref&&m.hits===1&&!x.manual?.['m:'+m.name])Object.assign(m,ultParams(m.name))
@@ -176,7 +180,7 @@ function arrangeSkills(x){
   if(!equipped(m)||stanceAllows(h.job,m.name,h.suMode))return
   const next=skillPacks.素問.counterparts[m.name]
   if(!next){
-   if(['初綻','落霞','江月見重山','江月·遺光','落花舞風輕','落花·引風遊'].includes(m.name)){h.reserve.push({...m,stanceSlot:i});old[i]=blankMove()}
+   if(['花間','初綻','落霞','江月見重山','江月·遺光','落花舞風輕','落花·引風遊'].includes(m.name)){h.reserve.push({...m,stanceSlot:i});old[i]=blankMove()}
    return
   }
   const matches=v=>equipped(v)&&((linkedBase(v.name)||v.name)===next||next==='星落花海'&&v.name==='星海·天隕')
@@ -248,7 +252,7 @@ function arrangeSkills(x){
  if(h.job==='碎夢'&&!h.procs.some(m=>m.name==='碧血丹青'))h.procs.push({...blankMove(),...move('碧血丹青',0),rate:673.2,elem:673.2})
  if(h.job==='素問')h.reserve=h.reserve.filter(m=>{
   const i=m.stanceSlot
-  if(!Number.isInteger(i)||!['初綻','落霞','江月見重山','江月·遺光','落花舞風輕','落花·引風遊'].includes(m.name)||!stanceAllows(h.job,m.name,h.suMode))return true
+  if(!Number.isInteger(i)||!['花間','初綻','落霞','江月見重山','江月·遺光','落花舞風輕','落花·引風遊'].includes(m.name)||!stanceAllows(h.job,m.name,h.suMode))return true
   delete m.stanceSlot
   if(!lanes[i]?.includes('本家')||equipped(slots[i])||slots.some(s=>samePick(s.name,m.name)))return true
   slots[i]=m
@@ -443,6 +447,7 @@ const bladeFit={slope:2.739,offset:4024}
 const isDagger=n=>n==='荊軻現匕'||n==='荊軻現匕·連擊'
 const daggerStep=52591-52367
 function skillFamily(n){
+ if(d.hero.job==='素問'&&n==='靈犀')return '彩翼'
  if(d.hero.job==='素問'&&suBasic(n))return '飄絮'
  const parent=skillPacks[d.hero.job]?.nativeCards?.[n]?.levelFrom
  if(parent)return parent
@@ -581,7 +586,7 @@ function levelPicker(n,m){
  const curve=skillGrowth.sharedCurve(bai)
  const native=skillPacks[d.hero.job]?.nativeCards?.[n]
  if(native?.previewPair)return '<div class="skillLevel">'+nativeGrowth(n,native,lv)+'</div>'
- const note=d.hero.job==='素問'&&suBasic(n)?(n==='飄絮'?'天問 · 連擊傷害':'素心 · 單體治療')+'。切換姿態時共用等級，無需裝配。':native?.levelFrom?'與'+esc(family)+'共用等級及打造加成。須點出對應武韻才能使用。其他等級為推估。':native?.curve?'技能卡採用江月參考面板，其他等級為校準推估。':native?(native.project?'技能卡以素心參考面板顯示。':'僅列同面板核對過的等級。'):special?.page?.heals?'僅顯示同面板實測等級的治療量。':bai?(bai.heldRate&&m?.rate===bai.heldRate?'此段僅計倍率，成長待核對。':
+ const note=d.hero.job==='素問'&&suBasic(n)?(n==='飄絮'?'天問 · 連擊傷害':'素心 · 單體治療')+'。切換姿態時共用等級，無需裝配。':native?.levelFrom?'與'+esc(family)+'共用等級及打造加成。須點出對應武韻才能使用。其他等級為推估。':native?.curve===skillPacks.素問.skyCurve?'技能卡採用天問參考面板，其他等級為校準推估。':native?.curve?'技能卡採用江月參考面板，其他等級為校準推估。':native?(native.project?'技能卡以素心參考面板顯示。':'僅列同面板核對過的等級。'):special?.page?.heals?'僅顯示同面板實測等級的治療量。':bai?(bai.heldRate&&m?.rate===bai.heldRate?'此段僅計倍率，成長待核對。':
   bai.observedOnly?'數值依當級截圖。木樁只計倍率。':
   curve&&d.calc.面板校正===skillGrowth.revised?(lv===curve.start||lv===curve.start+1?'依目前角色面板估算。':'依已核對的相鄰等級線性推估。')+(bai.heldRate?'未核對的分段僅顯示截圖值。':''):
   curve&&bai.sampleBases?'切換至修正版可套用成長公式。':''):skillGrowth.active(d.calc)?(family!==n?'與'+esc(family)+'共用等級 · ':'')+'依有效等級與攻擊係數推估，特殊效果另計。':n==='荊軻·影絕'?'與荊軻現匕共用等級 · 53、60 級有截圖，固定項待補':dagger?(lv===53||lv===54?'53 → 54 級實測 +224':'超出 53～54 級，沿用每級 +224 線性推估'):(family!==n?'與'+esc(family)+'共用 · ':'')+'缺逐級原值，沿用原倍率與參考數值'
