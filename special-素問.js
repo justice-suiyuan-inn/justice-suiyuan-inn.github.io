@@ -3,7 +3,33 @@
  const pack=skillPacks.素問
  const source='素心截圖 · 內功攻擊 20360、治療強度 32366。數值供同面板對照。'
  const butterfly='願作南華蝶，翩翩繞此條'
+ // 同一特殊技能格，姿態決定圖示、技能說明與可用效果。兩種形態沿用相同的技能等級。
+ const basic=pack.basicAttack={天問:'飄絮',素心:'點絳'}
+ const rates=[34.284,57.14,39.998],combo=131.422
+ const labels=['第一段','第二段','第三段']
+ const hits=base=>rates.map(rate=>Math.max(0,Math.ceil(base*rate/100-1e-9)))
+ const samples=labels.map((name,i)=>[name,[15344,25574,17902][i],[15372,25620,17934][i]])
+ // 由六個讀值的向上取整區間得到 54 級有效總基值 (44754.98775,44755.57112]，採用 44755。
+ const curve={start:54,anchor:44755-26210-14151,step:81.6}
+ const flutter=pack.nativeCards.飄絮={
+  id:916001,shot:'1463、1465～1467',refLevel:54,motto:'楊柳堆煙，簾幕無重數',tags:'單體 資源',
+  intro:['揮動絲帶發動三段連擊，施放時可以移動。',['花漸隱','每段都有機率對目標附加花間纏繞，僅造成傷害，對怪物另有旋轉效果。觸發間隔 2 秒。'],['粉蝶','成功施展第三段可獲得 1 隻粉色蝴蝶。']],
+  samples,suffix:' 內功風傷害',ratio:rates.map(p=>Math.round(p)+'% 傷害倍率'),rows:[['對怪物傷害增加','20%']],
+  sampleNote:'天問截圖 · 三段連擊',ranks:[['飛花','提高花間纏繞的傷害效果。'],['精通','會心 +40、抗會心 +70。全職業相同，無需裝配，已含於基礎面板。']],
+  element:'風',rate:combo,curve,monsterPct:20,parts:[['完整三段',combo],...labels.map((label,i)=>[label,rates[i]])],
+  project:lv=>hits(44755+curve.step*(lv-54)),roundedTotal:value=>hits(value).reduce((a,b)=>a+b,0),totalLabel:'完整三段',
+  calcHint:'完整連擊或指定段各算 1 次。第二段已含兩次命中。副本對怪物增傷 20%，花間纏繞未計入。',
+  formula:'天問截圖的內功攻擊為 26210，元素攻擊為 14151，未單列風攻擊。依 54、55 級三段傷害校準，54 級取有效總基值 44755。各段按（均攻取整 ＋ 風攻擊 ＋ 4394 ＋ 81.6 ×（等級 − 54））乘以 34.284%、57.14%、39.998%，分別向上取整後相加。4394 含未能拆分的面板差額，其他配裝與等級為推估。第二段為 28.57% × 2，已含兩次命中。截圖合計 58820 → 58926（+106），對怪物增傷另計。'
+ }
  const skills=[
+  {name:basic.天問,level:flutter.refLevel,id:flutter.id,shot:flutter.shot,page:flutter,desc:'單體 · 資源｜'+flutter.intro[0],
+   options:()=>{
+    const i=d.hero.procs.findIndex(m=>m.name===basic.天問)
+    if(i<0)return ''
+    const m=d.hero.procs[i],key='hero.procs.'+i
+    const label=flutter.parts.find(([,p])=>p===m.rate)?.[0]
+    return '<small>目前計算「'+esc(label||'自訂倍率')+'」。每次完整三段只填 1 次。切到素心會暫停計算。</small>'+window.showSuiyuanAtlas.picker(m,key)
+   }},
   {name:'點絳',level:54,id:916006,desc:'單體 · 治療 · 資源｜施放時可移動，回復隊友及自身氣血。對霞光標記的目標額外產生 20% 治療量，施放後獲得一隻綠色蝴蝶。',
    page:{motto:'白雪凝瓊貌，明珠點絳唇',range:'23 距離內的單體目標',
     intro:['施放時可移動，回復隊友及自身氣血。',['霞光','對霞光標記的目標額外產生 20% 治療量。'],['綠蝶','施放後獲得一隻綠色蝴蝶。']],
@@ -49,12 +75,18 @@
  const profiles={}
  for(const s of skills){
   const {name,page,shot}=s
-  s.hideCount=true
-  s.displayOnly=true
+  const damage=page===flutter
+  s.hideCount=!damage
+  s.displayOnly=!damage
   const [tags,desc]=s.desc.split('｜')
   pack.catalogue[name]='介紹'
   profiles[name]=['特殊技能 '+tags.split(' · ').join(' '),desc,(pack.stances[name]?pack.stances[name]+'限定':'雙姿態共用')+'，無需裝配。','圖',[]]
   const ids=[String(s.id)]
+  if(damage){
+   const stat=page.samples.map(([label,a,b],i)=>label+' '+a+' → '+b+'（+'+(b-a)+'） · '+rates[i]+'%').join('。')
+   pack.skillRecords[name]={ids,shot,stat:'54 → 55 級 · '+stat,effect:desc,sample:'天問姿態 · 特殊技能，與點絳共用等級。',detail:page.formula}
+   continue
+  }
   if(s.noLevel){
    // 截圖未列技能等級，第三欄只作遊戲倍率切換，不參與試算。
    page.intro??=page.passive?[desc,page.passive]:[desc]

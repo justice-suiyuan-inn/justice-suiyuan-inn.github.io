@@ -16,6 +16,7 @@ function stanceAllows(job,name,mode=d?.hero?.suMode){
  const required=skillPacks[job]?.stances?.[name]
  return !required||required===(mode||'天問')
 }
+function suBasic(n){return n===skillPacks.素問.basicAttack.天問||n===skillPacks.素問.basicAttack.素心}
 const specialsFor=(job,mode)=>(specialsByJob[job]||[]).filter(s=>stanceAllows(job,s.name,mode))
 const specialOf=(job,name)=>(specialsByJob[job]||[]).find(v=>v.name===name||v.variants?.includes(name)||(v.name==='碎影'&&name==='碎影·斬'))
 const ruinNames=['無盡·滅','無盡·寂滅']
@@ -100,6 +101,11 @@ function arrangeSkills(x){
  }
  for(const n of nativeOnly54.keys())if(x.manual)delete x.manual['m:潛學:'+n]
  h.skillLevels=readSkillLevels(h.skillLevels)
+ // 舊存檔優先保留當前姿態的逐招等級，之後只保存一份。
+ if(h.skillLevels['lv:素問:點絳']){
+  if(!h.skillLevels['lv:素問:飄絮']||h.job==='素問'&&h.suMode==='素心')h.skillLevels['lv:素問:飄絮']=h.skillLevels['lv:素問:點絳']
+  delete h.skillLevels['lv:素問:點絳']
+ }
  // 舊版若曾儲存分支等級，以江月見重山為準。
  if(h.skillLevels['lv:素問:江月·遺光']){
   h.skillLevels['lv:素問:江月見重山']??=h.skillLevels['lv:素問:江月·遺光']
@@ -229,6 +235,15 @@ function arrangeSkills(x){
   const i=slots.findIndex((s,j)=>!equipped(s)&&permits(slots,j,k,h.job))
   if(i<0)h.reserve.push(m)
   else slots[i]=m
+ }
+ if(h.job==='素問'){
+  const card=skillPacks.素問.nativeCards.飄絮
+  const prior=h.procs.find(m=>m.name==='飄絮')
+  h.procs=h.procs.filter(m=>!suBasic(m.name))
+  const m=prior||{...blankMove(),...move('飄絮',0)}
+  if(!card.parts.some(([,p])=>p===m.rate&&p===m.elem))m.rate=m.elem=card.rate
+  Object.assign(m,{mode:'手填倍率',flat:0,hits:1})
+  h.procs.push(m)
  }
  if(h.job==='碎夢'&&!h.procs.some(m=>m.name==='碧血丹青'))h.procs.push({...blankMove(),...move('碧血丹青',0),rate:673.2,elem:673.2})
  if(h.job==='素問')h.reserve=h.reserve.filter(m=>{
@@ -428,6 +443,7 @@ const bladeFit={slope:2.739,offset:4024}
 const isDagger=n=>n==='荊軻現匕'||n==='荊軻現匕·連擊'
 const daggerStep=52591-52367
 function skillFamily(n){
+ if(d.hero.job==='素問'&&suBasic(n))return '飄絮'
  const parent=skillPacks[d.hero.job]?.nativeCards?.[n]?.levelFrom
  if(parent)return parent
  if(d.hero.job==='素問'&&linkedBase(n))return linkedBase(n)
@@ -527,7 +543,7 @@ function nativeGrowth(n,c,lv,live=true){
      const rate=c.parts[i+1][1]
      const part=skillGrowth.estimate(a,{name:n,rate,elem:rate,element:c.element},d.calc,lv)
      return row(label,part.panel,part.next)
-    }).join('')+row('完整施放（8 段＋收尾）',x.panel,x.next)
+    }).join('')+row(c.totalLabel||'完整施放（8 段＋收尾）',x.panel,x.next)
    }else if(x)build=row('內功'+(c.element||'水')+'傷害',x.panel,x.next)
   }else if(Number.isFinite(a.治療強度)){
    const mean=(a.最小攻擊+a.最大攻擊)/2
@@ -565,7 +581,7 @@ function levelPicker(n,m){
  const curve=skillGrowth.sharedCurve(bai)
  const native=skillPacks[d.hero.job]?.nativeCards?.[n]
  if(native?.previewPair)return '<div class="skillLevel">'+nativeGrowth(n,native,lv)+'</div>'
- const note=native?.levelFrom?'與'+esc(family)+'共用等級及打造加成。須點出對應武韻才能使用。其他等級為推估。':native?.curve?'技能卡採用江月參考面板，其他等級為校準推估。':native?(native.project?'技能卡以素心參考面板顯示。':'僅列同面板核對過的等級。'):special?.page?.heals?'僅顯示同面板實測等級的治療量。':bai?(bai.heldRate&&m?.rate===bai.heldRate?'此段僅計倍率，成長待核對。':
+ const note=d.hero.job==='素問'&&suBasic(n)?(n==='飄絮'?'天問 · 連擊傷害':'素心 · 單體治療')+'。切換姿態時共用等級，無需裝配。':native?.levelFrom?'與'+esc(family)+'共用等級及打造加成。須點出對應武韻才能使用。其他等級為推估。':native?.curve?'技能卡採用江月參考面板，其他等級為校準推估。':native?(native.project?'技能卡以素心參考面板顯示。':'僅列同面板核對過的等級。'):special?.page?.heals?'僅顯示同面板實測等級的治療量。':bai?(bai.heldRate&&m?.rate===bai.heldRate?'此段僅計倍率，成長待核對。':
   bai.observedOnly?'數值依當級截圖。木樁只計倍率。':
   curve&&d.calc.面板校正===skillGrowth.revised?(lv===curve.start||lv===curve.start+1?'依目前角色面板估算。':'依已核對的相鄰等級線性推估。')+(bai.heldRate?'未核對的分段僅顯示截圖值。':''):
   curve&&bai.sampleBases?'切換至修正版可套用成長公式。':''):skillGrowth.active(d.calc)?(family!==n?'與'+esc(family)+'共用等級 · ':'')+'依有效等級與攻擊係數推估，特殊效果另計。':n==='荊軻·影絕'?'與荊軻現匕共用等級 · 53、60 級有截圖，固定項待補':dagger?(lv===53||lv===54?'53 → 54 級實測 +224':'超出 53～54 級，沿用每級 +224 線性推估'):(family!==n?'與'+esc(family)+'共用 · ':'')+'缺逐級原值，沿用原倍率與參考數值'
@@ -670,6 +686,7 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  const north=northFactor(a,m,pve,single,z)
  const native=skillPacks[d.hero.job]?.nativeCards?.[m.name]
  if(native&&!native.rate||!stanceAllows(d.hero.job,m.name)||native?.branchOnly&&branchLocked(m.name))normal=0
+ if(pve&&native?.monsterPct&&native.parts.some(([,p])=>p===m.rate&&m.elem===p)&&!m.flat&&m.mode!=='圖 5 參照')normal*=1+native.monsterPct/100
  if(pve&&native&&m.name==='驚羽'&&m.rate===native.rate&&m.elem===m.rate&&!m.flat&&m.mode!=='圖 5 參照')normal*=2
  if(pve&&isRuin(m.name))normal*=ruinIndex(m.name)===1?3:3.15
  if(blood)normal*=(1+.05*d.hero.blades)*(pve?1.5:1)
@@ -702,7 +719,7 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
 function raid(a=total()){
  if(a.喝彩)a={...a,首領克制:a.首領克制-200+200*5/duration}
  let t=target(),s=hit(a,t,true,move(),{...d.calc,面板校正:fitScopes[2]}),baseHit=hit(sample,dummy,true,move(),{...freshSettings,面板校正:fitScopes[2]}),factor=s.avg/baseHit.avg,b=1+d.buff.增傷*cap(d.buff.覆蓋率/100)/100
- let rows=d.hero.skills.map(liveBranch).concat(d.hero.procs.filter(m=>!specialProc(m)||specialOf(d.hero.job,m.name))).filter(m=>equipped(m)&&stanceAllows(d.hero.job,m.name)&&!(skillPacks[d.hero.job]?.nativeCards?.[m.name]?.branchOnly&&branchLocked(m.name))).map(m=>{
+ let rows=d.hero.skills.map(liveBranch).concat(d.hero.procs.filter(m=>!specialProc(m)||specialOf(d.hero.job,m.name))).filter(m=>equipped(m)&&(m.name!=='飄絮'||m.count>0||m.interval>0)&&stanceAllows(d.hero.job,m.name)&&!(skillPacks[d.hero.job]?.nativeCards?.[m.name]?.branchOnly&&branchLocked(m.name))).map(m=>{
   if(isRuin(m.name)&&m.mode==='圖 5 參照')m={...m,mode:'手填倍率',rate:276,elem:276,hits:1,flat:0}
   if(d.hero.job==='碎夢'&&m.name==='碧血丹青')m={...m,mode:'手填倍率',rate:673.2,elem:673.2,hits:1,flat:0,interval:0}
   if(m.name===soulNames[1])return {...m,count:0,affected:0,neck:0,north:1,value:0}

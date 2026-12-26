@@ -196,8 +196,9 @@ document.onclick=e=>{
  if(act==='star'||act==='stars')return starAction(act,k)
  if(act==='view')return switchHomeView(k)
  if(act==='suMode'&&d.hero.job==='素問'&&['天問','素心'].includes(k)){
+  const basicOpen=suBasic(specialsFor('素問')[specialIndex]?.name)
   d.hero.suMode=k;d.hero.stats={...baseFor('素問')}
-  specialIndex=-1
+  specialIndex=basicOpen?specialsFor('素問').findIndex(s=>suBasic(s.name)):-1
   arrangeSkills(d)
  }
  if(act==='stance'&&d.hero.job==='鐵衣'&&['御','破'].includes(k)){
@@ -236,7 +237,7 @@ document.onclick=e=>{
  }
  if(act==='template'||act==='class'){
  if(!confirm('取代目前攜帶技能與次數？'))return
- openCell.技能=-1;d.hero.procs=[];d.hero.skills=act==='template'?template():split(book[d.hero.job]).filter(n=>stanceAllows(d.hero.job,n)).slice(0,5).map(n=>({...timing,mods:[],...dbMove(n,1)}));arrangeSkills(d);resetChoice()
+ openCell.技能=-1;d.hero.procs=[];d.hero.skills=act==='template'?template():split(book[d.hero.job]).filter(n=>stanceAllows(d.hero.job,n)&&!suBasic(n)).slice(0,5).map(n=>({...timing,mods:[],...dbMove(n,1)}));arrangeSkills(d);resetChoice()
  }
  if(act==='equip'){
  if(d.replace==='額外加入')return alert('請先在上方指定要替換的首頁內功格。')

@@ -333,6 +333,7 @@ function ranks43(page,limit=page.unlocked??5){
  return page.ranks.map(([title,desc,val,more=[]],i)=>'<div class="rank43" data-locked="'+(i>=limit)+'"><div><span>'+title+'</span><span>'+(['進階','化境','登峰','絕塵','凌雲'][i])+(i>=limit?'後解鎖':'（已解鎖）')+'</span></div><div><span>'+words43(desc)+'</span>'+(val?'<span>'+val+'</span>':'')+'</div>'+more.map(([k,v])=>'<div><span>'+e(k)+'</span><span>'+e(v)+'</span></div>').join('')+'</div>').join('')
 }
 const numericCards=new Set()
+const jobForms=n=>suBasic(n)?Object.values(skillPacks.素問.basicAttack):[n]
 function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const percent=percent39.has(n)
  const atlas=i===-1,job=x?.cat||d.hero.job,native=i!==-1&&borrowed(n)?null:skillPacks[job]?.nativeCards?.[n],spec=specialOf(job,n),shadow=n==='荊軻·影絕',r=skillRecords[n]||{},lv=native&&job!==d.hero.job?(unified63()??native.refLevel):spec?.noLevel?null:spec?.page?.growth&&job!==d.hero.job?(unified63()??spec.level):skillLevel(n)
@@ -347,7 +348,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  if(native){
   const offset=native.previewPair?0:lv-native.refLevel,known=offset===0||offset===1
   const vals=known?native.samples.map(row=>row[1+offset]):native.project?.(lv)
-  const label=known?'素心截圖':vals?(native.curve?'江月':'素心')+'參考面板 · 推估':'僅有 '+native.refLevel+'、'+(native.refLevel+1)+' 級截圖'
+  const label=known?'素心截圖':vals?(native.id===916001?'天問':native.curve?'江月':'素心')+'參考面板 · 推估':'僅有 '+native.refLevel+'、'+(native.refLevel+1)+' 級截圖'
   if(!known&&native.fixedCompare)return '<small>'+e(label)+'，本級效果待核對。</small>'
   const entries=native.samples.map(([key],i)=>{
    const pct=Array.isArray(native.ratio)?native.ratio[i]:native.ratio
@@ -513,7 +514,10 @@ document.addEventListener('click',ev=>{
 
  const x=atlas?show.variant(b,n,num):lookup(d.hero.job,n)
  if(atlas&&!x)return
- if(!atlas){if(num)numericCards.add(n);else numericCards.delete(n)}
+ if(!atlas){
+  const forms=jobForms(n)
+  for(const name of forms)if(num)numericCards.add(name);else numericCards.delete(name)
+ }
  let preview=''
  if(i>=0){
   const m=liveBranch(d.hero.skills[i])
@@ -632,7 +636,7 @@ show.applyRow=b=>{
  const row=availableRows85(x,p,m.name)[b.closest('details').querySelector('select').selectedIndex]
  if(!row)return
  if(row.desc.startsWith('候選')&&!confirm(row.desc+'\n名稱與用途仍待核對。要用這一欄取代目前的攻擊與元素倍率嗎？'))return
- if(['江月·遺光','江月見重山','落花·引風遊','落花舞風輕'].includes(m.name))m.hits=1
+ if(['飄絮','江月·遺光','江月見重山','落花·引風遊','落花舞風輕'].includes(m.name))m.hits=1
  if(m.name==='千刃一念')m.skySword=row.desc.startsWith('天門墜')
  if(m.name==='寵追萌打·絕')m.petWind=row.element==='風'
  if(m.name==='大風起')m.windParticipant=row.element==='土'
@@ -640,9 +644,12 @@ show.applyRow=b=>{
  if(m.name==='移步生塵')m.floatTick=row.desc.startsWith('浮空')
  Object.assign(m,{rate:row.p,elem:row.q,mode:'手填倍率'})
  if(p==='duel')d.manual[manualKey(m.name)]={...m}
- else if(d.group==='攜帶技能'&&selected()===m&&!d.manual[manualKey(m.name)])Object.assign(d.duel,{rate:m.rate,elem:m.elem,...(['江月·遺光','江月見重山','落花·引風遊','落花舞風輕'].includes(m.name)?{hits:1}:{}),...(m.name==='千刃一念'?{skySword:m.skySword}:{}),...(m.name==='寵追萌打·絕'?{petWind:m.petWind}:{}),...(m.name==='大風起'?{windParticipant:m.windParticipant}:{})})
+ else if(d.group==='攜帶技能'&&selected()===m&&!d.manual[manualKey(m.name)])Object.assign(d.duel,{rate:m.rate,elem:m.elem,...(['飄絮','江月·遺光','江月見重山','落花·引風遊','落花舞風輕'].includes(m.name)?{hits:1}:{}),...(m.name==='千刃一念'?{skySword:m.skySword}:{}),...(m.name==='寵追萌打·絕'?{petWind:m.petWind}:{}),...(m.name==='大風起'?{windParticipant:m.windParticipant}:{})})
  render();save()
- if(p!=='duel'){const opt=$('moveOptions'+p.split('.')[2]);if(opt)opt.open=true}
+ if(p.startsWith('hero.procs.')){
+  const settings=$('specialOptions'+specialIndex)
+  if(settings)settings.open=true
+ }else if(p!=='duel'){const opt=$('moveOptions'+p.split('.')[2]);if(opt)opt.open=true}
  const box=$('db'+p.replaceAll('.',''))
  if(box){box.querySelector('select').selectedIndex=availableRows85(x,p,m.name).findIndex(r=>r.desc===row.desc);box.insertAdjacentHTML('beforeend','<small role="status">已帶入攻擊 '+row.p+'% ／ 元素 '+row.q+'%</small>')}
 }

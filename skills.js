@@ -24,7 +24,11 @@ function show(){
  $('page').innerHTML='<div id="sy23"><section><div class="sintro"><h2>技能圖鑑</h2><small>11 流派　·　'+new Set(catalogueRows.map(index41)).size+' 筆具名招式　·　'+book.filter(x=>!x.guide).length+' 個候選編號</small></div><div id="sgroups" class="sbar">'+tabs()+'</div><div class="scontrol"><input id="ssearch" aria-label="跨流派搜尋" type="search" value="'+e(query)+'" placeholder="跨流派搜尋招式、編號、屬性或效果"><select id="sfilter" aria-label="效果類型">'+choice('','全部效果',!filter)+filt.map(f=>choice(f,f,f===filter)).join('')+'</select><button data-sgroup="">重設</button></div><div class="sbar squick"><button data-named="all">全部具名招式</button><button data-file-filter="已對照檔案">有檔案數值的招式</button><button data-file-filter="檔案數值">逐筆查編號</button><button data-named="hero">我的流派 · '+e(d.hero.job)+'</button><small>快速查看</small>'+btn('caps','全部封頂式',true)+btn(917853,'龍吟 · 攻擊')+btn(912198,'鐵衣 · 固定點數')+btn(911060,'荊軻 · 53 → 54')+btn(918200,'九靈 · 破夢')+btn(919090,'鴻音 · 鹿鳴')+'</div><div class="smobile"><select aria-label="招式清單" id="spick"></select></div><div id="smsg" class="sheadnote"></div></section><div class="sgrid"><aside><div class="srow"><strong>招式目錄</strong><small id="scount"></small></div><div id="slist"></div></aside><div id="sdetail"></div></div><details><summary>資料來源與數值讀法</summary><p>技能數值取自 .117、.135 與保存的解析結果。候選名稱依音效、舊站數字或公告特徵推測。原站的截圖可能與更新後數值不同。攻略摘要供辨識招式，跨版本或外服數值不會套入台服公式。</p><p>等級用於查表，階數取自 GetSkillOrder。三階表示 0、1、2 階，各分支可能共用其他編號的階數。比例欄從 1.6% 變成 1.7% 時，差值是 0.1 個百分點。第 1 級沒有前一級對照。封頂是單項公式停止增加的位置，實際可學等級另受伺服器及技能資料表限制。</p><p>候選數值包含主招、子招與變體。分類不明項目可能是非玩家技能。查表缺值不等於零。百分比、點數、進階欄、召喚物與不同分支均不直接相加。本圖鑑不會更動角色面板、原有木樁或技能配置。</p></details></div>';
  const root=$('sy23');
  root.onclick=ev=>{ev.stopPropagation();if(training.action(ev))return;const b=ev.target.closest('button');if(!b)return;
- if(b.dataset.suPreview){previewStance=b.dataset.suPreview;key=null;query='';sync();return}
+ if(b.dataset.suPreview){
+  previewStance=b.dataset.suPreview
+  key=suBasic(current?.n)?lookup('素問',skillPacks.素問.basicAttack[previewStance])?.k:null
+  query='';sync();return
+ }
  if(b.dataset.fileFilter){group=query='';filter=b.dataset.fileFilter;key=null;sync();return}
  if(b.dataset.named){group=b.dataset.named==='hero'?d.hero.job:'';filter='技能名錄';query='';key=null;sync();return}
  if(b.dataset.related){const x=byKey.get(b.dataset.related);if(x){group=x.g;key=x.k;filter='技能名錄';query='';sync();$('sdetail').scrollIntoView({block:'start'})}return}
@@ -58,6 +62,10 @@ function sync(){
  valid=book.filter(x=>currentLinked(x.cat||x.g,x.n)&&stanceAllows(x.cat||x.g,x.n,atlasStance())&&(!group||x.g===group)&&(!filter||(filter==='可算至封頂'?x.t?.cap||x.k===912198:filter==='具名介紹'?x.n&&x.a:filter==='有名稱'?x.n&&!x.code:x.tags.includes(filter)))&&(!term||[x.n,x.g,x.k,x.a,x.b,x.hint,x.cat,...(fileValues.source[x.k]?.hero||[]).map(r=>r[0]),...(fileValues.source[x.k]?.mods||[]).map(r=>r[0]),...(x.profile||[]).slice(0,3),...(x.routes||[]).flat(),x.t?.attr,x.t?.title,x.t?.lookup,...x.tags,...(x.cat?Object.values(skillRecords[x.n]||{}):[]),...x.fields.map(f=>f[6]),...x.static.flat()].join(' ').toLowerCase().includes(term)));
  if(['江月遺光','916540','916040'].includes(term)&&atlasStance()==='天問'&&(!group||group==='素問')&&!filter)valid=[lookup('素問',term==='916040'?'江月見重山':'江月·遺光')]
  if(['落花引風遊','916537','916050'].includes(term)&&atlasStance()==='天問'&&(!group||group==='素問')&&!filter)valid=[lookup('素問',term==='916050'?'落花舞風輕':'落花·引風遊')]
+ if(['916001','916006'].includes(term)&&(!group||group==='素問')&&!filter){
+  const n=term==='916001'?'飄絮':'點絳'
+  valid=stanceAllows('素問',n,atlasStance())?[lookup('素問',n)]:[]
+ }
  if(linkedBase(term))valid=valid.filter(x=>x.n===term)
  const score=x=>term&&x.n===term?-1:x.cat?(x.src==='語音'?3:x.guide?1:0):x.guide?4:x.t?.cap||x.k===912198?0:x.n?1:x.fields.length?2:x.trait?3:5;
  if(['技能名錄','已對照檔案','有數值紀錄','數值待核','爆發','控制','位移','解控','減傷','護盾','召喚','武蘊','分支','舊版','待核'].includes(filter))valid=valid.filter(x=>catalogueRows.includes(x));
@@ -223,6 +231,10 @@ function sourceGroup(x){
 function actions(x){
  const required=skillPacks[x.cat]?.stances?.[x.n]
  if(x.cat==='素問'&&isQingfeng(x.n)&&d.hero.job!=='素問')return '<section><small>此處顯示素問本家。其他流派請在攜帶技能選擇潛學清風垂露。</small></section>'
+ if(x.cat==='素問'&&suBasic(x.n)){
+  const trial=x.n==='飄絮'&&d.hero.job==='素問'&&stanceAllows(x.cat,x.n)?'<button data-trial="1">競技木樁試算</button>':''
+  return '<section><h3>素問 · 特殊技能</h3><small>'+required+'限定，無需裝配。切換姿態時共用等級。</small>'+trial+'</section>'
+ }
  if(specialOf(x.cat,x.n)?.displayOnly)return '<section><h3>'+e(x.cat)+' · 特殊技能</h3><small>'+(required?required+'限定':'雙姿態共用')+'，無需裝配。</small></section>'
  if(required&&!stanceAllows(x.cat,x.n))return '<section><small>'+required+'限定，請先在角色面板切換至'+required+'姿態。</small></section>'
  const slot=slotFor(x),ready=unlocked(x.n),already=slot>=0&&equipped(d.hero.skills[slot]),switching=already&&liveBranch(d.hero.skills[slot]).name!==x.n
