@@ -2,6 +2,7 @@ const blankMove=()=>({...timing,mods:[],...move('',1)})
 const lanes=[['百家','育寵','群俠'],['百家','育寵','群俠'],['絕技'],...array(4,()=>['本家','潛學']),['本家','潛學','百家','育寵']]
 const sharedSkills=Object.fromEntries(['百家','育寵','群俠','絕技'].map(k=>[k,Object.keys(skillCatalogue[k])]))
 function dbMove(n,count=0,arena=false){
+ if(n==="旋風腿·掃境"&&d.hero.job==="鐵衣")return {...dbMove("旋風腿",count,arena),name:n}
  if(nativeGate(n))return {...move(n,count),...gateDefaults()}
  if(ult53[n])return {...move(n,count),...ultParams(n)}
  if(borrowed(n))return {...move(n,count),...studyDefaults(n)}
@@ -25,7 +26,13 @@ function soulTalent(i){return i===2?orbitHas('影攝魂·遁'):i===3&&orbitHas('
 function allowSoul(n,i){
  return !oldSoul(n)&&(!isSoul(n)||(n===soulNames[0]||soulTalent(2))&&!d.hero.skills.some((m,j)=>i!==j&&equipped(m)&&isSoul(m.name)))
 }
-const branchState=()=>Number(shadowReady())+2*Number(ruinReady())+4*Number(soulTalent(2))+8*Number(soulTalent(3))+16*orbitData().lv+64*Number(!!orbitData().ranks.中03)
+function gatedBase(n){
+ return orbitProfile().branchBase?.[n]
+}
+function branchLocked(n){
+ return !!gatedBase(n)&&(n==='鐵壁·擎岳'||!orbitHas(n))
+}
+const branchState=()=>128*Number(orbitHas('鐵壁·聚鳴'))+256*Number(orbitHas('旋風腿·掃境'))+Number(shadowReady())+2*Number(ruinReady())+4*Number(soulTalent(2))+8*Number(soulTalent(3))+16*orbitData().lv+64*Number(!!orbitData().ranks.中03)
 function allowRuin(name,i){
  if(!isRuin(name))return true
  return d.hero.job==='碎夢'&&(ruinIndex(name)===0||ruinReady())&&!d.hero.skills.some((m,j)=>j!==i&&equipped(m)&&isRuin(m.name))
@@ -131,6 +138,14 @@ function arrangeSkills(x){
    usedShared.add(id)
   }
   if(h.job==='碎夢'&&m.name==='斬滅')m.name='一夢千一·斬滅'
+  if(h.job==='鐵衣'){
+   const family=wuyunJobs.get(h.job).branchBase
+   const base=family[m.name]||m.name
+   if(Object.values(family).includes(base)){
+    if(used41.has(base)){h.reserve.push(m);return}
+    used41.add(base)
+   }
+  }
   if(h.job==='碎夢'&&merged41(m.name)){
    const family=main41(m.name)
    if(used41.has(family)||stages41.has(m.name)&&old.some(v=>equipped(v)&&!stages41.has(v.name)&&main41(v.name)===family)){
@@ -172,15 +187,15 @@ function skillPicker(m,i){
  const h=d.hero,pools=skillPools(h.job),allowed=k=>permits(h.skills,i,k,h.job)
  const groups=lanes[i].map(k=>{
   const locked=!allowed(k)
-  return '<optgroup label="'+k+(locked?'（已攜帶）':'')+'" '+(locked?'disabled':'')+'>'+pools[k].filter(n=>k!=='百家'||!baiVersions(n)||n===(samePick(n,m.name)?m.name:baiBase(n))).filter(n=>!occupiedElsewhere(h.skills,i,n)).filter(n=>allowSoul(n,i)&&(!isSoul(n)||n===(isSoul(m.name)?m.name:soulNames[0]))).filter(n=>!isRuin(n)||allowRuin(n,i)&&n===(isRuin(m.name)?m.name:ruinNames[0])).filter(n=>!isBlade(n)||!hasOtherBlade(i)&&n===(isBlade(m.name)?m.name:'荊軻現匕')).map(n=>'<option '+(n===m.name?'selected':'')+'>'+esc(n)+'</option>').join('')+'</optgroup>'
+  return '<optgroup label="'+k+(locked?'（已攜帶）':'')+'" '+(locked?'disabled':'')+'>'+pools[k].filter(n=>!gatedBase(n)||n===m.name&&!branchLocked(n)).filter(n=>!Object.values(orbitProfile().branchBase||{}).includes(n)||gatedBase(m.name)!==n||branchLocked(m.name)).filter(n=>k!=='百家'||!baiVersions(n)||n===(samePick(n,m.name)?m.name:baiBase(n))).filter(n=>!occupiedElsewhere(h.skills,i,n)).filter(n=>allowSoul(n,i)&&(!isSoul(n)||n===(isSoul(m.name)?m.name:soulNames[0]))).filter(n=>!isRuin(n)||allowRuin(n,i)&&n===(isRuin(m.name)?m.name:ruinNames[0])).filter(n=>!isBlade(n)||!hasOtherBlade(i)&&n===(isBlade(m.name)?m.name:'荊軻現匕')).map(n=>'<option '+(n===m.name?'selected':'')+'>'+esc(n)+'</option>').join('')+'</optgroup>'
  }).join('')
  const custom=m.name&&!Object.values(pools).flat().includes(m.name)
- const saved=h.reserve.map((s,j)=>!baiVersions(s.name)&&!occupiedElsewhere(h.skills,i,s.name)&&!merged41(s.name)&&s.name!=='斬滅'&&allowSoul(s.name,i)&&allowRuin(s.name,i)&&(!isBlade(s.name)||!hasOtherBlade(i))&&(s.name!=='荊軻·影絕'||shadowReady())&&allowed(category(s,h.job))?'<option value="@'+j+'">'+esc(s.name)+'</option>':'').join('')
+ const saved=h.reserve.map((s,j)=>!gatedBase(s.name)&&!baiVersions(s.name)&&!occupiedElsewhere(h.skills,i,s.name)&&!merged41(s.name)&&s.name!=='斬滅'&&allowSoul(s.name,i)&&allowRuin(s.name,i)&&(!isBlade(s.name)||!hasOtherBlade(i))&&(s.name!=='荊軻·影絕'||shadowReady())&&allowed(category(s,h.job))?'<option value="@'+j+'">'+esc(s.name)+'</option>':'').join('')
  return '<label>技能名稱<select data-slot="'+i+'" aria-label="技能名稱"><option value="">不攜帶</option>'+(custom?'<option selected>'+esc(m.name)+'</option>':'')+groups+(saved?'<optgroup label="保留的配置">'+saved+'</optgroup>':'')+'</select></label>'
 }
 function swapSkill(i,m){
  const h=d.hero
- if(!allowSoul(m.name,i)||!allowRuin(m.name,i)||occupiedElsewhere(h.skills,i,m.name))return
+ if(branchLocked(m.name)||!allowSoul(m.name,i)||!allowRuin(m.name,i)||occupiedElsewhere(h.skills,i,m.name))return
  if(h.job==='碎夢'&&merged41(m.name)&&h.skills.some((v,j)=>i!==j&&equipped(v)&&main41(v.name)===main41(m.name)))return
  if(isBlade(m.name)&&(hasOtherBlade(i)||m.name==='荊軻·影絕'&&!shadowReady()))return
  if(m.name&&!permits(h.skills,i,category(m,h.job),h.job))return
@@ -596,6 +611,7 @@ function branchMove(m,name){
  return {...m,...dbMove(name,m.count),interval}
 }
 function liveBranch(m){
+ if(branchLocked(m.name))return branchMove(m,gatedBase(m.name))
  if(oldSoul(m.name)||m.name===soulNames[1]&&!soulTalent(2))return branchMove(m,soulNames[0])
  if(m.name===ruinNames[1]&&!ruinReady())return branchMove(m,ruinNames[0])
  if(m.name==='荊軻·影絕'&&!shadowReady())return branchMove(m,'荊軻現匕')
