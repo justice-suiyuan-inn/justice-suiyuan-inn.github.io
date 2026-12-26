@@ -130,5 +130,5 @@ function selectHomeCell(k,j){
 
 function loadEditor93(title,close,level,choices,detail){
  return '<div class="loadEditor"><div class="row"><strong>'+esc(title)+'</strong>'+btn('完成',close)+'</div>'+
-  (level?'<div class="levelBox62">'+level+'</div>':'')+choices+detail+'</div>'
+  choices+detail+(level?'<div class="levelBox62">'+level+'</div>':'')+'</div>'
 }
