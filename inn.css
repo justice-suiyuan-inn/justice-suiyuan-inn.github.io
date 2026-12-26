@@ -838,3 +838,7 @@ body:has(#combatDialog[open]){overflow:hidden}
 .s38 .numbers101 em{color:#ebc779;font-family:system-ui,sans-serif;white-space:nowrap}
 .s38 .numbers101 [data-ratio39]>.s38row span:only-child{max-width:100%}
 .s38 .numbers101 [data-ratio39]>small:not(:only-child){display:none}
+
+#specialBody .loadRow.specialGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2.6cqw .5cqw}
+#specialBody .specialGrid .loadCell{width:100%;max-width:100%;padding-top:0}
+#specialBody .specialGrid .loadCell small{text-wrap:balance}

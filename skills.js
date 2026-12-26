@@ -197,7 +197,7 @@ function sourceGroup(x){
  return ({百家:'江湖與百家',絕技:'群俠與絕技',群俠:'群俠與絕技'})[x.cat]||x.cat
 }
 function actions(x){
- if(specialOf(x.cat,x.n)?.noDamage)return '<section><h3>'+e(x.cat)+' · 特殊技能</h3><small>天問與素心共用清單，無需裝配。</small></section>'
+ if(specialOf(x.cat,x.n)?.displayOnly)return '<section><h3>'+e(x.cat)+' · 特殊技能</h3><small>天問與素心共用清單，無需裝配。</small></section>'
  const slot=slotFor(x),ready=unlocked(x.n),already=slot>=0&&equipped(d.hero.skills[slot]),switching=already&&liveBranch(d.hero.skills[slot]).name!==x.n
  let msg=!classAllowed(x.n,d.hero.job)?(nativeOnly54.has(x.n)?nativeOnly54.get(x.n)+'本家技能':ultimateOwners.get(x.n)+'本家絕技')+'，僅限該流派裝配與試算。':oldSoul(x.n)?'舊版分支，僅保留資料。':!ready?'須先解鎖對應武韻。':x.cat==='鴻音'?'鴻音空裝面板待補，可沿用目前角色面板試算。':x.cat==='探索'?'探索招式僅供查閱與單招試算。':slot<0?'目前角色沒有相容空格，請檢查流派、技能類型或已裝分支。':switching?'切換已攜帶的技能分支，保留原技能格。':'只使用相容的空格，已攜帶的技能會直接開啟。'
  return '<section><h3>'+e(x.cat)+' · '+e(x.n)+'</h3><div class="sbar">'+(slot>=0?'<button data-equip="1">'+(switching?'切換分支':already?'查看已攜帶技能':'加入攜帶技能')+'</button>':'')+(ready?'<button data-trial="1">競技木樁試算</button>':'')+'</div><small>'+msg+'</small></section>'

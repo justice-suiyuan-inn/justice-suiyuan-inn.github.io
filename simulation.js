@@ -12,7 +12,7 @@ function dbMove(n,count=0,arena=false){
 
 const specialsByJob=Object.fromEntries(Object.entries(skillPacks).filter(([,p])=>p.specials).map(([job,p])=>[job,p.specials]))
 const specialsFor=job=>specialsByJob[job]||[]
-const specialOf=(job,name)=>specialsFor(job).find(v=>v.name===name||(v.name==='碎影'&&name==='碎影·斬'))
+const specialOf=(job,name)=>specialsFor(job).find(v=>v.name===name||v.variants?.includes(name)||(v.name==='碎影'&&name==='碎影·斬'))
 const ruinNames=['無盡·滅','無盡·寂滅']
 const ruinIndex=name=>ruinNames.indexOf(name.replace(/[・．·\s]/g,'').replace(/^無盡(寂?滅)$/,'無盡·$1'))
 const isRuin=name=>ruinIndex(name)>=0
@@ -39,7 +39,7 @@ function allowRuin(name,i){
 }
 const isBlade=n=>['荊軻現匕','荊軻·影絕'].includes(n)
 const hasOtherBlade=i=>d.hero.skills.some((s,j)=>i!==j&&equipped(s)&&isBlade(s.name))
-const specialProc=m=>schools.some(job=>{const s=specialOf(job,m.name);return s&&!s.noDamage})
+const specialProc=m=>schools.some(job=>{const s=specialOf(job,m.name);return s&&!s.displayOnly})
 const procNames=['其餘傷害','一夢千一','一夢千一·斬滅','內功·灼鋒淨域']
 function skillPools(job){
  return {...sharedSkills,絕技:sharedSkills.絕技.filter(n=>classAllowed(n,job)),本家:split(book[job]).filter(n=>!specialOf(job,n)&&n!=='普通攻擊'),潛學:Object.entries(study).filter(([k])=>k!==job).flatMap(([,v])=>split(v))}
@@ -154,7 +154,7 @@ function arrangeSkills(x){
    used41.add(family)
    if(stages41.has(m.name))m.name=family
   }
-  if(specialOf(h.job,m.name)?.noDamage){h.reserve.push(m);return}
+  if(specialOf(h.job,m.name)?.displayOnly){h.reserve.push(m);return}
   if(procNames.includes(m.name)||specialProc(m)){h.procs.push(m);return}
   if(oldSoul(m.name)){
    const keep=old.some(v=>isSoul(v.name)&&equipped(v))
