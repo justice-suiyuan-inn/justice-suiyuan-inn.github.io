@@ -75,7 +75,7 @@ const homeSections={
 function sectionHTML(id,opened){
  const section=homeSections[id]
  const content=section.ready&&opened.includes(id)?section.body():'<p data-pending role="status">載入中…</p>'
- return fold(section.title(),content,id)
+ return '<details name="homeSection" id="'+id+'"><summary>'+esc(section.title())+'</summary>'+content+'</details>'
 }
 function centerCompass(){
  const v=$('skyView')
@@ -108,9 +108,24 @@ async function openHomeSection(id){
  await fillSection(el)
  return el.isConnected&&el.open&&!el.querySelector(':scope > [data-pending]')
 }
+// 收合上方長區塊後，讓剛點選的標題保持在可見範圍內。
+$('page').addEventListener('click',e=>{
+ const summary=e.target.closest('details[name="homeSection"] > summary')
+ if(!summary||summary.parentElement.open)return
+ requestAnimationFrame(()=>{
+  if(!summary.isConnected||!summary.parentElement.open)return
+  if(summary.getBoundingClientRect().top<$('nav').getBoundingClientRect().bottom)
+   summary.scrollIntoView({block:'start'})
+ })
+})
 $('page').addEventListener('toggle',e=>{
  const el=e.target
- if(el.open&&Object.hasOwn(homeSections,el.id))fillSection(el)
+ if(!el.open||!Object.hasOwn(homeSections,el.id))return
+ // 舊版瀏覽器不支援 details 的 name 分組時，只收合首頁同層區塊。
+ for(const other of $('page').querySelectorAll(':scope > details[name="homeSection"][open]')){
+  if(other!==el)other.open=false
+ }
+ fillSection(el)
 },true)
 function stancePicker(){
  if(d.hero.job==='素問')return '<div class="stance" role="group" aria-label="素問模式">'+['天問','素心'].map(k=>'<button data-act="suMode:'+k+'" aria-pressed="'+(d.hero.suMode===k)+'">'+k+(k==='天問'?' · 輸出':' · 治療')+'</button>').join('')+'</div>'
