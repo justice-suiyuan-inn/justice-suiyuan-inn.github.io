@@ -115,6 +115,7 @@ function pieceEditor(t,i,extras,changes){
  return intro+extras+'<div class="compactMove"><div class="row">'+training.shortcut(t,i,x.name)+((t==='內功'||t==='特質')&&training.named(t,x.name)?sojPics.header(t,training.named(t,x.name).n):'')+'</div>'+fold('手動輸入'+t,field(q+'.name',t+'名稱',t+'庫','placeholder="自訂名稱"'),'name93'+t+i)+dl(t+'庫',listOf(t))+(x.gem?'<p>'+x.gem.lv+' 級 · '+(active(x.gem)-1)+' 格可用</p>'+btn('解除副詞條','detach:'+q):'')+changes+'</div>'
 }
 function tileLevel63(n){
+ if(specialOf(d.hero.job,n)?.noLevel)return ''
  const plus=craftLevel63(n)
  return '<span class="tier63'+(plus?' up63':'')+'">'+skillLevel(n)+' 級'+(plus?'（含打造 +'+plus+'）':'')+'</span>'
 }

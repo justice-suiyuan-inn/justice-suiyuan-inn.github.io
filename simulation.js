@@ -39,7 +39,7 @@ function allowRuin(name,i){
 }
 const isBlade=n=>['荊軻現匕','荊軻·影絕'].includes(n)
 const hasOtherBlade=i=>d.hero.skills.some((s,j)=>i!==j&&equipped(s)&&isBlade(s.name))
-const specialProc=m=>schools.some(job=>specialOf(job,m.name))
+const specialProc=m=>schools.some(job=>{const s=specialOf(job,m.name);return s&&!s.noDamage})
 const procNames=['其餘傷害','一夢千一','一夢千一·斬滅','內功·灼鋒淨域']
 function skillPools(job){
  return {...sharedSkills,絕技:sharedSkills.絕技.filter(n=>classAllowed(n,job)),本家:split(book[job]).filter(n=>!specialOf(job,n)&&n!=='普通攻擊'),潛學:Object.entries(study).filter(([k])=>k!==job).flatMap(([,v])=>split(v))}
@@ -154,6 +154,7 @@ function arrangeSkills(x){
    used41.add(family)
    if(stages41.has(m.name))m.name=family
   }
+  if(specialOf(h.job,m.name)?.noDamage){h.reserve.push(m);return}
   if(procNames.includes(m.name)||specialProc(m)){h.procs.push(m);return}
   if(oldSoul(m.name)){
    const keep=old.some(v=>isSoul(v.name)&&equipped(v))
@@ -386,7 +387,9 @@ function levelKey(n){
 }
 function unified63(){return d.hero.skillLevels['lv:all:base']}
 function skillLevel(n){return base63(n)+craftLevel63(n)}
-function base63(n){const pet=window.showSuiyuanAtlas?.baiRecord?.(n)?.petLevel
+function base63(n){const special=specialOf(d.hero.job,n)
+ if(special?.page?.heals)return unified63()??d.hero.skillLevels[levelKey(n)]??special.level
+ const pet=window.showSuiyuanAtlas?.baiRecord?.(n)?.petLevel
  if(pet)return unified63()??d.hero.skillLevels[levelKey(n)]??pet
  if(n==='千機馭器'||n==='千機馭器·迅')return d.hero.skillLevels[levelKey(n)]??1
  return unified63()??d.hero.skillLevels[levelKey(n)]??(window.showSuiyuanAtlas?.baiRecord?.(baiBase(n))||window.showSuiyuanAtlas?.baiRecord?.(n)?54:window.showSuiyuanAtlas?.companionLevel?.(n))??ult53[n]?.refLevel??(ult53[n]||n==='追魂'||borrowed(n)&&study54[n]?54:53)}
@@ -435,6 +438,12 @@ document.addEventListener('change',ev=>{
  if(ev.target.id==='query62'){ev.stopPropagation();query62=ev.target.value;$('table62').innerHTML=growthTable62(query62)}
 },true)
 function growth62(n,lv,m){
+ const special=specialOf(d.hero.job,n)
+ if(special?.page?.heals){
+  const first=special.level
+  const lines=special.page.heals.map(([label,rate,a,b])=>'<div>'+esc(label)+'<b>'+a+' → '+b+'（+'+(b-a)+'）</b></div>').join('')
+  return '<details class="growth62"><summary>'+esc(n)+' · '+first+' → '+(first+1)+' 級治療對照</summary><div class="moveBrief">'+lines+'</div><small>'+esc(special.page.source)+' 其他等級尚未驗證。</small></details>'
+ }
  if(window.showSuiyuanAtlas?.baiRecord?.(n)&&!m)return ''
  const family=skillFamily(n),rec=files53[n]||files53[family]
  const k=n==='剎那'?(borrowed(n)?null:911080):nativeGate(n)?923500:studyOwners.has(n)&&borrowed(n)!==!!study54[n]?null:rec?.[0]||(d.hero.job==='碎夢'?n==='碎影'?'911000':null:null)
@@ -448,11 +457,12 @@ function growth62(n,lv,m){
  return result+(formulas?'<details class="growth62"><summary>'+esc(n)+' · '+lv+' → '+(lv+1)+' 級公式（候選 '+k+'）</summary>'+formulas+'</details>' :k||n==='花繁凌波'||n==='長歌獻君'?formula53(n):'')
 }
 function levelPicker(n,m){
- if(!n)return ''
+ const special=specialOf(d.hero.job,n)
+ if(!n||special?.noLevel)return ''
  const lv=skillLevel(n),family=skillFamily(n),dagger=d.hero.job==='碎夢'&&isDagger(n)
  const bai=window.showSuiyuanAtlas?.baiRecord?.(n)
  const curve=skillGrowth.sharedCurve(bai)
- const note=bai?(bai.heldRate&&m?.rate===bai.heldRate?'此段僅計倍率，成長待核對。':
+ const note=special?.page?.heals?'素心截圖對照，僅顯示已確認等級的治療量。':bai?(bai.heldRate&&m?.rate===bai.heldRate?'此段僅計倍率，成長待核對。':
   bai.observedOnly?'數值依當級截圖。木樁只計倍率。':
   curve&&d.calc.面板校正===skillGrowth.revised?(lv===curve.start||lv===curve.start+1?'依目前角色面板估算。':'依已核對的相鄰等級線性推估。')+(bai.heldRate?'未核對的分段僅顯示截圖值。':''):
   curve&&bai.sampleBases?'切換至修正版可套用成長公式。':''):skillGrowth.active(d.calc)?(family!==n?'與'+esc(family)+'共用等級 · ':'')+'依有效等級與攻擊係數推估，特殊效果另計。':n==='荊軻·影絕'?'與荊軻現匕共用等級 · 53、60 級有截圖，固定項待補':dagger?(lv===53||lv===54?'53 → 54 級實測 +224':'超出 53～54 級，沿用每級 +224 線性推估'):(family!==n?'與'+esc(family)+'共用 · ':'')+'缺逐級原值，沿用原倍率與參考數值'

@@ -328,15 +328,21 @@ function ranks43(page,limit=page.unlocked??5){
 const numericCards=new Set()
 function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const percent=percent39.has(n)
- const atlas=i===-1,job=x?.cat||d.hero.job,spec=specialsFor(job).find(z=>z.name===n),shadow=n==='荊軻·影絕',r=skillRecords[n]||{},lv=skillLevel(n)
+ const atlas=i===-1,job=x?.cat||d.hero.job,spec=specialsFor(job).find(z=>z.name===n),shadow=n==='荊軻·影絕',r=skillRecords[n]||{},lv=spec?.page?.heals&&job!==d.hero.job?spec.level:skillLevel(n)
  const icon=(a,y)=>sojPics.skill(y)||art93('技能',a,job)||'<span>'+e(a.split('·').at(-1)[0])+'</span>'
- const isStudy=borrowed(n),shared=study54[n],nativePage=baiCards[n]||companionCards[n]||(nativeGate(n)?gate57:ult53[n]||(job==='碎夢'||ultimateOwners.has(n))&&pages43[n])
+ const isStudy=borrowed(n),shared=study54[n],nativePage=spec?.page||baiCards[n]||companionCards[n]||(nativeGate(n)?gate57:ult53[n]||(job==='碎夢'||ultimateOwners.has(n))&&pages43[n])
  const family=isStudy?[]:(baiVersions(n)||families38.find(f=>f.includes(n))||[]).map(a=>lookup(job,a)).filter(y=>y?.cat&&y.cat===job&&y.n!=='鐵壁·擎岳')
  const page43=isStudy?{...(shared||{}),study:true,grade:'初傳',refLevel:shared?54:lv,shape:shared?.shape||'circle46',motto:shared?.motto||nativePage?.motto||'',tags:shared?.tags||nativePage?.tags||'',ranks:[],intro:shared?.intro||nativePage?.intro||[x?.profile?.[1]||x?.a||'介紹待補。'],source:shared?.sample||(shared?'潛學初傳・54級，與本家數值分開。':'潛學數值待補。')}:nativePage
  const cd=page43?page43.cd:n==='入夢之光'?'14.55':shadow?'7.76':({'無盡·絕':'0','無盡·閃':'0.2'}[n]||r.stat?.match(/冷卻\s*([\d.]+)\s*秒/)?.[1]||shots[n]?.[1].match(/^([\d.]+) 秒冷卻/)?.[1])
  const intro=n==='一夢千一'?'觸發千一時提高外功攻擊與元素攻擊。斬滅是強化版的一夢千一，無須另外裝配。':spec?.desc?.split('｜')[1]|| (shadow?'向前方斬擊，造成範圍傷害並附帶重創和流血效果。':x?.profile?.[1]||x?.a||(n==='普通攻擊'?'使用目前流派的基本攻擊。':'尚無技能說明。'))
  const line=(k,v)=>'<div class="s38row"><span>'+e(k)+'</span><span>'+gold38(String(v))+'</span></div>'
  function figures39(ratio){
+ if(spec?.noLevel)return '<small>截圖只顯示名稱及圖示，數值待補。</small>'
+ if(page43?.heals){
+  const offset=lv-spec.level,known=offset===0||offset===1
+  const heals=page43.heals.map(([label,rate,a,b])=>line(label,!known?'此等級待補':ratio?rate+'%治療倍率':(offset?b:a)+' 氣血值')).join('')
+  return '<small>'+e(page43.source)+'</small>'+heals+page43.rows.map(([k,v])=>line(k,v)).join('')
+ }
  if(baiCards[n])return baiFigures(n,page43,lv,ratio,line)
  if(companionCards[n])return companionFigures(n,page43,lv,ratio,line)
  if(page43){
@@ -436,10 +442,10 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
   ?'<small class="s38warn ref103">副本沿用圖 5 參照值，未另乘刺秦 15%。切換至技能倍率試算才會套用。</small>':''
  const equipText=available<0?'':!equipped(d.hero.skills[available])?'裝配':liveBranch(d.hero.skills[available]).name===n?'已裝配':'切換'
  const branches=family.length>1?'<div class="s38foot"><b>技能分支</b>'+family.map(y=>'<button type="button" '+((skillPacks.碎夢.families.some(f=>f[1]===y.n)||gatedBase(y.n))&&!unlocked(y.n)?'class="lock46" aria-description="武韻未解鎖，僅供預覽" ':'')+'data-var38="'+e(y.n)+'" data-active47="'+(y.n===active47)+'" aria-pressed="'+(y.n===n)+'" title="'+e(y.n)+'" aria-label="'+e(y.n)+'">'+icon(y.n,y)+'</button>').join('')+'</div>':''
- return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(page43?.branchOnly||page43?.release?'':'<b>'+lv+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(stage?'<i class="picked64 tier'+stage.index+'">'+stage.label+'</i>'+(page43?.motto?'<small>'+e(page43.motto)+'</small>':''):page43?(page43.release?'<i>預覽</i>':page43.branchOnly?'':page43.study||baiCards[n]?'<i class="study51">初傳</i>':page43.grade?'<i class="ultimate50"'+(page43.grade==='絕塵'?' style="background:#934e9d;color:white"':'')+'>'+e(page43.grade)+'</i>':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(equipText?'<button data-equip="1">'+equipText+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
+ return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(spec?.noLevel||page43?.branchOnly||page43?.release?'':'<b>'+lv+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(stage?'<i class="picked64 tier'+stage.index+'">'+stage.label+'</i>'+(page43?.motto?'<small>'+e(page43.motto)+'</small>':''):page43?(page43.release?'<i>預覽</i>':page43.branchOnly?'':page43.study||baiCards[n]?'<i class="study51">初傳</i>':page43.grade?'<i class="ultimate50"'+(page43.grade==='絕塵'?' style="background:#934e9d;color:white"':'')+'>'+e(page43.grade)+'</i>':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(equipText?'<button data-equip="1">'+equipText+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
  '<div class="s38bar">'+(cd||cd===0?'<span>◷ '+(cd>=60?Math.floor(cd/60)+'分鐘'+(cd%60?+(cd%60).toFixed(2)+'秒':''):cd+'秒')+'</span>':'')+(spec?.desc?.split('｜')[0]??page43?.tags??tags38[n]??'').split(/[ ·]+/).filter(Boolean).map(v=>'<span>'+e(v)+'</span>').join('')+'<div>'+['簡','數'].map((v,j)=>'<button type="button" data-view38="'+j+'" aria-pressed="'+(!!j===num)+'">'+v+'</button>').join('')+'</div></div>'+
- (stage?.html||'')+refNote+(preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body'+(num?' numbers101':'')+'">'+(stage?.reference||'')+(!stage&&native67(x)?'<small class="native67">本家 · 2 階</small>':'')+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+ (shadow?compare65(lv):'')+formula53(n)+end43:page43?simple43(page43):shared?simple43({intro:shared.intro}):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
- (num&&(!baiCards[n]||baiCards[n].damage)&&(!companionCards[n]||companionCards[n].parts.length)?'<label class="s38pct">顯示百分比數值<input type="checkbox" data-pct38 '+(percent?'checked':'')+'></label>':'')+(num?(shadow?compare65(lv):'')+formula53(n):'')+'</div>'
+ (stage?.html||'')+refNote+(preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body'+(num?' numbers101':'')+'">'+(stage?.reference||'')+(!stage&&!spec?.noLevel&&native67(x)?'<small class="native67">本家 · 2 階</small>':'')+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+ (shadow?compare65(lv):'')+formula53(n)+end43:page43?simple43(page43):shared?simple43({intro:shared.intro}):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
+ (num&&!spec?.noLevel&&(!baiCards[n]||baiCards[n].damage)&&(!companionCards[n]||companionCards[n].parts.length)?'<label class="s38pct">顯示百分比數值<input type="checkbox" data-pct38 '+(percent?'checked':'')+'></label>':'')+(num?(shadow?compare65(lv):'')+formula53(n):'')+'</div>'
 }
 document.addEventListener('change',ev=>{
  const check=ev.target.closest('input[data-pct38]')

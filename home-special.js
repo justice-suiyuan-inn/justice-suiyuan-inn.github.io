@@ -1,13 +1,13 @@
 function specialContent(){
  const list=specialsFor(d.hero.job)
  if(!list.length)return '<p>'+esc(d.hero.job)+'的特殊技能資料待補。</p>'
- return allLevels63('specialLevel63')+'<div class="row"><small>特殊技能無需裝配，點選圖示可查看介紹與調整等級。</small></div><div id="specialBody">'+specialBody()+'</div>'
+ return (d.hero.job==='素問'?'<p>天問與素心共用此清單。治療數值取自素心姿態。</p>':'')+allLevels63('specialLevel63')+'<div class="row"><small>特殊技能無需裝配，點選圖示可查看介紹與調整等級。</small></div><div id="specialBody">'+specialBody()+'</div>'
 }
 function specialBody(){
  const list=specialsFor(d.hero.job),v=list[specialIndex]
  const buttons=list.map((s,i)=>{
   const name=esc(s.name),icon=art93('技能',s.name)||'<img alt="" src="'+slotArt[s.art]+'">'
-  return '<button type="button" class="loadCell filled" data-kind="特殊技能" data-act="special:'+i+'" aria-label="特殊技能第 '+(i+1)+' 格 '+name+'" aria-pressed="'+(specialIndex===i)+'"><i class="round">'+icon+'<b>'+skillLevel(s.name)+'</b></i><small>'+name+'</small></button>'
+  return '<button type="button" class="loadCell filled" data-kind="特殊技能" data-act="special:'+i+'" aria-label="特殊技能第 '+(i+1)+' 格 '+name+'" aria-pressed="'+(specialIndex===i)+'"><i class="round">'+icon+(s.noLevel?'':'<b>'+skillLevel(s.name)+'</b>')+'</i><small>'+name+'</small></button>'
  }).join('')
  return '<div class="cellBlock"><div class="loadBoard" data-type="技能"><div class="loadRow">'+buttons+'</div>'+(v?specialEditor(v,list):'')+'</div></div>'
 }
@@ -18,7 +18,8 @@ function specialEditor(v,list){
  const more=window.showSuiyuanAtlas.extra38(v.name)+state
  const options=v.options?.()||''
  const counts=v.hideCount?'':d.hero.procs.map((m,i)=>specialOf(d.hero.job,m.name)===v?field('hero.procs.'+i+'.count',m.name+' · 副本次數'):'').join('')
- const detail=window.showSuiyuanAtlas.equippedIntro(v,-2)+'<div class="compactMove">'+fold('技能細節與試算資料',more,'specialMore'+specialIndex)+
+ const intro=window.showSuiyuanAtlas.equippedIntro(v,-2)
+ const detail=v.noLevel?intro:intro+'<div class="compactMove">'+fold('技能細節與試算資料',more,'specialMore'+specialIndex)+
   (options||counts?fold('進階設定',options+counts,'specialOptions'+specialIndex):'')+'</div>'
  return loadEditor93('特殊技能 · 第 '+(specialIndex+1)+' 格','special:'+specialIndex,levelPicker(v.name),tiles,detail)
 }
