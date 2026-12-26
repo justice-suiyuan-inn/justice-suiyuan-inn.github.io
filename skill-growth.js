@@ -95,7 +95,7 @@ const skillGrowth=(()=>{
    }
    stages='<details class="growth62"><summary>絕技各段 · '+lv+' → '+(lv+1)+' 級</summary>'+rows.join('')+'<small>依目前面板與各段原始倍率推估，不含額外增傷。</small></details>'
   }
-  return stages+'<div class="moveBrief" data-growth-preview><div>'+lv+' 級 · 單段面板推估<b>'+x.panel+'</b></div>'+preview(x)+note+'</div>'
+  return stages+'<div class="moveBrief" data-growth-preview><div>'+lv+' → '+(lv+1)+' 級 · 面板推估<b>'+x.panel+' → '+x.next+'（+'+(x.next-x.panel)+'）</b></div>'+preview(x)+note+'</div>'
  }
  return {revised,original,active,sharedCurve,estimate,preview,info,wanjun}
 })()

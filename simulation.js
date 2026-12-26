@@ -549,35 +549,66 @@ function healGrowth(s){
   '<small>H ＝ 治療強度 ＋ ⌊內功均攻 × 0.6⌋。G 為治療加成的合併係數，N 為各段的等級基值。⌊ ⌋ 無條件捨去，⌈ ⌉ 無條件進位。</small>'+
   '<small>兩級倍率相同。檔案 '+s.id+' 的逐級基值尚未齊全，僅列出已驗證的兩級。</small></details>'
 }
-function nativeGrowth(n,c,lv,live=true){
+function nativeGrowth(n,c,lv,live=true,move){
  const row=(label,a,b)=>'<div><span>'+esc(label)+'</span><b>'+a+' → '+b+'（+'+(b-a)+'）</b></div>'
  const group=(label,rows)=>'<small>'+label+'</small><div class="moveBrief">'+rows+'</div>'
  const ref=group(esc(c.sampleNote||'素心截圖')+(c.previewPair?' · 預覽 → 下一級':' · '+c.refLevel+' → '+(c.refLevel+1)+' 級'),c.fixedCompare?c.rows.map(([k,v])=>'<div><span>'+esc(k)+'</span><b>'+esc(v)+'（不變）</b></div>').join(''):c.samples.map(r=>row(...r)).join(''))
- let build=''
+ // 將檔案倍率、同面板校準值與截圖分開。未標等級的技能只列預覽差值。
+ let audit='',example='',build=''
+ if(c.project){
+  const from=c.project(c.refLevel),to=c.project(c.refLevel+1)
+  const checks=c.samples.map(([label,a,b],i)=>{
+   const da=from[i]-a,db=to[i]-b
+   const pct=Array.isArray(c.ratio)?c.ratio[i]:c.ratio
+   const rate=c.roundedTotal?c.parts[i+1][1]:c.rate
+   // 額外比較遊戲顯示的整數倍率。翩飛落地在遊戲百分比頁只有傷害值。
+   let compare=''
+   if(c.curve&&!(c.id===916011&&i===0)){
+    const rounded=Math.round(rate)
+    const ref=c.curve===skillPacks.素問.skyCurve?40361:30725
+    const test=l=>Math.ceil((ref+c.curve.anchor+(l-c.curve.start)*c.curve.step)*rounded/100-1e-9)
+    compare='<small>若採 '+rounded+'%　'+test(c.refLevel)+' → '+test(c.refLevel+1)+'</small>'
+   }
+   return '<div><span>'+esc(label)+(pct?' · '+esc(pct):'')+'</span><b>'+from[i]+' → '+to[i]+'</b></div>'+
+    '<small>與截圖差值　'+da+' ／ '+db+'</small>'+compare
+  })
+  const match=c.samples.every(([,a,b],i)=>from[i]===a&&to[i]===b)
+  audit='<details class="growth62" data-check-growth><summary>截圖驗算 · '+c.refLevel+' → '+(c.refLevel+1)+' 級 · '+(match?'兩級吻合':'有差異')+'</summary>'+
+   '<small>使用同一參考面板與檔案倍率回算，部分等級基值由截圖校準。差值為試算減截圖。</small>'+ref+group('公式回算',checks.join(''))+'</details>'
+  const now=c.project(lv),next=c.project(lv+1)
+  example=group('技能卡參考面板 · '+lv+' → '+(lv+1)+' 級 · 推估',c.samples.map(([k],i)=>row(k,now[i],next[i])).join(''))
+ }else audit=ref
  if(live&&c.project&&!branchLocked(n)){
   const a=total()
   if(c.rate){
-   const x=skillGrowth.estimate(a,{name:n,rate:c.rate,elem:c.rate,element:c.element||'水'},d.calc,lv)
-   if(x&&c.roundedTotal){
-    build=c.samples.map(([label],i)=>{
-     const rate=c.parts[i+1][1]
-     const part=skillGrowth.estimate(a,{name:n,rate,elem:rate,element:c.element},d.calc,lv)
-     return row(label,part.panel,part.next)
-    }).join('')+row(c.totalLabel||'完整施放（8 段＋收尾）',x.panel,x.next)
-   }else if(x)build=row('內功'+(c.element||'水')+'傷害',x.panel,x.next)
+   const selectedRate=move?.name===n&&!move.flat&&move.rate===move.elem?move.rate:null
+   const parts=c.parts||[[c.samples[0][0],c.rate]]
+   const active=move?parts.find(([,p])=>p===selectedRate):parts[0]
+   const calc=([label,rate])=>{
+    const x=skillGrowth.estimate(a,{name:n,rate,elem:rate,element:c.element||'水'},d.calc,lv)
+    if(!x)return ''
+    return row(label+' · '+rate+'%',x.panel,x.next)
+   }
+   const chosen=active?calc(active):''
+   if(chosen){
+    const more=parts.filter(p=>p!==active).map(calc).join('')
+    build=group('目前配裝推估 · '+lv+' → '+(lv+1)+' 級 · 內功'+(c.element||'水')+'傷害',chosen)+
+     (more?'<details class="growth62"><summary>其他分段與命中情境</summary><div class="moveBrief">'+more+'</div></details>':'')
+   }else if(move&&!active){
+    build='<small>目前為自訂數值，未套用本招的分段成長。</small>'
+   }
   }else if(Number.isFinite(a.治療強度)){
    const mean=(a.最小攻擊+a.最大攻擊)/2
-   const values=l=>c.project(l,mean,a.治療強度)
-   const now=values(lv),next=values(lv+1)
-   if(now.every(Number.isFinite))build=c.samples.map(([key],i)=>row(key,now[i],next[i])).join('')
+   const now=c.project(lv,mean,a.治療強度),next=c.project(lv+1,mean,a.治療強度)
+   if(now.every(Number.isFinite))build=group('目前配裝推估 · '+lv+' → '+(lv+1)+' 級',c.samples.map(([key],i)=>row(key,now[i],next[i])).join(''))
   }
  }
- return (build?group('目前配裝推估 · '+lv+' → '+(lv+1)+' 級',build):'')+ref+
+ return example+build+audit+
   '<details class="growth62"><summary>'+esc(n)+(c.branchOnly?' · 武韻分支公式':' · 本家 2 階公式')+'</summary><p>'+esc(c.formula)+'</p><small>原始欄位 '+c.id+(c.branchOnly?' · 未套用本體進階效果。':' · 已含進階效果。')+'</small></details>'
 }
 function growth62(n,lv,m){
  const native=skillPacks[d.hero.job]?.nativeCards?.[n]
- if(native)return nativeGrowth(n,native,lv)
+ if(native)return '<div data-native-growth>'+nativeGrowth(n,native,lv,true,m||d.hero.procs.find(p=>p.name===n))+'</div>'
  const special=specialOf(d.hero.job,n)
  if(special?.noLevel)return ''
  if(special?.page?.growth)return healGrowth(special)

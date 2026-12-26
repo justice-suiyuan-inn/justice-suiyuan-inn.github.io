@@ -118,6 +118,9 @@ function update(e){
    const m=path(p.slice(0,p.lastIndexOf('.')))
    const box=el.closest('.cellBlock,section')?.querySelector('[data-level-growth]')
    if(box)box.innerHTML=skillGrowth.info(m.name,skillLevel(m.name),m)
+   const native=skillPacks[d.hero.job]?.nativeCards?.[m.name]
+   const section=el.closest('.cellBlock,section')?.querySelector('[data-native-growth]')
+   if(section&&native)section.innerHTML=nativeGrowth(m.name,native,skillLevel(m.name),true,m)
   }
  }
  save()

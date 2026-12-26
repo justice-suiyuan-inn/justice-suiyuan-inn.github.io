@@ -139,7 +139,7 @@ for(const [name,c] of Object.entries(baiCards)){
  c.hasSamples=c.rows.some(row=>row[2]!==undefined)
  const effects=c.rows.map(row=>row[0]+' '+baiEffect(row))
  if(c.effectNote)effects.push(c.effectNote)
- const hits=(c.damage||[]).map(([k,type,a,b,r])=>k+' '+a+' → '+b+'（+'+(b-a)+'）外功'+type+'傷害（'+r+'%）')
+ const hits=(c.damage||[]).map(([k,type,a,b,r,p])=>k+' '+a+' → '+b+'（+'+(b-a)+'）外功'+type+'傷害（'+(p??r)+'%）')
  skillNotes[name]=[c.tags,c.intro[0],c.intro.slice(1).map(v=>Array.isArray(v)?v.join(' · '):v).join(' '),'',[]]
  skillRecords[name]={bai:true,ids:[],shot:c.shot,sample:c.fixedNote||c.review||(c.sampleBases?'係數表 '+c.formulaId+'。54、55 級依截圖校準，其他等級線性推估。':c.observedOnly?'倍率符合係數表 '+c.rateSource+'。'+(c.growthNote||'截圖增量與 81.6 × 攻擊係數不符，僅記錄 54、55 級。'):c.onlyLevel?'僅記錄 '+c.onlyLevel+' 級，未推算其他等級。':c.parts.length?'係數表 '+c.formulaId+' · '+c.parts.map(r=>r.element+' '+r.p+'%').join('、')+'。同角色推算面板代入修正版，54、55 級各段皆吻合。':c.hasSamples?'僅記錄 54、55 級的變化，未套用傷害公式。':'54 → 55 級各欄顯示值未變。'),stat:c.source+' · 冷卻 '+c.cd+' 秒 · '+[...hits,...effects,c.range].filter(Boolean).join('、')}
  skillSources[name]=[c.petLevel?'台服育寵技能':'台服百家技能','']
@@ -157,7 +157,7 @@ function baiFigures(name,c,lv,ratio,line){
  const side=attackKey(d.hero.job).slice(0,2)
  c.damage?.forEach(([label,element,a,b,r],i)=>{
   const part=c.parts[i]
-  let value=r+'%傷害倍率'
+  let value=(c.rates[i]?.p??r)+'%傷害倍率'
   if(!ratio){
    const x=stats&&part&&skillGrowth.estimate(stats,{name,rate:part.p,elem:part.q,element},d.calc,lv)
    value=x?x.panel+side+element+'傷害':known?(index?b:a)+'外功'+element+'傷害':'待確認'
@@ -348,7 +348,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  function figures39(ratio){
  if(native){
   const offset=native.previewPair?0:lv-native.refLevel,known=offset===0||offset===1
-  const vals=known?native.samples.map(row=>row[1+offset]):native.project?.(lv)
+  const vals=native.project?.(lv)??(known?native.samples.map(row=>row[1+offset]):null)
   const label=known?'素心截圖':vals?(native.curve===skillPacks.素問.skyCurve?'天問':native.curve?'江月':'素心')+'參考面板 · 推估':'僅有 '+native.refLevel+'、'+(native.refLevel+1)+' 級截圖'
   if(!known&&native.fixedCompare)return '<small>'+e(label)+'，本級效果待核對。</small>'
   const entries=native.samples.map(([key],i)=>{
@@ -356,7 +356,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
    const value=vals?vals[i]+(native.units?.[i]??native.suffix??''):'本級待核對'
    return line(key.split('／')[0],ratio&&pct?pct:value)
   })
-  return '<small>'+e(known&&native.sampleNote?native.sampleNote:label)+'</small>'+entries.join('')+native.rows.map(([key,value])=>line(key,value)).join('')+(native.id===916540&&job!==d.hero.job?line('遺光 · 武韻解鎖','技能傷害提升 7.5%'):native.id===916105&&job!==d.hero.job?line('天隕 · 武韻解鎖',skillPacks.素問.nativeCards['星海·天隕'].intro[3][1]):native.id===916065&&job!==d.hero.job?line('拂花 · 武韻解鎖',native.intro[3][1]):native.id===916537&&job!==d.hero.job?line('沐澤 · 武韻解鎖','對怪物有 6% 機率附加花間纏繞，持續 7 秒，觸發間隔 3 秒。'):'')
+  return '<small>'+e(ratio&&native.ratio?'檔案精確倍率':known&&native.sampleNote?native.sampleNote:label)+'</small>'+entries.join('')+native.rows.map(([key,value])=>line(key,value)).join('')+(native.id===916540&&job!==d.hero.job?line('遺光 · 武韻解鎖','技能傷害提升 7.5%'):native.id===916105&&job!==d.hero.job?line('天隕 · 武韻解鎖',skillPacks.素問.nativeCards['星海·天隕'].intro[3][1]):native.id===916065&&job!==d.hero.job?line('拂花 · 武韻解鎖',native.intro[3][1]):native.id===916537&&job!==d.hero.job?line('沐澤 · 武韻解鎖','對怪物有 6% 機率附加花間纏繞，持續 7 秒，觸發間隔 3 秒。'):'')
  }
  if(spec?.noLevel){
   if(!page43)return '<small>截圖只顯示名稱及圖示，數值待補。</small>'
@@ -364,7 +364,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  }
  if(page43?.growth){
   const offset=lv-spec.level,known=offset===0||offset===1
-  const heals=page43.growth.map(({label,rate,from,to})=>line(label,!known?'僅核對 '+spec.level+'、'+(spec.level+1)+' 級':ratio?rate+'%治療倍率':(offset?to:from)+' 氣血值')).join('')
+  const heals=page43.growth.map(({label,exact,from,to})=>line(label,ratio?exact+'%治療倍率':known?(offset?to:from)+' 氣血值':'僅核對 '+spec.level+'、'+(spec.level+1)+' 級')).join('')
   return '<small>'+e(page43.source)+'</small>'+heals+page43.rows.map(([k,v])=>line(k,v)).join('')
  }
  if(baiCards[n])return baiFigures(n,page43,lv,ratio,line)
@@ -374,7 +374,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
   if(ult53[n]||page43===gate57){
    const stats=ratio&&n!=='劍破乾坤'?null:total()
    const caps=n==='劍破乾坤'?skillGrowth.wanjun(stats,lv):null
-   return page43.rows.map(([label,value,rate,suffix='',capKey])=>caps&&capKey?line(label,fmt(caps[capKey])+'（推估）'):line(label,rate?(ratio?(n==='流風千刃'?Math.round(rate):rate)+'%傷害倍率':fmt(skillParts(stats,{name:n,rate,elem:rate,flat:0}).panel)+'傷害')+suffix:value)).join('') +(!ratio?'<small>按目前面板估算，攻擊與元素暫用相同倍率。</small>':'')
+   return page43.rows.map(([label,value,rate,suffix='',capKey])=>caps&&capKey?line(label,fmt(caps[capKey])+'（推估）'):line(label,rate?(ratio?rate+'%傷害倍率':fmt(skillParts(stats,{name:n,rate,elem:rate,flat:0}).panel)+'傷害')+suffix:value)).join('') +(!ratio?'<small>按目前面板估算，攻擊與元素暫用相同倍率。</small>':'')
   }
   if(page43.study){
    if(!shared)return '<small>尚無潛學倍率，不套用本家數值。</small>'
