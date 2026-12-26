@@ -32,7 +32,7 @@ function gatedBase(n){
 function branchLocked(n){
  return !!gatedBase(n)&&(n==='鐵壁·擎岳'||!orbitHas(n))
 }
-const branchState=()=>128*Number(orbitHas('鐵壁·聚鳴'))+256*Number(orbitHas('旋風腿·掃境'))+Number(shadowReady())+2*Number(ruinReady())+4*Number(soulTalent(2))+8*Number(soulTalent(3))+16*orbitData().lv+64*Number(!!orbitData().ranks.中03)
+const branchState=()=>Object.keys(orbitProfile().branchBase||{}).reduce((bits,n,i)=>bits+(orbitHas(n)?128*2**i:0),0)+Number(shadowReady())+2*Number(ruinReady())+4*Number(soulTalent(2))+8*Number(soulTalent(3))+16*orbitData().lv+64*Number(!!orbitData().ranks.中03)
 function allowRuin(name,i){
  if(!isRuin(name))return true
  return d.hero.job==='碎夢'&&(ruinIndex(name)===0||ruinReady())&&!d.hero.skills.some((m,j)=>j!==i&&equipped(m)&&isRuin(m.name))
@@ -240,7 +240,7 @@ function migrate(x){
  return arrangeSkills(x)
 }
 const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({workshop:workshopData(),job:'碎夢',stance:'御',suMode:'天問',locked:true,stats:{...naked},load:{...gear(),特質:array(7,()=>item())},points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
-const fresh=()=>arrangeSkills({version:3,zhou:readZhou(),counts42:counts42(),starPlans:starPlans(),starMode:'競技',hero:setup(),raid:{...dummy},custom:{...dummy,名稱:'自訂木樁'},target:'團本木樁，淨土',buff:{名稱:'入夢之光·悟',增傷:0,覆蓋率:100},enemy:{job:'鐵衣',splitDef:true,stats:{氣血上限:997143,...def,抵禦:0},load:gear(),額外減傷:0,額外元素抗性:0,額外會心抗性:0},group:'攜帶技能',choice:0,manual:{},duel:move(),gems:[gem('逢虛'),gem('熔甲')],replace:'額外加入',compare:'競技木樁',calc:{...modelDefaults,防禦常數:50000,抗性常數:20000,克制常數:50000,會心常數:3136,命中常數:20000,技能常數:30000,競技倍率:100,面板校正:skillGrowth.revised}})
+const fresh=()=>arrangeSkills({version:3,zhou:readZhou(),counts42:counts42(),starPlans:starPlans(),starMode:'競技',hero:setup(),raid:{...dummy},custom:{...dummy,名稱:'自訂木樁'},target:'團本木樁，淨土',buff:{名稱:'入夢之光·悟',增傷:0,覆蓋率:100},enemy:{job:'鐵衣',splitDef:true,stats:{氣血上限:997143,...def,抵禦:0},load:gear(),額外減傷:0,額外元素抗性:0,額外會心抗性:0},group:'攜帶技能',choice:0,manual:{},duel:move(),gems:[gem('逢虛'),gem('熔甲')],replace:'額外加入',compare:'競技木樁',calc:{...modelDefaults,崩山印:'未生效',防禦常數:50000,抗性常數:20000,克制常數:50000,會心常數:3136,命中常數:20000,技能常數:30000,競技倍率:100,面板校正:skillGrowth.revised}})
 let d,mode='主要屬性'
 const key='tide-character-3'
 function save(){try{localStorage.setItem(key,JSON.stringify(d));$('toast').textContent='已儲存於本機'}catch{$('toast').textContent='無法儲存，請匯出備份'}}
@@ -521,6 +521,8 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  }
  if(d.hero.job==='碎夢'&&m.name==='鎖魂')m={...m,name:'無盡·絕'}
  let f=(x,k)=>+x[k]||0,K=k=>Math.max(1,z[k]),shield=(v,k)=>K(k)/(K(k)+Math.max(0,v))
+ const mountain=a.鐵衣天賦?.includes('開山拳·戰天下')
+ if(mountain&&z.崩山印==='生效中')t={...t,防禦:Math.max(0,t.防禦-1000)}
  const blood=d.hero.job==='碎夢'&&m.name==='碧血丹青'
  const excess=a.命中-t.格擋+K('命中常數')*f(a,'命中率%')/100
  const converted=a.定瀾?Math.min(666,Math.max(0,excess)):0
@@ -576,6 +578,7 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  if(pve&&card?.petMonster&&card.rates.some(r=>r.p===m.rate&&r.q===m.elem)&&!m.flat&&m.mode!=='圖 5 參照')normal*=card.petMonster
  if(card?.guaranteedCrit)c=1
  const hits=card?.falloff?Math.min(m.hits,1)+.5*cap(m.hits-1)+.1*Math.max(0,m.hits-2):m.hits
+ if(mountain&&m.name==='開山拳·戰天下')h=1
  let crit=normal*Math.max(1,(a['會心傷害%']-f(t,'會心防禦%'))/100),avg=h*(normal+(crit-normal)*c)*hits
  return {h,c,normal,crit,avg,parts,converted,neck,north,shoe:pve?a.鞋子首領:0,cyclePct:Math.round((cyclePct-(pve?f(a,'鞋子首領'):0)-(pve?f(a,'百鍊首領'):0))*100)/100,bai:a.百鍊加成,pierce,ignore,teamResist:pve?f(a,'首領抵禦%'):0,mirror:pve&&a.藏機,arena:!pve&&a.競技特效}
 }
