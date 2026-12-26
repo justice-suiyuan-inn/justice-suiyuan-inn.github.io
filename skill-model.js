@@ -239,12 +239,15 @@ function unlocked(n){
  if(!classAllowed(n,d.hero.job))return false
  return !oldSoul(n)&&(n!==soulNames[1]||soulTalent(2))&&(n!==ruinNames[1]||ruinReady())&&(n!=='荊軻·影絕'||shadowReady())
 }
+function branchSlot(name){
+ const family=skillPacks.碎夢.families.find(f=>f.includes(name))
+ return d.hero.skills.findIndex(m=>equipped(m)&&(family&&d.hero.job==='碎夢'?family.includes(m.name):baiVersions(name)?samePick(name,m.name):m.name===name))
+}
 function slotFor(x){
  const h=d.hero, name=x.n, k=category({name},h.job);
  if(!k||!unlocked(name))return -1
- const existing=h.skills.findIndex(m=>equipped(m)&&m.name===name)
+ const existing=branchSlot(name)
  if(existing>=0)return existing
- if(baiVersions(name)&&occupiedElsewhere(h.skills,-1,name))return h.skills.findIndex(m=>equipped(m)&&samePick(m.name,name))
  return h.skills.findIndex((m,i)=>!equipped(m)&&!m.name&&!m.mods.length&&permits(h.skills,i,k,h.job)&&allowSoul(name,i)&&allowRuin(name,i)&&(!isBlade(name)||!hasOtherBlade(i)))
 }
 function optionsFor(x){
@@ -356,6 +359,10 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
   if(page43.ruin||page43.estimate){
    const stats=!ratio&&d.hero.job==='碎夢'?total():null
    return page43.rows.map(([label,value,rate,wide])=>{
+    if(n==='影攝魂'&&soulTalent(3)){
+     if(label==='影繼承屬性')return line(label,'65%')
+     if(label==='影固定存在時間')return line('影存在時間','戰鬥中持續至戰鬥結束')
+    }
     if(wide)return '<div class="s38row"><span>'+e(label)+'</span></div><div style="color:#eed18c;padding:3px 8px 6px">'+e(value)+'</div>'
     if(!rate)return line(label,value)
     return line(label,stats?fmt(skillParts(stats,{name:n,rate,elem:rate,flat:0},d.calc,lv).panel)+'外功金傷害':rate+'%傷害倍率')
@@ -421,11 +428,16 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const extra41=page43?ranks43(page43,stage?.index):''
  const end43=page43?(page43.range?'<div class="range43">'+page43.range+'<i class="'+(page43.shape||(n==='百裂千擊'?'fan43':'single43'))+'"></i></div>':''):''
  const figures=num?(baiCards[n]&&!baiCards[n].damage?[false]:[false,true]).map(v=>'<div data-ratio39="'+v+'" '+(v===percent?'':'hidden')+'>'+figures39(v)+'</div>').join(''):''
- const active47=baiVersions(n)?(d.hero.skills.find(m=>equipped(m)&&samePick(n,m.name))?.name||n):isSoul(n)?(d.hero.skills.find(m=>equipped(m)&&isSoul(m.name)&&unlocked(m.name))?.name||'影攝魂'):n
- const branches=family.length>1?'<div class="s38foot"><b>技能分支</b>'+family.map(y=>'<button type="button" '+(y.n==='影攝魂·遁'&&!soulTalent(2)?'class="lock46" aria-description="武韻未解鎖，僅供預覽" ':'')+'data-var38="'+e(y.n)+'" data-active47="'+(y.n===active47)+'" aria-pressed="'+(y.n===n)+'" title="'+e(y.n)+'" aria-label="'+e(y.n)+'">'+icon(y.n,y)+'</button>').join('')+'</div>':''
- return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(page43?.branchOnly||page43?.release?'':'<b>'+lv+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(stage?'<i class="picked64 tier'+stage.index+'">'+stage.label+'</i>'+(page43?.motto?'<small>'+e(page43.motto)+'</small>':''):page43?(page43.release?'<i>預覽</i>':page43.branchOnly?'':page43.study||baiCards[n]?'<i class="study51">初傳</i>':page43.grade?'<i class="ultimate50"'+(page43.grade==='絕塵'?' style="background:#934e9d;color:white"':'')+'>'+e(page43.grade)+'</i>':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(!page43?.release&&slotFor(x)>=0?'<button data-equip="1">'+(d.hero.skills.some(m=>equipped(m)&&m.name===n)?'已裝配':baiVersions(n)&&occupiedElsewhere(d.hero.skills,-1,n)?'切換':'裝配')+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
+ const carried=family.length?d.hero.skills[atlas?branchSlot(n):i]:null
+ const active47=carried&&equipped(carried)?liveBranch(carried).name:''
+ const available=atlas&&!page43?.release?slotFor(x):-1
+ const refNote=i>=0&&shadow&&carried?.name===n&&carried.mode==='圖 5 參照'&&!preview
+  ?'<small class="s38warn ref103">副本沿用圖 5 參照值，未另乘刺秦 15%。切換至技能倍率試算才會套用。</small>':''
+ const equipText=available<0?'':!equipped(d.hero.skills[available])?'裝配':liveBranch(d.hero.skills[available]).name===n?'已裝配':'切換'
+ const branches=family.length>1?'<div class="s38foot"><b>技能分支</b>'+family.map(y=>'<button type="button" '+(skillPacks.碎夢.families.some(f=>f[1]===y.n)&&!unlocked(y.n)?'class="lock46" aria-description="武韻未解鎖，僅供預覽" ':'')+'data-var38="'+e(y.n)+'" data-active47="'+(y.n===active47)+'" aria-pressed="'+(y.n===n)+'" title="'+e(y.n)+'" aria-label="'+e(y.n)+'">'+icon(y.n,y)+'</button>').join('')+'</div>':''
+ return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(page43?.branchOnly||page43?.release?'':'<b>'+lv+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(stage?'<i class="picked64 tier'+stage.index+'">'+stage.label+'</i>'+(page43?.motto?'<small>'+e(page43.motto)+'</small>':''):page43?(page43.release?'<i>預覽</i>':page43.branchOnly?'':page43.study||baiCards[n]?'<i class="study51">初傳</i>':page43.grade?'<i class="ultimate50"'+(page43.grade==='絕塵'?' style="background:#934e9d;color:white"':'')+'>'+e(page43.grade)+'</i>':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(equipText?'<button data-equip="1">'+equipText+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
  '<div class="s38bar">'+(cd||cd===0?'<span>◷ '+(cd>=60?Math.floor(cd/60)+'分鐘'+(cd%60?+(cd%60).toFixed(2)+'秒':''):cd+'秒')+'</span>':'')+(spec?.desc?.split('｜')[0]??page43?.tags??tags38[n]??'').split(/[ ·]+/).filter(Boolean).map(v=>'<span>'+e(v)+'</span>').join('')+'<div>'+['簡','數'].map((v,j)=>'<button type="button" data-view38="'+j+'" aria-pressed="'+(!!j===num)+'">'+v+'</button>').join('')+'</div></div>'+
- (stage?.html||'')+(preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body'+(num?' numbers101':'')+'">'+(stage?.reference||'')+(!stage&&native67(x)?'<small class="native67">本家 · 2 階</small>':'')+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+ (shadow?compare65(lv):'')+formula53(n)+end43:page43?simple43(page43):shared?simple43({intro:shared.intro}):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
+ (stage?.html||'')+refNote+(preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body'+(num?' numbers101':'')+'">'+(stage?.reference||'')+(!stage&&native67(x)?'<small class="native67">本家 · 2 階</small>':'')+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+ (shadow?compare65(lv):'')+formula53(n)+end43:page43?simple43(page43):shared?simple43({intro:shared.intro}):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
  (num&&(!baiCards[n]||baiCards[n].damage)&&(!companionCards[n]||companionCards[n].parts.length)?'<label class="s38pct">顯示百分比數值<input type="checkbox" data-pct38 '+(percent?'checked':'')+'></label>':'')+(num?(shadow?compare65(lv):'')+formula53(n):'')+'</div>'
 }
 document.addEventListener('change',ev=>{
@@ -478,11 +490,10 @@ document.addEventListener('click',ev=>{
   const m=liveBranch(d.hero.skills[i])
   if(n!==m.name||b.dataset.var38&&m.name!==d.hero.skills[i].name){
    if(baiCards[n]?.release)preview='未開放預覽 · 目前裝配「'+m.name+'」'
-   else if(!unlocked(n))preview='預覽中 · 需解鎖對應武蘊，目前裝配「'+m.name+'」'
+   else if(!unlocked(n))preview='預覽中 · 需解鎖對應武韻，目前裝配「'+m.name+'」'
    else if(!permits(d.hero.skills,i,category({name:n},d.hero.job),d.hero.job)||!allowSoul(n,i)||!allowRuin(n,i)||isBlade(n)&&hasOtherBlade(i)||d.hero.skills.some((v,j)=>j!==i&&equipped(v)&&v.name===n))preview='僅供預覽 · 目前裝配「'+m.name+'」'
    else{
-    const v=dreamForm(n)
-    swapSkill(i,{...m,...dbMove(n,m.count),mods:m.mods,interval:m.interval&&v?.cd?v.cd:0})
+    swapSkill(i,branchMove(m,n))
     const next=document.querySelector('#moves .s38[data-slot38="'+i+'"]')
     if(next&&next.dataset.name38===n)next.outerHTML=card38(n,i,x,'',num)
     return
@@ -532,6 +543,27 @@ show.targetRule=m=>{
  return rule.byPart?.[i]?{...rule,factors:rule.byPart[i]}:rule
 }
 show.companionLevel=n=>lookup(d.hero.job,n)?.cat==='群俠'?54:undefined
+// 星位可能只改變面板，未觸發技能格重建。保留目前預覽、顯示模式與捲動位置。
+let lastOrbit
+show.refreshOrbitCards=()=>{
+ if(tab!==0)return
+ const {ranks,pools,talent}=orbitData()
+ const state=JSON.stringify([d.hero.job,d.starMode,ranks,pools,talent])
+ if(lastOrbit===state)return
+ lastOrbit=state
+ for(const el of document.querySelectorAll('#moves .s38,#specialMoves .s38')){
+  const body=el.querySelector('.s38body.numbers101')
+  if(!body)continue
+  const t=document.createElement('template')
+  t.innerHTML=card38(el.dataset.name38,+el.dataset.slot38,undefined,'',true)
+  const next=t.content.querySelector('.s38body')
+  if(next&&body.innerHTML!==next.innerHTML){
+   const top=body.scrollTop
+   body.replaceWith(next)
+   next.scrollTop=top
+  }
+ }
+}
 show.equippedIntro=(m,i)=>card38(m.name,i,undefined,'',numericCards.has(m.name))
 show.extra38=n=>{const x=lookup(d.hero.job,n);return x?.cat?skillNumbers(x,true):''}
 
@@ -546,7 +578,15 @@ const basePicker=show.picker;
 show.picker=(m,p)=>{
  if(ult53[m.name])return ultControls(m,p)
  if(borrowed(m.name)||nativeGate(m.name))return studyControls(m,p)
- if(p.startsWith('hero.skills.'))return basePicker(m,p)
+ if(p.startsWith('hero.skills.')){
+  const raw=path(p)
+  if(raw.name!==m.name){
+   const cmd=isBlade(m.name)?'branch':isRuin(m.name)?'ruin':'soul'
+   return '<small>目前暫用「'+e(m.name)+'」，原分支「'+e(raw.name)+'」的設定已保留。要修改倍率，請先固定目前分支。</small>'+
+    '<button type="button" data-act="'+cmd+':'+Number(p.split('.')[2])+':0">固定使用「'+e(m.name)+'」</button>'
+  }
+  return basePicker(m,p)
+ }
  const x=lookup(d.hero.job,m.name);
  return (x?.profile?'<details class="skillBrief"><summary>'+sojPics.skill(x,'pcMini')+'招式介紹 · '+e(x.profile[0])+'</summary>'+explain(x)+'</details>':'')+basePicker(m,p)
 };
@@ -555,7 +595,9 @@ function availableRows85(x,pathKey,name){
  return optionsFor(x).filter(o=>!excluded||o.p!==excluded)
 }
 show.applyRow=b=>{
- const p=b.dataset.dbapply,m=path(p),x=lookup(d.hero.job,m.name)
+ const p=b.dataset.dbapply,m=path(p)
+ if(p.startsWith('hero.skills.')&&liveBranch(m)!==m)return
+ const x=lookup(d.hero.job,m.name)
  const row=availableRows85(x,p,m.name)[b.closest('details').querySelector('select').selectedIndex]
  if(!row)return
  if(row.desc.startsWith('候選')&&!confirm(row.desc+'\n名稱與用途仍待核對。要用這一欄取代目前的攻擊與元素倍率嗎？'))return

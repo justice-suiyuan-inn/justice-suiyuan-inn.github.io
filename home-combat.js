@@ -87,7 +87,7 @@ const combat=(()=>{
       break
      }
      case '千刃一念':{
-      if(orbitData().talent==='raid'&&((h.job==='鐵衣'&&h.stance==='御')||h.job==='滄瀾'))
+      if(orbitHas('千刃歸心')&&((h.job==='鐵衣'&&h.stance==='御')||h.job==='滄瀾'))
        effect('歸心 · 御重巒','僅鐵衣御或滄瀾鎮海姿態施放御重巒後開啟。',60,{'會心傷害%':2},{off59:true})
       break
      }

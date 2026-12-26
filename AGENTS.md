@@ -14,7 +14,9 @@
 | 內功、五行周天 | home-inner.js | hero內功 |
 | 攜帶技能 | home-moves.js | moves |
 | 特殊技能 | home-special.js | specialMoves |
-| 武韻 | home-wuyun.js | #wuyun |
+| 武韻盤與操作 | home-wuyun.js | #wuyun |
+| 全職業小天賦、連線與配點規則 | wuyun-common.js | starStats、orbitData |
+| 職業中央與外圈天賦池 | wuyun-職業.js，每職業一檔 | defineWuyun |
 | 修行配點 | home-points.js | points |
 | 試算公式與可調參數 | home-math.js | math |
 
@@ -25,6 +27,12 @@
 - `home-cells.js` 管理特質、內功、技能的格子和清單。內功詞條編輯器在 `inner-lines.js`。技能逐級資料在 `coefficients-steps.js`，內功條件在 `coefficients-inner.js`。查資料可先搜尋單一編號，避免讀入完整表格或圖示。
 - 首頁收合時仍需計算數值。`simulation.js` 的 `total` 彙總面板，`character.js` 管理角色和養成資料，`equipment.js` 管理裝備計算和選擇器，`app.js` 負責存檔、事件分派與跨頁定位。
 - 副本木樁也用攜帶技能、特殊技能。兩種木樁和內功比較都用公式區。修改共用檔時一併驗證相關頁面。
+
+## 武韻資料
+
+- 中01、02、03 與外圈 8 格由對應職業檔管理。參考 wuyun-碎夢.js，中央使用 center，外圈 pools 分為 north（上08～10）、side（左10、右10）、south（下08～10）。中02 保留 war、raid 存檔鍵。每個職業有各自的競技及副本配點。
+- pending 與 references 只供記錄或查閱，不計入試算。效果核對後可填入 stats、hpPct 或 apply。職業技能解鎖依選定的 key 判斷。手動輸入名稱不會解鎖。
+- 首頁、技能圖鑑、兩種木樁、特質內功與比較頁均先載入共通檔和職業資料。只有首頁展開武韻才會載入 home-wuyun.js。
 
 ## 快速驗證
 

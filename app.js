@@ -1,10 +1,5 @@
 function refresh(){
- document.querySelectorAll('[data-var38="影攝魂·遁"]').forEach(el=>{
-  const locked=!soulTalent(2)
-  el.classList.toggle('lock46',locked)
-  if(locked)el.setAttribute('aria-description','武韻未解鎖，僅供預覽')
-  else el.removeAttribute('aria-description')
- })
+ window.showSuiyuanAtlas.refreshOrbitCards()
  document.querySelectorAll('[data-wy40]').forEach(el=>{
   const html=skillStatus(el.closest('.s38').dataset.name38,el.dataset.wy40)
   if(el.innerHTML!==html)el.innerHTML=html
@@ -131,7 +126,17 @@ document.onclick=e=>{
  if(cb)return combat.action(cb)
  if(e.target.closest('#combatDialog'))return
  const pick93=e.target.closest('[data-put93]')
- if(pick93)return put93(pick93)
+ if(pick93){
+  // 從未解鎖的預覽回到已裝備的技能，不重設原先保存的分支和次數。
+  if(pick93.getAttribute('aria-pressed')==='true'&&pick93.closest('[data-type93="技能"]')){
+   const card=$('moves')?.querySelector('.s38')
+   if(card?.querySelector('.s38warn:not(.ref103)')){
+    const i=+card.dataset.slot38
+    card.outerHTML=window.showSuiyuanAtlas.equippedIntro(liveBranch(d.hero.skills[i]),i)
+   }
+  }
+  return put93(pick93)
+ }
  if(typeof training!=='undefined'&&training.action(e))return
  const clearCraft=e.target.closest('[data-clear-rolls]')?.dataset?.clearRolls
  if(craftIds.includes(clearCraft))return clearCraftButton(clearCraft,e)
@@ -168,23 +173,11 @@ document.onclick=e=>{
  let command=e.target.closest('[data-act]')?.dataset.act;if(!command)return
  let [act,k,j]=command.split(':'),i=Number(k)
  if(act==='special')return toggleSpecial(i,j==='pick')
- if(act==='soul'){
-  const m=d.hero.skills[i],name=soulNames[Number(j)]
-  if(!m||!name||!isSoul(m.name)||m.name===name||!allowSoul(name,i))return
-  swapSkill(i,{...m,...move(name,m.count),...dreamParams(dreamForm(name))})
-  return
- }
- if(act==='ruin'){
-  const m=d.hero.skills[i],name=ruinNames[Number(j)]
-  if(!m||!name||!isRuin(m.name)||m.name===name||!allowRuin(name,i))return
-  const v=dreamForm(name)
-  swapSkill(i,{...m,...move(name,m.count),...dreamParams(v),interval:m.interval?v.cd:0})
-  return
- }
- if(act==='branch'){
-  const m=d.hero.skills[i],v=dreamForms[j==='1'?9:6]
-  if(!m||!m.name.startsWith('荊軻')||j==='1'&&!shadowReady())return
-  swapSkill(i,{...m,...move(v.name,m.count),...dreamParams(v),interval:m.interval?v.cd:0})
+ if(['soul','ruin','branch'].includes(act)){
+  const m=d.hero.skills[i],family=act==='soul'?soulNames:act==='ruin'?ruinNames:['荊軻現匕','荊軻·影絕']
+  const name=family[Number(j)]
+  if(!m||!name||!family.includes(m.name)||m.name===name)return
+  swapSkill(i,branchMove(liveBranch(m),name))
   return
  }
  if(act==='zhouPick'||act==='zhouSet')return zhouChange(act,k)

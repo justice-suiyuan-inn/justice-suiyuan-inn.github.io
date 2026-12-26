@@ -1,25 +1,31 @@
+// 武韻盤只負責畫面、互動與存檔。節點內容來自共用檔和目前職業檔。
 function talentView(p,id,reason,g){
  const {list,slots,labels,defaults,art}=g,pos=slots.indexOf(id)
  const mine=list.findIndex(t=>t.name===p.pools[id]),on=!!p.ranks[id]
- const index=talentPreview>=0?talentPreview:mine>=0?mine:defaults[pos]
+ const index=list[talentPreview]?talentPreview:mine>=0?mine:list[defaults[pos]]?defaults[pos]:0
  const t=list[index],owner=talentOwner(p,g,index)
  const cards=list.map(({name},i)=>{
   const held=talentOwner(p,g,i),state=held===id?'目前啟用':held?'已啟動 · '+labels[slots.indexOf(held)]:'可選'
-  return '<button data-act="stars:peek'+i+'" class="talCard '+(held===id?'mine':'')+'" aria-pressed="'+(i===index)+'"><img alt="" style="content:'+art[i]+'" data-art="compass"><span>'+name+'<small>'+state+'</small></span></button>'
+  return '<button data-act="stars:peek'+i+'" class="talCard '+(held===id?'mine':'')+'" aria-pressed="'+(i===index)+'"><img alt="" style="content:'+(art[i]||starIcons[5])+'" data-art="compass"><span>'+esc(name)+'<small>'+state+'</small></span></button>'
  }).join('')
  const choice=reason?'<small class="lockReason">'+reason+'</small>':owner===id?'<strong>已滿級 · 2 點</strong>':owner?'<small>其他格已啟用</small>':btn(on?'切換選擇':'啟用 · 2 點','stars:pool'+index,'activate')
- return '<strong>'+g.title+' · '+labels[pos]+'</strong><div class="talGrid">'+cards+'</div><div class="talActions">'+choice+(on?btn('洗點 · 退 2 點','stars:off'):'')+'</div><div class="talInfo"><strong>'+t.name+' · 1 級</strong><p>'+t.desc.replace(/\n/g,'</p><p>')+'</p><small>'+t.note+'</small></div>'
+ return '<strong>'+g.title+' · '+labels[pos]+'</strong><div class="talGrid">'+cards+'</div><div class="talActions">'+choice+(on?btn('洗點 · 退 2 點','stars:off'):'')+'</div><div class="talInfo"><strong>'+esc(t.name)+' · 1 級</strong><p>'+esc(t.desc||'效果待補').replace(/\n/g,'</p><p>')+'</p><small>'+esc(t.note||'')+'</small></div>'
 }
-// 同一個荊軻分支可由副本或競技路線解鎖。
-const orbitNames={'中01':'【覺】極影協襲','中02':'天賦池','中03':'匿形 · 影刃',war:'萬夫不敵',raid:'千刃歸心'}
 function completedStar(id,job){
  const g=groupForStar(id,job)
  if(g)return g.labels[g.slots.indexOf(id)]+g.title
- return starStats[id]?.[0]||(job==='碎夢'&&id.startsWith('中')?orbitNames[id]:'')
+ return starStats[id]?.[0]||(orbitProfile(job).center[id]?.name||'')
 }
 function starName(id,job){return completedStar(id,job)||id}
+function talentReferences(job){
+ const names=orbitProfile(job).references
+ if(!names?.length)return ''
+ const notes=skillPacks[job].skillNotes(ult53)
+ return '<details class="choice"><summary>'+esc(job)+'武韻參考（'+names.length+'）</summary><p>節點位置待確認。選取只會填入名稱，未套用加成。</p>'+
+  names.map((name,i)=>'<div>'+btn(name,'stars:ref'+i)+'<p>'+esc(notes[name]?.[1]||'說明待補')+'</p></div>').join('')+'</details>'
+}
 function orbitDetail(p,job){
- const id=starSelect,on=p.ids.includes(id),known=job==='碎夢'&&id.startsWith('中')
+ const id=starSelect,on=p.ids.includes(id),core=orbitProfile(job).center[id]
  const action=(label,k)=>btn(label,'stars:'+k,'activate')
  const title='<strong>'+(completedStar(id,job)||id+'　'+(outerPools[id]?'技能天賦池':id[0]==='中'?'中央天賦':'屬性節點'))+'</strong>'
  const reset=on?btn('洗點','stars:off'):''
@@ -30,8 +36,8 @@ function orbitDetail(p,job){
  if(g)return talentView(p,id,reason,g)
  if(outerPools[id]){
   const skill=p.pools[id]||'',choices=p.choices[id]||[]
-  return title+'<p>獨立選擇 · 最高 1 級 · 消耗 2 點</p>'+(on?'<p>已啟用　<span class="orbitSkill">'+esc(skill||'尚未指定技能')+'</span></p>':'')+(reason?blocked:
-  '<p>可先新增技能，僅記錄選擇，效果待補。</p><input id="poolName" maxlength="32" aria-label="技能名稱" placeholder="輸入技能名稱" value="'+esc(skill)+'">'+action(on?'儲存並切換':'啟用','pool')+reset+(choices.length?'<p>本節點可選技能</p>'+choices.map((x,i)=>btn((x===skill?'✓ ':'')+x,'stars:pool'+i,x===skill?'activate':'')).join(''):''))
+  return title+'<p>'+esc(job)+' · 最高 1 級 · 消耗 2 點</p>'+(on?'<p>已啟用　<span class="orbitSkill">'+esc(skill||'尚未指定技能')+'</span></p>':'')+(reason?blocked:
+  '<p>天賦池待補。可先記錄名稱，不計入試算。</p><input id="poolName" maxlength="32" aria-label="技能名稱" placeholder="輸入技能名稱" value="'+esc(skill)+'">'+action(on?'儲存並切換':'啟用','pool')+reset+talentReferences(job)+(choices.length?'<p>本節點可選技能</p>'+choices.map((x,i)=>btn((x===skill?'✓ ':'')+x,'stars:pool'+i,x===skill?'activate':'')).join(''):''))
  }
  if(max===3){
   const stat=starStats[id]?.[1],boost=p.lv===2
@@ -41,14 +47,21 @@ function orbitDetail(p,job){
    (reason?blocked:(rank<3?action('升 1 級','mark'):'<p>已滿級</p>')+(rank<2?btn('升至 3 級（+'+(3-rank)+' 點）','stars:max'):'')+(rank>1?btn('退 1 點','stars:down'):'')+reset)
  }
  if(reason)return title+blocked
- if(!known)return title+'<p>免費 · 職業效果待補　'+rank+' / '+max+' 級</p>'+(rank<max?action(on?'升至 2 級':'啟用','mark'):'')+(rank===2?btn('降至 1 級','stars:down'):'')+reset
- if(id==='中01')return title+'<p>'+p.lv+' / 2 級　'+(p.lv===2?'已滿級':'已知效果為 2 級，1 級僅預覽')+'</p><p>覺醒後，全部已投入的小節點額外提升 1 級效果，最高 4 級。氣血上限 +20%，碧血丹青傷害 +20%。</p><p>施放無盡・滅、無盡・寂滅或影攝魂後進入極影，殘影同步行動，傷害 +5%、減傷 20%。同時攜帶時由無盡系列觸發。</p>'+(p.lv<2?action(p.lv?'升至 2 級':'啟用','mark'):btn('降至 1 級','stars:down'))+reset
- if(id==='中03')return title+'<p>'+(on?'1 級 · 已滿級':'未啟用 · 上限 1 級')+'</p><p>【影】造成的流派技能傷害 +4%。</p><p>幫會聯賽擊殺敵人後可與屍體互動，易容並改變勢力。可主動結束，與模仿對象過近累計 10 秒會被識破。持續 60 秒，冷卻 120 秒。</p>'+(on?reset:action('啟用','mark'))
- return title+'<p>二選一 · 上限 1 級</p>'+['war','raid'].map((t,i)=>'<section class="choice '+(t===p.talent?'chosen':'')+'"><strong>'+orbitNames[t]+' · '+(i?'副本':'競技')+'</strong><p>'+(i?'首領克制 +5%。強化千刃一念，強化攻擊傷害 +10%。天門墜只需兩次強化攻擊即可發動，擴大範圍並追加一段傷害。鐵衣御姿態或滄瀾鎮海姿態施放御重巒，全隊會心傷害 +2%，持續 60 秒。':'流派抵禦 +5%。開啟四大皆空、善惡斷・白後減傷 25%，持續 1 秒。不攻揮刀結束後減傷 25%，持續 2 秒。')+'</p>'+(t===p.talent?'✦ 已啟用　'+reset:action(on?'切換選擇':'啟用',t))+'</section>').join('')
+ if(core.options){
+  const controls=Object.entries(core.options).map(([k,t])=>{
+   const active=k===p.talent
+   return '<section class="choice '+(active?'chosen':'')+'"><strong>'+esc(t.name)+' · '+(k==='raid'?'副本':'競技')+'</strong><p>'+esc(t.pending?'效果待補，僅記錄選擇。':t.desc)+'</p>'+(active?'✦ 已啟用　'+reset:action(on?'切換選擇':'啟用',k))+'</section>'
+  }).join('')
+  return title+'<p>二選一 · 上限 1 級</p>'+controls+(p.talent==='pending'?reset:'')
+ }
+ const info=core.pending?'職業效果待補，僅記錄點數。':core.desc
+ const awake=id==='中01'?'<p>升至 2 級後，已投入的小節點效果額外提升 1 級，最高 4 級。</p>':''
+ return title+'<p>免費 · '+rank+' / '+max+' 級'+(rank===max?' · 已滿級':core.minRank>rank?' · '+core.minRank+' 級生效':'')+'</p>'+awake+'<p>'+esc(info)+'</p>'+
+  (rank<max?action(on?'升至 2 級':'啟用','mark'):'')+(rank>1?btn('降至 1 級','stars:down'):'')+reset
 }
 function starMap(){
  const mode=d.starMode,job=d.hero.job,p=orbitData(),plan=p.ids,lit=n=>plan.includes(n.id)
- const used=usedOrbit(p),core=job==='碎夢'
+ const used=usedOrbit(p),profile=orbitProfile(job)
  const lines=constellation.map(n=>{
   const a=starParent[n.id]
   if(!a||!lit(n)||n.id[0]==='中')return ''
@@ -59,14 +72,15 @@ function starMap(){
  }).join('')
  const nodes=constellation.map(n=>{
   const on=lit(n),lock=opposed(plan,n.id)
-  const icon=({'中02':p.talent==='raid'?30:2,上01:31,上02:32,上05:33,上06:34,上07:34,上09:35,上10:36,右10:37})[n.id]??n.icon
+  const center=profile.center[n.id],choice=center?.options?.[p.talent]||center
+  const pending=choice?.pending||center?.options&&!center.options[p.talent]&&Object.values(center.options).every(t=>t.pending)||outerPools[n.id]&&!groupForStar(n.id,job)
+  const icon=pending?5:choice?.icon??({上01:31,上02:32,上05:33,上06:34,上07:34})[n.id]??n.icon
   const pool=groupForStar(n.id,job),art=pool?pool.list.findIndex(t=>t.name===p.pools[n.id]):-1
-  const done=art>=0?pool.list[art].name:completedStar(n.id,job)
+  const done=art>=0?pool.list[art].name:profile.center[n.id]?.options?.[p.talent]?.name||completedStar(n.id,job)
   const label=(done||n.id+' · '+(outerPools[n.id]?p.pools[n.id]||'技能天賦池':n.id.startsWith('中')?'中央天賦':'屬性待補'))+(lock?' · 另一條路線已啟用':'')
-  return '<button class="star '+(on?'mark':'dim')+'" style="left:'+((n.x-139)/12.56)+'%;top:'+n.y/7.07+'%;width:'+n.w/12.56+'%;height:'+n.h/7.07+'%" data-act="star:'+n.id+'" aria-label="武韻節點 '+(done||n.id)+'" title="'+esc(label)+'" aria-pressed="'+(starSelect===n.id)+'">'+(art>=0?'<i class="northIcon" style="background-image:'+pool.art[art]+'"></i>':on?'<i class="sprite'+icon+'" style="background-image:'+starIcons[icon]+'"></i>':'')+(starNumbers&&!done?'<span>'+n.id+'</span>':on&&starMax(n.id)>1?'<b>'+p.ranks[n.id]+'/'+starMax(n.id)+'</b>':'')+'</button>'
+  return '<button class="star '+(on?'mark':'dim')+'" style="left:'+((n.x-139)/12.56)+'%;top:'+n.y/7.07+'%;width:'+n.w/12.56+'%;height:'+n.h/7.07+'%" data-act="star:'+n.id+'" aria-label="武韻節點 '+esc(done||n.id)+'" title="'+esc(label)+'" aria-pressed="'+(starSelect===n.id)+'">'+(art>=0&&pool.art[art]?'<i class="northIcon" style="background-image:'+pool.art[art]+'"></i>':on?'<i class="sprite'+icon+'" style="background-image:'+starIcons[icon]+'"></i>':'')+(starNumbers&&!done?'<span>'+n.id+'</span>':on&&starMax(n.id)>1?'<b>'+p.ranks[n.id]+'/'+starMax(n.id)+'</b>':'')+'</button>'
  }).join('')
- const effects=core?[p.lv===2?'氣血上限 +20%、碧血丹青傷害 +20%':'',p.talent==='raid'?'首領克制 +5%':p.talent?'流派抵禦 +5%':''].filter(Boolean):[]
- if(core)for(const g of talentGroups)for(const [i,t] of g.list.entries())if(talentOwner(p,g,i))effects.push(t.name)
+ const effects=selectedTalents(p,job).map(t=>t.summary||t.name)
  const branch=plan.find(x=>/^[上下]/.test(x))?.[0]
  effects.push(...Object.entries(orbitStats(p)).map(([name,num])=>name+' +'+fmt(num)))
  const detail=starSelect?orbitDetail(p,job):'<strong>屬性總覽</strong><p>已使用 '+used+' 點</p><p>'+ (effects.join('、')||'尚無常駐加成')+'</p>'
@@ -80,7 +94,12 @@ function starAction(act,k){
  const branchBefore=branchState(),key=d.hero.job+d.starMode,p=orbitData(),id=starSelect
  if(act==='star'||['mode','reset','clearBranch','close','sum','off'].includes(k))talentPreview=-1
  const g=groupForStar(id,d.hero.job)
- if(act==='stars'&&g&&/^peek[0-3]$/.test(k))talentPreview=Number(k.slice(4))
+ if(act==='stars'&&/^ref[0-9]+$/.test(k)&&$('poolName')){
+  const name=orbitProfile().references?.[Number(k.slice(3))]
+  if(name){$('poolName').value=name;$('poolName').focus()}
+  return
+ }
+ if(act==='stars'&&g&&/^peek[0-9]+$/.test(k)&&g.list[Number(k.slice(4))])talentPreview=Number(k.slice(4))
  else if(act==='star'){starPanel='';starSelect=starSelect===k?'':k}
  else if(k==='ids')starNumbers=!starNumbers
  else if(k==='fit')starFit=!starFit
@@ -93,9 +112,9 @@ function starAction(act,k){
    if(lost.length&&!confirm('洗掉'+starName(id,d.hero.job)+'也會移除失去連線的 '+lost.map(v=>starName(v,d.hero.job)).join('、')+'。共退回 '+(usedOrbit(orbitData())-usedOrbit(next))+' 點，確定洗點？'))return
   }else if(k==='down'&&r>1)p.ranks[id]=r-1
   else if(g){
-   if(!/^pool[0-3]$/.test(k))return
+   if(!/^pool[0-9]+$/.test(k))return
    const i=Number(k.slice(4))
-   if(talentOwner(p,g,i))return
+   if(!g.list[i]||talentOwner(p,g,i))return
    p.pools[id]=g.list[i].name
    p.ranks[id]=1
    talentPreview=i
@@ -109,8 +128,8 @@ function starAction(act,k){
    p.pools[id]=name
    p.ranks[id]=1
   }else if(id==='中02'){
-   if(d.hero.job==='碎夢'&&!['war','raid'].includes(k))return
-   p.talent=d.hero.job==='碎夢'?k:'pending';p.ranks[id]=1
+   if(!Object.hasOwn(orbitProfile().center.中02.options,k))return
+   p.talent=k;p.ranks[id]=1
   }else if(k==='mark'||k==='max')p.ranks[id]=Math.min(k==='mark'?r+1:3,starMax(id))
  }else{
   if(k==='reset'&&p.ids.length){if(!confirm('洗掉'+key+'全部星位？'))return;p.ranks={}}

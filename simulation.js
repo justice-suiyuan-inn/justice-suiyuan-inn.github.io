@@ -16,12 +16,12 @@ const ruinNames=['無盡·滅','無盡·寂滅']
 const ruinIndex=name=>ruinNames.indexOf(name.replace(/[・．·\s]/g,'').replace(/^無盡(寂?滅)$/,'無盡·$1'))
 const isRuin=name=>ruinIndex(name)>=0
 function ruinReady(){
- return d.hero.job==='碎夢'&&!!talentOwner(orbitData(),talentGroups[1],1)
+ return orbitHas('無盡·寂滅')
 }
 const soulNames=['影攝魂','影攝魂·遁']
 const isSoul=n=>soulNames.includes(n)
 const oldSoul=n=>['影攝魂·反照','影攝魂·虛'].includes(n)
-function soulTalent(i){return d.hero.job==='碎夢'&&!!talentOwner(orbitData(),talentGroups[1],i)}
+function soulTalent(i){return i===2?orbitHas('影攝魂·遁'):i===3&&orbitHas('影攝魂·反照')}
 function allowSoul(n,i){
  return !oldSoul(n)&&(!isSoul(n)||(n===soulNames[0]||soulTalent(2))&&!d.hero.skills.some((m,j)=>i!==j&&equipped(m)&&isSoul(m.name)))
 }
@@ -552,7 +552,7 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  if(m.name==='千刃一念'&&card&&!m.flat&&m.mode!=='圖 5 參照'&&m.rate===m.elem){
   const part=card.rates.findIndex(r=>r.p===m.rate)
   if(part>=0){
-   const heart=orbitData().talent==='raid'
+   const heart=orbitHas('千刃歸心')
    if(pve)normal*=4
    if(part===5&&!heart)normal=0
    else if(heart&&part>0)normal*=1.1
@@ -587,15 +587,19 @@ function raid(a=total()){
  return {...s,lion:a.喝彩,rows,total:sum(rows.map(r=>r.value))}
 }
 let freshSettings
-function shadowReady(){
- const p=orbitData()
- return d.hero.job==='碎夢'&&talentGroups.some(g=>g.list.includes(northPool[2])&&talentOwner(p,g,g.list.indexOf(northPool[2])))
+function shadowReady(){return orbitHas('荊軻·影絕')}
+// 換分支保留次數、詞條與自訂間隔。套用招式冷卻者隨分支更新。
+function branchMove(m,name){
+ const old=dreamForm(m.name),next=dreamForm(name)
+ const auto=m.interval&&(m.interval===old?.cd||m.name===soulNames[1]&&m.interval===4)
+ const interval=next?(auto?next.cd||0:m.interval):0
+ return {...m,...dbMove(name,m.count),interval}
 }
 function liveBranch(m){
- if(oldSoul(m.name)||m.name===soulNames[1]&&!soulTalent(2))return {...m,...move(soulNames[0],m.count),rate:150,elem:150}
- if(m.name===ruinNames[1]&&!ruinReady())return {...m,name:ruinNames[0],mode:'手填倍率',rate:276,elem:276,hits:1,flat:0,interval:m.interval===17.5?18:m.interval}
- if(m.name!=='荊軻·影絕'||shadowReady())return m
- return {...m,name:'荊軻現匕',mode:'手填倍率',rate:273.9,elem:273.9,flat:0,hits:1,interval:m.interval===7.76?5.82:m.interval}
+ if(oldSoul(m.name)||m.name===soulNames[1]&&!soulTalent(2))return branchMove(m,soulNames[0])
+ if(m.name===ruinNames[1]&&!ruinReady())return branchMove(m,ruinNames[0])
+ if(m.name==='荊軻·影絕'&&!shadowReady())return branchMove(m,'荊軻現匕')
+ return m
 }
 function selected(){return liveBranch(d.group==='攜帶技能'?d.hero.skills[d.choice]||d.duel:d.duel)}
 

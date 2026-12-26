@@ -283,7 +283,7 @@ registerSkillPack("碎夢", {
  {name:'無盡·絕',label:'首次拔刀',rate:180.25194},
  {name:'無盡·閃',label:'位移',rate:0},
  {name:'影攝魂',label:'召喚',rate:150,cd:10},
- {name:'影攝魂·遁',label:'影遁',rate:0,cd:4},
+ {name:'影攝魂·遁',label:'影遁',rate:0,cd:3.88},
  {name:'入夢之光',label:'首擊',rate:165,cd:14.55,hint:'首擊 165%，另有 5 秒持續傷害合計 346.5%，可在資料庫倍率切換，勿逐秒重複套用。'},
  {name:'流星追月',label:'本招',rate:150,cd:14.55,hint:'檔案倍率 150%。'}
 ],
