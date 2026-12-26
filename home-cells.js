@@ -97,7 +97,7 @@ function cellGrid(t){
   const lv=skill&&name?skillLevel(name):name&&x.gem?x.gem.lv:''
   const shape=(!gem&&!name||t==='特質')?'petal':'round'
   const icon=(name&&art93(t,name))||(image?'<img alt="" draggable="false" src="'+slotArt[image]+'">':'<span>'+esc([...name][0])+'</span>')
-  return '<button type="button" class="loadCell '+(name?'filled':'empty')+(skill&&i===2?' ultimate':'')+'" data-kind="'+esc(kind)+'" title="'+esc(label+kind)+'" aria-label="'+esc(label+" "+kind)+'" aria-pressed="'+(openCell[t]===i)+'" data-act="cell:'+t+':'+i+'"><i class="'+shape+'" style="--tone:'+(185+(name.codePointAt(0)||0)%96)+'">'+icon+(lv?'<b>'+lv+'</b>':'')+'</i>'+(skill&&!name?'<em>'+(!name&&i===7?'本家・潛學<br>百家':esc(kind))+'</em>':'')+(name||t==='特質'?'<small>'+esc(name||(kind==='大特質'?'大格':'一般'))+'</small>':'')+'</button>'
+  return '<button type="button" class="loadCell '+(name?'filled':'empty')+(skill&&i===2?' ultimate':'')+'" data-kind="'+esc(kind)+'" title="'+esc(label+kind)+'" aria-label="'+esc(label+" "+kind)+'" aria-pressed="'+(openCell[t]===i)+'" data-act="cell:'+t+':'+i+'"><i class="'+shape+'" style="--tone:'+(185+(name.codePointAt(0)||0)%96)+'">'+icon+(lv?'<b>'+lv+'</b>':'')+'</i>'+(skill&&!name?'<em>'+(!name&&i===7?'本家・潛學<br>百家':esc(kind))+'</em>':'')+(name||t==='特質'?'<small>'+esc(name)+'</small>':'')+'</button>'
  }
  const pos=openCell[t]
  const editor=pos>=0&&items[pos]?loadEditor93(

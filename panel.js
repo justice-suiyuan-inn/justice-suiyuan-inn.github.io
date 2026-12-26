@@ -4,7 +4,7 @@ function homeFile(name){
  if(!homeFiles.has(name)){
   const script=document.createElement('script')
   const task=new Promise((resolve,reject)=>{
-   script.src=name+'.js'+(name==='training-data'?'?v=traits134':['training-model','home-combat'].includes(name)?'?v=ember131':name==='inner-lines'?'?v=region132':name==='home-details'?'?v=elem128':name==='home-moves'?'?v=su125':name==='home-special'?'?v=su118':['home-cells','home-traits'].includes(name)?'?v=traits134':name==='home-math'?'?v=su124':name==='home-wuyun'?'?v=wy105':name==='home-stat-fields'?'?v=elem14':'')
+   script.src=name+'.js'+(name==='training-data'?'?v=traits134':['training-model','home-combat'].includes(name)?'?v=ember131':name==='inner-lines'?'?v=region132':name==='home-details'?'?v=elem128':name==='home-moves'?'?v=su125':name==='home-special'?'?v=su118':['home-cells','home-traits'].includes(name)?'?v=traits135':name==='home-math'?'?v=su124':name==='home-wuyun'?'?v=wy105':name==='home-stat-fields'?'?v=elem14':'')
    script.onload=()=>resolve()
    script.onerror=()=>{
     homeFiles.delete(name)
