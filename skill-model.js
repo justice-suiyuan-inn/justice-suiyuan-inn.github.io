@@ -41,6 +41,7 @@ for(const [k,f] of Object.entries(fileValues.source)){
 }
 const index41=x=>{
  if(!x||x.n==='普通攻擊')return null
+ if(x.n==='落花·引風遊')return lookup('素問','落花舞風輕')||x
  if(x.n==='江月·遺光')return lookup('素問','江月見重山')||x
  if(baiVersions(x.n))return lookup('百家',baiBase(x.n))||x
  if(x.n==='百裂千擊·連擊')return lookup('碎夢','百裂千擊')
@@ -353,7 +354,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
    const value=vals?vals[i]+(native.units?.[i]??native.suffix??''):'本級待核對'
    return line(key.split('／')[0],ratio&&pct?pct:value)
   })
-  return '<small>'+e(known&&native.sampleNote?native.sampleNote:label)+'</small>'+entries.join('')+native.rows.map(([key,value])=>line(key,value)).join('')+(native.previewPair&&job!==d.hero.job?line('遺光 · 武韻解鎖','技能傷害提升 7.5%'):'')
+  return '<small>'+e(known&&native.sampleNote?native.sampleNote:label)+'</small>'+entries.join('')+native.rows.map(([key,value])=>line(key,value)).join('')+(native.id===916540&&job!==d.hero.job?line('遺光 · 武韻解鎖','技能傷害提升 7.5%'):native.id===916537&&job!==d.hero.job?line('沐澤 · 武韻解鎖','對怪物有 6% 機率附加花間纏繞，持續 7 秒，觸發間隔 3 秒。'):'')
  }
  if(spec?.noLevel){
   if(!page43)return '<small>截圖只顯示名稱及圖示，數值待補。</small>'
@@ -462,10 +463,10 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const refNote=i>=0&&shadow&&carried?.name===n&&carried.mode==='圖 5 參照'&&!preview
   ?'<small class="s38warn ref103">副本沿用圖 5 參照值，未另乘刺秦 15%。切換至技能倍率試算才會套用。</small>':''
  const equipText=available<0?'':!equipped(d.hero.skills[available])?'裝配':liveBranch(d.hero.skills[available]).name===n?'已裝配':'切換'
- const branches=family.length>1?'<div class="s38foot"><b>技能分支</b>'+family.map(y=>'<button type="button" '+((skillPacks.碎夢.families.some(f=>f[1]===y.n)||gatedBase(y.n))&&!unlocked(y.n)?'class="lock46" aria-description="武韻未解鎖，僅供預覽" ':'')+'data-var38="'+e(y.n)+'" data-active47="'+(y.n===active47)+'" aria-pressed="'+(y.n===n)+'" title="'+e(y.n)+'" aria-label="'+e(y.n)+'">'+icon(y.n,y)+'</button>').join('')+'</div>':''
- return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(spec?.noLevel||page43?.branchOnly||page43?.release?'':'<b>'+lv+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(stage?'<i class="picked64 tier'+stage.index+'">'+stage.label+'</i>'+(page43?.motto?'<small>'+e(page43.motto)+'</small>':''):page43?(page43.release?'<i>預覽</i>':spec?.noLevel?'<i>固定</i>':page43.branchOnly?'':page43.study||baiCards[n]?'<i class="study51">初傳</i>':page43.grade?'<i class="ultimate50"'+(page43.grade==='絕塵'?' style="background:#934e9d;color:white"':'')+'>'+e(page43.grade)+'</i>':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(equipText?'<button data-equip="1">'+equipText+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
+ const branches=family.length>1?'<div class="s38foot"><b>技能分支</b>'+family.map(y=>'<button type="button" '+((skillPacks.碎夢.families.some(f=>f[1]===y.n)||skillPacks[job]?.nativeCards?.[y.n]?.branchOnly||gatedBase(y.n))&&!unlocked(y.n)?'class="lock46" aria-description="武韻未解鎖，僅供預覽" ':'')+'data-var38="'+e(y.n)+'" data-active47="'+(y.n===active47)+'" aria-pressed="'+(y.n===n)+'" title="'+e(y.n)+'" aria-label="'+e(y.n)+'">'+icon(y.n,y)+'</button>').join('')+'</div>':''
+ return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(spec?.noLevel||page43?.previewPair||page43?.release?'':'<b>'+lv+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(stage?'<i class="picked64 tier'+stage.index+'">'+stage.label+'</i>'+(page43?.motto?'<small>'+e(page43.motto)+'</small>':''):page43?(page43.release?'<i>預覽</i>':spec?.noLevel?'<i>固定</i>':page43.branchOnly?'':page43.study||baiCards[n]?'<i class="study51">初傳</i>':page43.grade?'<i class="ultimate50"'+(page43.grade==='絕塵'?' style="background:#934e9d;color:white"':'')+'>'+e(page43.grade)+'</i>':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(equipText?'<button data-equip="1">'+equipText+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
  '<div class="s38bar">'+(cd||cd===0?'<span>◷ '+(cd>=60?Math.floor(cd/60)+'分鐘'+(cd%60?+(cd%60).toFixed(2)+'秒':''):cd+'秒')+'</span>':'')+(spec?.desc?.split('｜')[0]??page43?.tags??tags38[n]??'').split(/[ ·]+/).filter(Boolean).map(v=>'<span>'+e(v)+'</span>').join('')+'<div>'+['簡','數'].map((v,j)=>'<button type="button" data-view38="'+j+'" aria-pressed="'+(!!j===num)+'">'+v+'</button>').join('')+'</div></div>'+
- (stage?.html||'')+refNote+(preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body'+(num?' numbers101':'')+'">'+(stage?.reference||'')+(native?.previewPair?'<small class="native67">天問限定 · 武韻分支</small>':!stage&&!spec?.noLevel&&(native||native67(x))?'<small class="native67">本家 · 2 階</small>':'')+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+ (shadow?compare65(lv):'')+(native?'':formula53(n))+end43:page43?simple43(page43):shared?simple43({intro:shared.intro}):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
+ (stage?.html||'')+refNote+(preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body'+(num?' numbers101':'')+'">'+(stage?.reference||'')+(native?.branchOnly?'<small class="native67">天問限定 · '+(unlocked(n)?'武韻已解鎖':'武韻未解鎖，僅供預覽')+'</small>':!stage&&!spec?.noLevel&&(native||native67(x))?'<small class="native67">本家 · 2 階</small>':'')+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+ (shadow?compare65(lv):'')+(native?'':formula53(n))+end43:page43?simple43(page43):shared?simple43({intro:shared.intro}):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
  (num&&(!native||native.ratio)&&(!spec?.noLevel||page43?.hasRatio)&&(!baiCards[n]||baiCards[n].damage)&&(!companionCards[n]||companionCards[n].parts.length)?'<label class="s38pct">顯示百分比數值<input type="checkbox" data-pct38 '+(percent?'checked':'')+'></label>':'')+(num?(shadow?compare65(lv):'')+(native?'':formula53(n)):'')+'</div>'
 }
 document.addEventListener('change',ev=>{
@@ -631,7 +632,7 @@ show.applyRow=b=>{
  const row=availableRows85(x,p,m.name)[b.closest('details').querySelector('select').selectedIndex]
  if(!row)return
  if(row.desc.startsWith('候選')&&!confirm(row.desc+'\n名稱與用途仍待核對。要用這一欄取代目前的攻擊與元素倍率嗎？'))return
- if(m.name==='江月·遺光'||m.name==='江月見重山')m.hits=1
+ if(['江月·遺光','江月見重山','落花·引風遊','落花舞風輕'].includes(m.name))m.hits=1
  if(m.name==='千刃一念')m.skySword=row.desc.startsWith('天門墜')
  if(m.name==='寵追萌打·絕')m.petWind=row.element==='風'
  if(m.name==='大風起')m.windParticipant=row.element==='土'
@@ -639,7 +640,7 @@ show.applyRow=b=>{
  if(m.name==='移步生塵')m.floatTick=row.desc.startsWith('浮空')
  Object.assign(m,{rate:row.p,elem:row.q,mode:'手填倍率'})
  if(p==='duel')d.manual[manualKey(m.name)]={...m}
- else if(d.group==='攜帶技能'&&selected()===m&&!d.manual[manualKey(m.name)])Object.assign(d.duel,{rate:m.rate,elem:m.elem,...(m.name==='江月·遺光'||m.name==='江月見重山'?{hits:1}:{}),...(m.name==='千刃一念'?{skySword:m.skySword}:{}),...(m.name==='寵追萌打·絕'?{petWind:m.petWind}:{}),...(m.name==='大風起'?{windParticipant:m.windParticipant}:{})})
+ else if(d.group==='攜帶技能'&&selected()===m&&!d.manual[manualKey(m.name)])Object.assign(d.duel,{rate:m.rate,elem:m.elem,...(['江月·遺光','江月見重山','落花·引風遊','落花舞風輕'].includes(m.name)?{hits:1}:{}),...(m.name==='千刃一念'?{skySword:m.skySword}:{}),...(m.name==='寵追萌打·絕'?{petWind:m.petWind}:{}),...(m.name==='大風起'?{windParticipant:m.windParticipant}:{})})
  render();save()
  if(p!=='duel'){const opt=$('moveOptions'+p.split('.')[2]);if(opt)opt.open=true}
  const box=$('db'+p.replaceAll('.',''))

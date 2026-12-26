@@ -28,9 +28,12 @@ const skillGrowth=(()=>{
   if(studySlash)z={...z,面板校正:original}
   const bai=window.showSuiyuanAtlas?.baiRecord?.(m.name)
   const native=skillPacks.素問.nativeCards?.[m.name]
-  // 遺光只有未標級的分支預覽，不能套用本體的等級基值。
+  // 未標級的落花預覽只計倍率。遺光每段及收尾共用分支曲線。
   if(native?.previewPair)return null
-  const curve=native?.curve&&m.rate===native.rate&&m.elem===m.rate?native.curve:sharedCurve(bai)
+  const matched=native?.curve&&m.elem===m.rate&&(m.rate===native.rate||native.parts?.some(([,p])=>p===m.rate))
+  if(native?.levelFrom&&!matched)return null
+  const curve=matched?native.curve:sharedCurve(bai)
+  if(native?.levelFrom)z={...z,面板校正:revised}
   if(bai&&(!curve||bai.heldRate===m.rate||!bai.parts.some(r=>r.p===m.rate&&r.q===(m.elem||0))||bai.sampleBases&&z.面板校正!==revised))return null
   const mean=(a.最小攻擊+a.最大攻擊)/2
   const attack=z.面板校正===revised?Math.floor(mean):mean
@@ -42,11 +45,13 @@ const skillGrowth=(()=>{
   const sharedBase=companion||!!bai?.parts.length
   const levelBase=lv=>curve&&z.面板校正===revised?+(curve.anchor+(lv-curve.start)*curve.step).toFixed(6):companion&&z.面板校正===revised?81.6*lv-300.62:base(lv,z)
   const value=lv=>(attack+levelBase(lv))*atkRate
-  const physical=value(level),panel=display(physical+elemental,z)
-  const next=display(value(level+1)+elemental,z)
+  // 完整遺光按八段持續傷害與一次收尾分別取整，木樁保留未取整的攻擊與元素。
+  const rounded=lv=>native?.roundedTotal&&m.rate===native.rate?native.roundedTotal(attack+elementValue+levelBase(lv)):display(value(lv)+elemental,z)
+  const physical=value(level),panel=rounded(level)
+  const next=rounded(level+1)
   return {growth:true,studySlash,level,attack,atkRate,elemRate,elementValue,element,base:levelBase(level),
    fixed:levelBase(level)*atkRate,physical,elemental,panel,next,curve,step:(curve?.step??81.6)*atkRate,
-   levelDelta:panel-display(value(53)+elemental,z),companion,sharedBase,model:z.面板校正}
+   levelDelta:panel-rounded(53),companion,sharedBase,model:z.面板校正}
  }
  function preview(x){
   return '<div>'+(x.element||'元素')+'攻擊<b>'+Number(x.elementValue.toFixed(1))+'</b></div><div>等級基值<b>'+Number(x.base.toFixed(2))+'</b></div>'
@@ -58,7 +63,7 @@ const skillGrowth=(()=>{
   if((!m||reference)&&!dreamForm(n)&&!showSuiyuanAtlas.has(d.hero.job,n)&&!ult53[n]&&!borrowed(n)&&!nativeGate(n))return reference?'<small>圖 5 參照沒有已確認倍率，沿用原表。</small>':''
   const x=estimate(total(),candidate,d.calc,lv)
   const note=reference?'<small>副本仍按圖 5 參照結算，等級估值僅供對照。</small>':''
-  if(skillPacks.素問.nativeCards?.[n]?.previewPair)return '<small>分支預覽未標等級，僅按倍率試算。</small>'
+  if(skillPacks.素問.nativeCards?.[n]?.previewPair)return '<small>技能預覽未標等級，僅按倍率試算。</small>'
   if(!x&&!m&&!candidate.flat&&!nonDamage.has(n)){
    const a=total(),rows=showSuiyuanAtlas.growthRows(n)
    if(rows.length)return '<details class="growth62"><summary>各分支成長推估 · '+lv+' → '+(lv+1)+' 級</summary><small>依候選倍率逐項推估，不自動合計或套入木樁。</small>'+

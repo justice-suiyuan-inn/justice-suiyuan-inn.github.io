@@ -260,6 +260,7 @@ for(const job of schools)craftSlots['necklace'+job]=necklaceSlot(job)
 const craftIds=Object.keys(craftSlots)
 const activeCraftIds=job=>craftIds.filter(id=>!craftSlots[id].job||craftSlots[id].job===job)
 function craftLevel63(name,h=d.hero,job=h.job){
+ name=skillPacks[job]?.nativeCards?.[name]?.levelFrom||name
  const id='necklace'+job, c=h.workshop?.[id],art=craftSlots[id]?.arts.find(v=>v.name===c?.name)
  return art?.skill&&necklaceBonus({項鍊強化:{...art,pct:1}},{name})?5+craftColors.indexOf(c.quality):0
 }

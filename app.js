@@ -227,7 +227,7 @@ document.onclick=e=>{
  if(act==='customMove'){
   const name=commonName($('customName').value.trim()),k=$('customClass').value
   const m={...blankMove(),...dbMove(name,1),customType:k,customJob:['本家','潛學'].includes(k)?d.hero.job:''}
-  if(!name||name.startsWith('@')||isSoul(name)||oldSoul(name)||isRuin(name)||isBlade(name)&&(hasOtherBlade(i)||name==='荊軻·影絕'&&!shadowReady())||category(m,d.hero.job)!==k||!permits(d.hero.skills,i,k,d.hero.job)){
+  if(!name||name.startsWith('@')||branchLocked(name)||isSoul(name)||oldSoul(name)||isRuin(name)||isBlade(name)&&(hasOtherBlade(i)||name==='荊軻·影絕'&&!shadowReady())||category(m,d.hero.job)!==k||!permits(d.hero.skills,i,k,d.hero.job)){
    $('skillError').textContent='請填寫名稱並確認技能類別與欄位相符。';return
   }
   const j=d.hero.reserve.findIndex(s=>s.name===name&&!category(s,d.hero.job))
