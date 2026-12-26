@@ -26,7 +26,8 @@ function show(){
  root.onclick=ev=>{ev.stopPropagation();if(training.action(ev))return;const b=ev.target.closest('button');if(!b)return;
  if(b.dataset.suPreview){
   previewStance=b.dataset.suPreview
-  const n=suBasic(current?.n)?skillPacks.素問.basicAttack[previewStance]:['彩翼','靈犀'].includes(current?.n)?(previewStance==='天問'?'靈犀':'彩翼'):null
+  const other=skillPacks.素問.counterparts[current?.n]
+  const n=suBasic(current?.n)?skillPacks.素問.basicAttack[previewStance]:other?linkedName(stanceAllows('素問',current.n,previewStance)?current.n:other):null
   key=n?lookup('素問',n)?.k:null
   query='';sync();return
  }
@@ -59,8 +60,10 @@ function sync(){
  $('sgroups').innerHTML=tabs()+(group==='素問'?'<div class="stance" role="group" aria-label="素問圖鑑姿態">'+['天問','素心'].map(m=>'<button type="button" data-su-preview="'+m+'" aria-pressed="'+(atlasStance()===m)+'">'+m+'</button>').join('')+'</div>':'');$('sfilter').value=filter;if($('ssearch').value!==query)$('ssearch').value=query;
  let term=commonName(query.trim()).replace(/[・．]/g,'·').toLowerCase();
  if(/^(清風·?華[筵庭]|清風垂露|華[庭筵])$/.test(term))term=linkedName('清風垂露')
+ if(/^(星落花海|星海·?天隕|天隕|916105)$/.test(term)&&(!group||group==='素問'))term=linkedName('星落花海')
  if(/^(約定(·?聚霓)?|聚霓)$/.test(term))term=linkedName('約定')
  valid=book.filter(x=>currentLinked(x.cat||x.g,x.n)&&stanceAllows(x.cat||x.g,x.n,atlasStance())&&(!group||x.g===group)&&(!filter||(filter==='可算至封頂'?x.t?.cap||x.k===912198:filter==='具名介紹'?x.n&&x.a:filter==='有名稱'?x.n&&!x.code:x.tags.includes(filter)))&&(!term||[x.n,x.g,x.k,x.a,x.b,x.hint,x.cat,...(fileValues.source[x.k]?.hero||[]).map(r=>r[0]),...(fileValues.source[x.k]?.mods||[]).map(r=>r[0]),...(x.profile||[]).slice(0,3),...(x.routes||[]).flat(),x.t?.attr,x.t?.title,x.t?.lookup,...x.tags,...(x.cat?Object.values(skillRecords[x.n]||{}):[]),...x.fields.map(f=>f[6]),...x.static.flat()].join(' ').toLowerCase().includes(term)));
+ if(['翩飛舞絛','916562','916011'].includes(term)&&atlasStance()==='天問'&&(!group||group==='素問')&&!filter)valid=[lookup('素問',term==='916011'?'翩飛':'翩飛·舞絛')]
  if(['江月遺光','916540','916040'].includes(term)&&atlasStance()==='天問'&&(!group||group==='素問')&&!filter)valid=[lookup('素問',term==='916040'?'江月見重山':'江月·遺光')]
  if(['落花引風遊','916537','916050'].includes(term)&&atlasStance()==='天問'&&(!group||group==='素問')&&!filter)valid=[lookup('素問',term==='916050'?'落花舞風輕':'落花·引風遊')]
  if(['916001','916006','916020','916065'].includes(term)&&(!group||group==='素問')&&!filter){
@@ -80,9 +83,10 @@ function sync(){
   if(branch&&valid.includes(index41(branch)))key=branch.k
  }
  const requested=byKey.get(String(key))
+ if(!key&&['舞絛','翩飛·舞絛','翩飛舞絛','916562'].includes(term))key=lookup('素問','翩飛·舞絛')?.k
  if(!key&&['遺光','江月·遺光','江月遺光','916540'].includes(term))key=lookup('素問','江月·遺光')?.k
  if(!key&&['引風遊','落花·引風遊','落花引風遊','916537'].includes(term))key=lookup('素問','落花·引風遊')?.k
- if(requested&&!baiVersions(requested.n)&&!['荊軻·影絕','江月·遺光','落花·引風遊'].includes(requested.n))key=index41(requested)?.k
+ if(requested&&!baiVersions(requested.n)&&!['荊軻·影絕','翩飛·舞絛','江月·遺光','落花·引風遊'].includes(requested.n))key=index41(requested)?.k
  if(['月輪','荊軻','荊軻現匕','剎那','入夢之光','斬滅'].includes(term)&&valid.some(x=>x.n===(term==='荊軻'?'荊軻現匕':term==='斬滅'?'一夢千一':term)))valid=valid.filter(x=>x.n===(term==='荊軻'?'荊軻現匕':term==='斬滅'?'一夢千一':term))
  valid.sort((a,b)=>score(a)-score(b)||Number(a.k)-Number(b.k));
  if(!valid.includes(index41(byKey.get(String(key)))))key=valid[0]?.k;

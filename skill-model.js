@@ -42,6 +42,7 @@ for(const [k,f] of Object.entries(fileValues.source)){
 const index41=x=>{
  if(!x||x.n==='普通攻擊')return null
  if(x.n==='落花·引風遊')return lookup('素問','落花舞風輕')||x
+ if(x.n==='翩飛·舞絛')return lookup('素問','翩飛')||x
  if(x.n==='江月·遺光')return lookup('素問','江月見重山')||x
  if(baiVersions(x.n))return lookup('百家',baiBase(x.n))||x
  if(x.n==='百裂千擊·連擊')return lookup('碎夢','百裂千擊')
@@ -355,7 +356,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
    const value=vals?vals[i]+(native.units?.[i]??native.suffix??''):'本級待核對'
    return line(key.split('／')[0],ratio&&pct?pct:value)
   })
-  return '<small>'+e(known&&native.sampleNote?native.sampleNote:label)+'</small>'+entries.join('')+native.rows.map(([key,value])=>line(key,value)).join('')+(native.id===916540&&job!==d.hero.job?line('遺光 · 武韻解鎖','技能傷害提升 7.5%'):native.id===916065&&job!==d.hero.job?line('拂花 · 武韻解鎖',native.intro[3][1]):native.id===916537&&job!==d.hero.job?line('沐澤 · 武韻解鎖','對怪物有 6% 機率附加花間纏繞，持續 7 秒，觸發間隔 3 秒。'):'')
+  return '<small>'+e(known&&native.sampleNote?native.sampleNote:label)+'</small>'+entries.join('')+native.rows.map(([key,value])=>line(key,value)).join('')+(native.id===916540&&job!==d.hero.job?line('遺光 · 武韻解鎖','技能傷害提升 7.5%'):native.id===916105&&job!==d.hero.job?line('天隕 · 武韻解鎖',skillPacks.素問.nativeCards['星海·天隕'].intro[3][1]):native.id===916065&&job!==d.hero.job?line('拂花 · 武韻解鎖',native.intro[3][1]):native.id===916537&&job!==d.hero.job?line('沐澤 · 武韻解鎖','對怪物有 6% 機率附加花間纏繞，持續 7 秒，觸發間隔 3 秒。'):'')
  }
  if(spec?.noLevel){
   if(!page43)return '<small>截圖只顯示名稱及圖示，數值待補。</small>'
@@ -615,7 +616,7 @@ show.picker=(m,p)=>{
  if(borrowed(m.name)||nativeGate(m.name))return studyControls(m,p)
  if(p.startsWith('hero.skills.')){
   const raw=path(p)
-  if(raw.name!==m.name){
+  if(raw.name!==m.name&&linkedBase(raw.name)!=='星落花海'){
    const cmd=isBlade(m.name)?'branch':isRuin(m.name)?'ruin':'soul'
    return '<small>目前暫用「'+e(m.name)+'」，原分支「'+e(raw.name)+'」的設定已保留。要修改倍率，請先固定目前分支。</small>'+
     '<button type="button" data-act="'+cmd+':'+Number(p.split('.')[2])+':0">固定使用「'+e(m.name)+'」</button>'
@@ -631,12 +632,12 @@ function availableRows85(x,pathKey,name){
 }
 show.applyRow=b=>{
  const p=b.dataset.dbapply,m=path(p)
- if(p.startsWith('hero.skills.')&&liveBranch(m)!==m)return
+ if(p.startsWith('hero.skills.')&&liveBranch(m)!==m&&linkedBase(m.name)!=='星落花海')return
  const x=lookup(d.hero.job,m.name)
  const row=availableRows85(x,p,m.name)[b.closest('details').querySelector('select').selectedIndex]
  if(!row)return
  if(row.desc.startsWith('候選')&&!confirm(row.desc+'\n名稱與用途仍待核對。要用這一欄取代目前的攻擊與元素倍率嗎？'))return
- if(['花間','靈犀','飄絮','江月·遺光','江月見重山','落花·引風遊','落花舞風輕'].includes(m.name))m.hits=1
+ if(['翩飛','翩飛·舞絛','星落花海','星海·天隕','花間','靈犀','飄絮','江月·遺光','江月見重山','落花·引風遊','落花舞風輕'].includes(m.name))m.hits=1
  if(m.name==='千刃一念')m.skySword=row.desc.startsWith('天門墜')
  if(m.name==='寵追萌打·絕')m.petWind=row.element==='風'
  if(m.name==='大風起')m.windParticipant=row.element==='土'
@@ -644,7 +645,7 @@ show.applyRow=b=>{
  if(m.name==='移步生塵')m.floatTick=row.desc.startsWith('浮空')
  Object.assign(m,{rate:row.p,elem:row.q,mode:'手填倍率'})
  if(p==='duel')d.manual[manualKey(m.name)]={...m}
- else if(d.group==='攜帶技能'&&selected()===m&&!d.manual[manualKey(m.name)])Object.assign(d.duel,{rate:m.rate,elem:m.elem,...(['花間','靈犀','飄絮','江月·遺光','江月見重山','落花·引風遊','落花舞風輕'].includes(m.name)?{hits:1}:{}),...(m.name==='千刃一念'?{skySword:m.skySword}:{}),...(m.name==='寵追萌打·絕'?{petWind:m.petWind}:{}),...(m.name==='大風起'?{windParticipant:m.windParticipant}:{})})
+ else if(d.group==='攜帶技能'&&selected()===m&&!d.manual[manualKey(m.name)])Object.assign(d.duel,{rate:m.rate,elem:m.elem,...(['翩飛','翩飛·舞絛','星落花海','星海·天隕','花間','靈犀','飄絮','江月·遺光','江月見重山','落花·引風遊','落花舞風輕'].includes(m.name)?{hits:1}:{}),...(m.name==='千刃一念'?{skySword:m.skySword}:{}),...(m.name==='寵追萌打·絕'?{petWind:m.petWind}:{}),...(m.name==='大風起'?{windParticipant:m.windParticipant}:{})})
  render();save()
  if(p.startsWith('hero.procs.')){
   const settings=$('specialOptions'+specialIndex)

@@ -32,15 +32,16 @@ function soulTalent(i){return i===2?orbitHas('影攝魂·遁'):i===3&&orbitHas('
 function allowSoul(n,i){
  return !oldSoul(n)&&(!isSoul(n)||(n===soulNames[0]||soulTalent(2))&&!d.hero.skills.some((m,j)=>i!==j&&equipped(m)&&isSoul(m.name)))
 }
-// 本家清風與約定隨當前武韻改名，原配置保留同一招的等級、次數與詞條。
+// 本家清風、星海與約定隨當前武韻改名，原配置保留同一招的等級、次數與詞條。
 function isQingfeng(n){return n==='清風垂露'||n==='清風·華筵'}
 function linkedBase(n){
+ if(n==='星落花海'||n==='星海·天隕')return '星落花海'
  return isQingfeng(n)?'清風垂露':n==='約定'||n==='約定·聚霓'?'約定':''
 }
 function linkedName(n){
  const base=linkedBase(n)
  if(!base)return n
- const talent=base==='約定'?'約定·聚霓':'清風·華筵'
+ const talent=base==='星落花海'?'星海·天隕':base==='約定'?'約定·聚霓':'清風·華筵'
  return d?.hero.job==='素問'&&orbitHas(talent)?talent:base
 }
 function currentLinked(job,n){
@@ -115,12 +116,22 @@ function arrangeSkills(x){
   h.skillLevels['lv:素問:江月見重山']??=h.skillLevels['lv:素問:江月·遺光']
   delete h.skillLevels['lv:素問:江月·遺光']
  }
- for(const branch of ['清風·華筵','約定·聚霓']){
+ if(h.skillLevels['lv:素問:翩飛·舞絛']){
+  h.skillLevels['lv:素問:翩飛']??=h.skillLevels['lv:素問:翩飛·舞絛']
+  delete h.skillLevels['lv:素問:翩飛·舞絛']
+ }
+ for(const branch of ['清風·華筵','約定·聚霓','星海·天隕']){
  const oldKey='lv:素問:'+branch,baseKey='lv:素問:'+linkedBase(branch)
  if(h.skillLevels[oldKey]){
   if(!h.skillLevels[baseKey]||h.job==='素問'&&old.some(m=>m.name===branch&&equipped(m)))h.skillLevels[baseKey]=h.skillLevels[oldKey]
   delete h.skillLevels[oldKey]
  }
+ }
+ for(const [sky,heal] of [['翩飛','扶風'],['星落花海','約定']]){
+  const owner='lv:素問:'+(sky==='翩飛'?sky:heal),alt='lv:素問:'+(sky==='翩飛'?heal:sky)
+  if(!h.skillLevels[alt])continue
+  if(!h.skillLevels[owner]||h.job==='素問'&&alt==='lv:素問:'+(h.suMode==='素心'?heal:sky))h.skillLevels[owner]=h.skillLevels[alt]
+  delete h.skillLevels[alt]
  }
  if(!h.skillLevels['lv:meta:base63']){
   for(const k of Object.keys(h.skillLevels)){
@@ -151,7 +162,7 @@ function arrangeSkills(x){
  }
  // 只補舊名錄留下的空白倍率，保留手動設定及參照傷害。
  if(h.job==='素問')for(const m of [...old,...h.reserve,x.duel]){
-  if(['花間','靈犀','驚羽','江月見重山','江月·遺光','落花舞風輕','落花·引風遊'].includes(m?.name)&&!m.rate&&!m.elem&&!m.flat&&!m.ref&&m.hits===1&&!x.manual?.['m:'+m.name]&&m.mode!=='圖 5 參照')
+  if(['翩飛','翩飛·舞絛','星落花海','星海·天隕','花間','靈犀','驚羽','江月見重山','江月·遺光','落花舞風輕','落花·引風遊'].includes(m?.name)&&!m.rate&&!m.elem&&!m.flat&&!m.ref&&m.hits===1&&!x.manual?.['m:'+m.name]&&m.mode!=='圖 5 參照')
    m.rate=m.elem=skillPacks.素問.nativeCards[m.name].rate
  }
  for(const m of [...old,...h.reserve,x.duel])if(m&&ult53[m.name]&&m.rate===100&&m.elem===100&&!m.flat&&!m.ref&&m.hits===1&&!x.manual?.['m:'+m.name])Object.assign(m,ultParams(m.name))
@@ -183,7 +194,7 @@ function arrangeSkills(x){
    if(['花間','初綻','落霞','江月見重山','江月·遺光','落花舞風輕','落花·引風遊'].includes(m.name)){h.reserve.push({...m,stanceSlot:i});old[i]=blankMove()}
    return
   }
-  const matches=v=>equipped(v)&&((linkedBase(v.name)||v.name)===next||next==='星落花海'&&v.name==='星海·天隕')
+  const matches=v=>equipped(v)&&((linkedBase(v.name)||v.name)===next||next==='翩飛'&&v.name==='翩飛·舞絛')
   if(old.some(matches))return
   const saved=h.reserve.findIndex(matches),rate=skillPacks.素問.nativeCards[next]?.rate||0
   h.reserve.push(m)
@@ -447,7 +458,11 @@ const bladeFit={slope:2.739,offset:4024}
 const isDagger=n=>n==='荊軻現匕'||n==='荊軻現匕·連擊'
 const daggerStep=52591-52367
 function skillFamily(n){
- if(d.hero.job==='素問'&&n==='靈犀')return '彩翼'
+ if(d.hero.job==='素問'){
+  if(n==='靈犀')return '彩翼'
+  if(n==='扶風')return '翩飛'
+  if(linkedBase(n)==='星落花海')return '約定'
+ }
  if(d.hero.job==='素問'&&suBasic(n))return '飄絮'
  const parent=skillPacks[d.hero.job]?.nativeCards?.[n]?.levelFrom
  if(parent)return parent
@@ -750,7 +765,7 @@ function shadowReady(){return orbitHas('荊軻·影絕')}
 function branchMove(m,name){
  const old=dreamForm(m.name),next=dreamForm(name)
  const auto=m.interval&&(m.interval===old?.cd||m.name===soulNames[1]&&m.interval===4)
- const interval=['江月見重山','落花舞風輕'].includes(talentBase(name))?m.interval:next?(auto?next.cd||0:m.interval):0
+ const interval=['翩飛','江月見重山','落花舞風輕'].includes(talentBase(name))?m.interval:next?(auto?next.cd||0:m.interval):0
  return {...m,...dbMove(name,m.count),interval}
 }
 function liveBranch(m){

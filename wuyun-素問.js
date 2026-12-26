@@ -54,12 +54,12 @@ function apply(a,p){a.素問天賦=selectedTalents(p,'素問').map(t=>t.key)}
 function northFactor(a,m,pve,single=true,z=d.calc){
  const keys=a.素問天賦||[],n=m.name
  if(n==='江月·遺光'&&keys.includes(n)&&m.mode!=='圖 5 參照')return pve?1.375:1.075
- if(n==='翩飛·舞絛'&&keys.includes(n)&&pve)return 2.5
+ if(n==='翩飛·舞絛'&&keys.includes(n)&&pve&&m.mode!=='圖 5 參照')return 2.5
  if(n==='靈犀'&&keys.includes(north[1].name)&&!m.flat&&m.mode!=='圖 5 參照'&&m.elem===m.rate){
   const card=skillPacks.素問.nativeCards.靈犀,tick=card.parts[2][1]
   if(m.rate===card.rate||m.rate===tick)return 1+Math.max(0,Math.floor(Number(z.靈犀隕星)||0))*(pve?.27:.135)*tick/m.rate
  }
- if(side[0].targets.includes(n)&&keys.includes(side[0].name))return z.星海命中==='本體與完整隕星雨'?2.8:z.星海命中==='僅完整隕星雨'?1.2:1.6
+ if(side[0].targets.includes(n)&&keys.includes(side[0].name)&&m.mode!=='圖 5 參照')return z.星海命中==='本體與完整隕星雨'?2.8:z.星海命中==='僅完整隕星雨'?1.2:1.6
  if(side[1].targets.includes(n)&&keys.includes(side[1].name)&&z.約定計算==='連線'&&!m.flat&&m.mode!=='圖 5 參照')return 2
  return 1
 }

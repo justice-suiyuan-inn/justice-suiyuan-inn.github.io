@@ -2,7 +2,7 @@
 registerSkillPack("素問", {
   catalogue: {
     "飄絮": "介紹",
-    "翩飛": "名錄",
+    "翩飛": "介紹",
     "江月見重山": "介紹",
     "雪靈狐": "名錄",
     "花間": "介紹",
@@ -18,14 +18,14 @@ registerSkillPack("素問", {
     "風搖箏": "介紹",
     "江月·遺光": "介紹",
     "化羽·靈護": "名錄",
-    "翩飛·舞絛": "名錄",
+    "翩飛·舞絛": "介紹",
     "清風·華筵": "介紹",
     "約定·聚霓": "介紹",
-    "星海·天隕": "名錄",
+    "星海·天隕": "介紹",
     "靈犀": "介紹",
     "落花舞風輕": "介紹",
     "落花·引風遊": "介紹",
-    "星落花海": "名錄",
+    "星落花海": "介紹",
     "驚羽": "介紹",
     "山盟": "介紹"
   },
@@ -74,12 +74,11 @@ registerSkillPack("素問", {
     "916070":["素問",[["比例1",1,365.715]],[],1]
   },
   study: "清風垂露",
-  nativeOnly: ["花間","靈犀","彩翼","飄絮","點絳","驚羽","江月見重山","江月·遺光","落花舞風輕","落花·引風遊"],
+  nativeOnly: ["翩飛","翩飛·舞絛","星落花海","星海·天隕","花間","靈犀","彩翼","飄絮","點絳","驚羽","江月見重山","江月·遺光","落花舞風輕","落花·引風遊"],
   families: [
     ["江月見重山","江月·遺光"],
     ["化羽","化羽·靈護"],
     ["翩飛","翩飛·舞絛"],
-    ["星落花海","星海·天隕"],
     ["落花舞風輕","落花·引風遊"]
   ],
   guides: {
@@ -115,17 +114,57 @@ registerSkillPack("素問", {
  const afterglow={start:61,anchor:5.1,step:40.8}
  const glowHits=value=>[tick,finish].map(p=>Math.max(0,Math.ceil(value*p/100-1e-9)))
  const flower={previewPair:true,cd:17.46,motto:'棹歌回，衣露滿身花氣',element:'風',suffix:' 內功風傷害',tale:'素問執花而舞，搖漾之間，撥散見春。'}
- // 花間、靈犀、飄絮共 14 個讀值換算到 54 級後，向上取整區間交集約為 (44755.14534,44755.17367]。
- const sky=pack.skyCurve={start:54,anchor:4394.16,step:81.6}
+ // 花間、靈犀、飄絮、翩飛、舞絛、星海共 22 個讀值換算到 54 級後，向上取整區間交集約為 (44755.14534,44755.15720]。
+ const sky=pack.skyCurve={start:54,anchor:4394.15,step:81.6}
  const skyBase=pack.skyBase=lv=>26210+14151+sky.anchor+(lv-sky.start)*sky.step
- const skyFormula='天問截圖內功攻擊 26210、元素攻擊 14151，未單列風攻擊。依三招反推 54 級有效總基值約 44755.16。各段以（均攻取整 ＋ 風攻擊 ＋ 4394.16 ＋ 81.6 ×（等級 − 54））乘以倍率，分別向上取整。4394.16 含未拆分的面板差額，其他配裝與等級為推估。'
+ const skyFormula='天問截圖內功攻擊 26210、元素攻擊 14151，未單列風攻擊。依六招反推 54 級有效總基值約 44755.15。各段以（均攻取整 ＋ 風攻擊 ＋ 4394.15 ＋ 81.6 ×（等級 − 54））乘以倍率，分別向上取整。4394.15 含未拆分的面板差額，其他配裝與等級為推估。'
  function skyParts(first,tick,count,title,a,b){
   const rate=+(first+tick*count).toFixed(6)
   const hits=v=>[first,tick].map(p=>Math.max(0,Math.ceil(v*p/100-1e-9)))
   return {element:'風',rate,curve:sky,parts:[[title,rate],[a,first],[b,tick]],totalLabel:title,
    project:lv=>hits(skyBase(lv)),roundedTotal:v=>{const [start,dot]=hits(v);return start+count*dot}}
  }
+ const flightTale='素問棲於幽谷，其身若蛺蝶，形似輕雲。遠眺雖見其素衣飄然，近尋則杳無仙蹤，唯留花香縷縷，此式謂之「翩飛」。'
+ const flightStance=['天問','天問姿態可用，切換至素心時改為扶風。']
+ const flight=skyParts(31.42,25.136,6,'落地＋6 隻蝴蝶全中','僅落地','單隻蝴蝶')
+ const flightCounts=new Map([[flight.rate,6]])
+ for(let i=1;i<6;i++){
+  const rate=+(31.42+i*25.136).toFixed(3)
+  flight.parts.push(['落地＋'+i+' 隻蝴蝶',rate])
+  flightCounts.set(rate,i)
+ }
+ const starTick=50.272,starParts=[1,6,7].map(i=>[i===1?'單次持續傷害（每 0.8 秒）':i+' 次命中（情境）',+(i*starTick).toFixed(3)])
  const cards=pack.nativeCards={
+  翩飛:{
+   ...flight,id:916011,refLevel:54,shot:'1473～1475',cd:8.73,motto:'翩如蘭苕翠，婉如游龍舉',tags:'單體 位移',
+   intro:['向前旋舞一段距離，落地時擊退周圍敵人並造成傷害。同時生成六隻蝴蝶，打擊並擊退附近敵人。',['粉蝶','命中後獲得一隻粉蝶。'],flightStance],tale:flightTale,
+   sampleNote:'天問截圖 · 翩飛',samples:[['落地傷害',14063,14088],['每隻蝴蝶傷害',11250,11271]],
+   ratio:[null,'25% 傷害倍率'],suffix:' 內功風傷害',rows:[['蝴蝶數量','6 隻']],
+   ranks:[['逐風','技能造成傷害提升','10%'],['輕雲','技能結束後移速提升 30%，持續 3 秒。']],
+   roundedSelection:(v,p)=>flightCounts.has(p)?Math.ceil(v*.3142-1e-9)+flightCounts.get(p)*Math.ceil(v*.25136-1e-9):null,
+   calcHint:'預設落地與六隻蝴蝶全中。可依同一目標的實際命中數切換，組合倍率每次段數填 1。',
+   formula:'二階落地 31.42%，單隻蝴蝶 25.136%，六隻全中含落地為 182.236%。各自向上取整再加總。遊戲切換百分比後落地欄仍顯示傷害值。'+skyFormula
+  },
+  '翩飛·舞絛':{
+   id:916562,refLevel:54,shot:'1476、1477、1479、1480',branchOnly:true,levelFrom:'翩飛',cd:14.55,motto:'彩絛御風，流光迴旋',tags:'群體',
+   intro:['小狐狸隨絲帶飛出，化為彈彈球，對目標位置造成多段打擊。',['飛花','每段有機率對目標附加花間纏繞，僅造成傷害，對怪物額外造成旋轉。觸發間隔 2 秒。'],['粉蝶','每段命中可獲得一隻粉色蝴蝶。'],flightStance],tale:flightTale,
+   sampleNote:'天問截圖 · 舞絛 1 級',samples:[['總傷害',283958,284475]],ratio:'634% 傷害倍率',suffix:' 內功風傷害',
+   rows:[['對非建築怪物傷害增加','150%']],ranks:[],rate:634.468275,parts:[['五段總傷害',634.468275]],element:'風',curve:sky,
+   project:lv=>[Math.ceil(skyBase(lv)*6.34468275-1e-9)],
+   calcHint:'五段已合計，每次段數填 1。副本木樁視為非建築怪物，套用一次 150% 額外傷害。花間纏繞的機率傷害未計。',
+   formula:'原始五段係數各為 126.893655%，合計 634.468275%，總和向上取整。與翩飛共用等級，需解鎖舞絛。非建築怪物的加成另計一次。'+skyFormula
+  },
+  星落花海:{
+   id:916105,refLevel:54,shot:'1486～1488',cd:17.46,motto:'執子之手，與子偕老',tags:'持續',
+   intro:['引導流星雨，持續 5 秒對周圍敵人造成傷害，每 0.8 秒一次。',['粉蝶','施放後獲得兩隻粉色蝴蝶。'],['天問','天問姿態可用，切換至素心時改為約定。']],
+   tale:'素問閒夜望天，見星軌連綿，遂點星為雨，奔墜人間。然一星落，而花海盈。灼灼如日，至明乃息。',
+   sampleNote:'天問 · 沿用天隕截圖的原技能數值',samples:[['持續傷害／0.8 秒',22500,22541]],ratio:'50% 傷害倍率 / 0.8 秒',suffix:' 內功風傷害 / 0.8 秒',
+   rows:[['持續時間','5 秒']],ranks:[['逐風','技能造成傷害提升','10%'],['落雨','對範圍內隨機怪物目標造成額外傷害','20%']],
+   rate:starTick,parts:starParts,element:'風',curve:sky,project:lv=>[Math.ceil(skyBase(lv)*starTick/100-1e-9)],
+   roundedSelection:(v,p)=>Math.round(p/starTick)*Math.ceil(v*starTick/100-1e-9),
+   calcHint:'預設單次傷害。持續 5 秒，每 0.8 秒一次，起手是否立即命中待確認，可選 6 或 7 次命中。組合倍率每次段數填 1。落雨的隨機額外傷害未計。',
+   formula:'二階每次 0.16 × 3.142 ＝ 50.272%。每次取整後乘以命中次數。天隕 1 級截圖顯示原技能傷害，武韻加成另計。'+skyFormula
+  },
   花間:{
    ...skyParts(471.3,56.556,5,'抽打＋5 次纏繞（推估）','絲帶抽打','單次纏繞'),
    id:916020,shot:'1468～1471',refLevel:53,cd:13.58,motto:'飛蓋相追，貪向花間醉玉卮',tags:'單體 強控 重創',
@@ -261,6 +300,10 @@ registerSkillPack("素問", {
  const base=cards.清風垂露
  cards['清風·華筵']={...base,sampleNote:'素心 · 華筵 1 級截圖',intro:[...base.intro.slice(0,-1),['華筵 1 級','施放後，隊友增加 80 ＋ 自身攻擊的 10%（上限 700），以及 40 ＋ 自身元素攻擊的 10%（上限 450）。未點此武韻時為清風垂露。']]}
  cards['約定·聚霓']={...cards.約定,range:'30 距離內的隊友',shape:'circle46',sampleNote:'素心 · 聚霓 1 級截圖',intro:[...cards.約定.intro.slice(0,-1),['聚霓 1 級','作用範圍擴大 10%，連線傷害提高 100%。約定期間獲得 5% ＋ 1500 點首領抵禦。']]}
+ const star=cards.星落花海
+ cards['星海·天隕']={...star,sampleNote:'天問截圖 · 天隕 1 級，武韻加成另計',
+  intro:[...star.intro,['天隕 1 級','技能傷害提高 60%，額外引導隕星雨造成原技能 120% 的傷害。自身首領克制提高 3% ＋ 1500 點，持續 15 秒。']],
+  calcHint:star.calcHint+'公式設定可切換本體、隕星雨或兩者同時計入。'}
  const notes=pack.skillNotes,profiles={}
  for(const [name,c] of Object.entries(cards)){
   const stat=c.fixedCompare?c.rows.map(r=>r.join(" ")).join("、")+"（均不變）":c.samples.map(([k,a,b])=>k+' '+a+' → '+b+'（+'+(b-a)+'）').join('、')

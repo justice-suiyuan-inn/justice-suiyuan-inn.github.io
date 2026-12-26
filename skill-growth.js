@@ -46,7 +46,14 @@ const skillGrowth=(()=>{
   const levelBase=lv=>curve&&z.面板校正===revised?+(curve.anchor+(lv-curve.start)*curve.step).toFixed(6):companion&&z.面板校正===revised?81.6*lv-300.62:base(lv,z)
   const value=lv=>(attack+levelBase(lv))*atkRate
   // 天問連擊與持續傷害依遊戲欄位分段取整，木樁保留未取整的攻擊與元素。
-  const rounded=lv=>native?.roundedTotal&&m.rate===native.rate?native.roundedTotal(attack+elementValue+levelBase(lv)):display(value(lv)+elemental,z)
+  const rounded=lv=>{
+   const v=attack+elementValue+levelBase(lv)
+   if(matched&&native.roundedSelection){
+    const result=native.roundedSelection(v,m.rate)
+    if(result!=null)return Math.max(0,result)
+   }
+   return native?.roundedTotal&&m.rate===native.rate?native.roundedTotal(v):display(value(lv)+elemental,z)
+  }
   const physical=value(level),panel=rounded(level)
   const next=rounded(level+1)
   return {growth:true,studySlash,level,attack,atkRate,elemRate,elementValue,element,base:levelBase(level),
