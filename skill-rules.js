@@ -84,9 +84,11 @@ for(const [root,items] of baiFamilies){
 const baiVersions=n=>Object.hasOwn(skillCatalogue.百家,n)?baiFamilies.get(n.split('·')[0]):undefined
 const baiBase=n=>baiVersions(n)?.[0]||n
 function talentBase(n){
- const family=wuyunJobs.get('鐵衣')?.branchBase
- if(n==='化羽'||n==='化羽·靈護')return '化羽'
- return family?.[n]||(family&&Object.values(family).includes(n)?n:undefined)
+ for(const job of ['素問','鐵衣']){
+  const family=wuyunJobs.get(job)?.branchBase
+  if(family?.[n])return family[n]
+  if(family&&Object.values(family).includes(n))return n
+ }
 }
 const samePick=(a,b)=>talentBase(a)?talentBase(a)===talentBase(b):baiBase(commonName(a))===baiBase(commonName(b))
 function occupiedElsewhere(list,i,n){
