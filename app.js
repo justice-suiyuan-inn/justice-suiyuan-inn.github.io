@@ -11,14 +11,18 @@ function refresh(){
 }
 function ensureDuel(){
  if(studyOwners.has(d.duel.name)&&borrowed(d.duel.name)!==(d.duel.studyMode==='潛學'))d.duel=dbMove(d.duel.name,0,true)
+ if(!stanceAllows('素問',d.duel.name)&&(d.group==='素問'||d.hero.job==='素問')){
+  const next=skillPacks.素問.counterparts[d.duel.name]||skillPools('素問').本家[0]
+  d.duel={...dbMove(next,0,true),...d.manual[manualKey(next)]}
+ }
  if(!classAllowed(d.duel.name,d.hero.job)){
   const group=d.group==='攜帶技能'?d.hero.job:d.group
-  d.duel=dbMove(split(book[group]||book[d.hero.job]).find(n=>classAllowed(n,d.hero.job)),0,true)
+  d.duel=dbMove(split(book[group]||book[d.hero.job]).find(n=>classAllowed(n,d.hero.job)&&stanceAllows(group,n)),0,true)
  }
  if(d.group!=='攜帶技能')d.duel=liveBranch(d.duel)
  if(d.group==='攜帶技能'&&!d.hero.skills[d.choice]?.name.trim()){
   d.choice=Math.max(0,d.hero.skills.findIndex(equipped))
-  if(!d.hero.skills.some(equipped)){d.group=d.hero.job;d.duel=move(split(book[d.hero.job])[0])}
+  if(!d.hero.skills.some(equipped)){d.group=d.hero.job;d.duel=move(split(book[d.hero.job]).find(n=>stanceAllows(d.hero.job,n)))}
  }
  let n=selected().name
  if(d.duel.name!==n){let s=selected();d.duel={...move(n),...(borrowed(n)?studyDefaults(n):nativeGate(n)?gateDefaults():{}),...(dreamForm(n)?dreamParams(dreamForm(n),true):{}),...(dreamForm(n)?.monster?dreamParams(dreamForm(n),true):s.mode==='手填倍率'?{rate:s.rate,flat:s.flat,elem:s.elem,hits:s.hits}:{}),...(d.manual[manualKey(n)]||{}),name:n}}
@@ -49,7 +53,7 @@ function render(preserve=true){
 }
 
 function chooseTab(i){if(i!==tab)return visit(i);render(false);scrollTo(0,0)}
-function resetChoice(){d.choice=Math.max(0,d.hero.skills.findIndex(equipped));d.group=d.hero.skills.some(equipped)?'攜帶技能':d.hero.job;if(!d.hero.skills.some(equipped))d.duel=move(split(book[d.hero.job])[0]);ensureDuel()}
+function resetChoice(){d.choice=Math.max(0,d.hero.skills.findIndex(equipped));d.group=d.hero.skills.some(equipped)?'攜帶技能':d.hero.job;if(!d.hero.skills.some(equipped))d.duel=move(split(book[d.hero.job]).find(n=>stanceAllows(d.hero.job,n)));ensureDuel()}
 function update(e){
  let el=e.target,p=el.dataset.path
  if(el.matches('.all63 input'))return setAllLevels(el,e)
@@ -101,7 +105,7 @@ function update(e){
  if(p==='hero.job'){specialIndex=-1;talentPreview=-1;arrangeSkills(d);openCell.技能=-1;starSelect=starPanel='';d.hero.stats={...baseFor(value)}}
  if(p==='group'){
  d.choice=0
- if(value!=='攜帶技能'){let n=split(book[value])[0];d.duel={...dbMove(n,0,true),...d.manual[manualKey(n)]}}
+ if(value!=='攜帶技能'){let n=split(book[value]).find(n=>stanceAllows(value,n));d.duel={...dbMove(n,0,true),...d.manual[manualKey(n)]}}
  }
  if(p==='duel.name')d.duel={...dbMove(value,0,true),...d.manual[manualKey(value)]}
  if(p.startsWith('duel.')&&p!=='duel.name')d.manual[manualKey(d.duel.name)]={...d.duel}
@@ -193,6 +197,8 @@ document.onclick=e=>{
  if(act==='view')return switchHomeView(k)
  if(act==='suMode'&&d.hero.job==='素問'&&['天問','素心'].includes(k)){
   d.hero.suMode=k;d.hero.stats={...baseFor('素問')}
+  specialIndex=-1
+  arrangeSkills(d)
  }
  if(act==='stance'&&d.hero.job==='鐵衣'&&['御','破'].includes(k)){
   d.hero.stance=k;d.hero.stats={...baseFor('鐵衣',k)}
@@ -230,7 +236,7 @@ document.onclick=e=>{
  }
  if(act==='template'||act==='class'){
  if(!confirm('取代目前攜帶技能與次數？'))return
- openCell.技能=-1;d.hero.procs=[];d.hero.skills=act==='template'?template():split(book[d.hero.job]).slice(0,5).map(n=>({...timing,mods:[],...dbMove(n,1)}));arrangeSkills(d);resetChoice()
+ openCell.技能=-1;d.hero.procs=[];d.hero.skills=act==='template'?template():split(book[d.hero.job]).filter(n=>stanceAllows(d.hero.job,n)).slice(0,5).map(n=>({...timing,mods:[],...dbMove(n,1)}));arrangeSkills(d);resetChoice()
  }
  if(act==='equip'){
  if(d.replace==='額外加入')return alert('請先在上方指定要替換的首頁內功格。')

@@ -16,13 +16,15 @@ function loadFormulaRows(id){
 }
 function createSkillPage({data,e,cls,$,catalogueRows,index41,book,choice,filt,btn,byKey,skillRecords,n,lookup,title,rowNote,display,card38,tag,native67,profileHTML,sources,skillNumbers,tier67,table,note,mono,shots,extraGroups,kpis,sign,row67,label,Fval,unlocked,slotFor}){
 let group=null,filter='技能名錄',query='',key=null,valid=[],current,md=+data.tests[0][1],pd=+data.tests[0][2];
-let atlasMode38=false
+let atlasMode38=false,previewStance=null
+const atlasStance=()=>previewStance||(d.hero.job==='素問'?d.hero.suMode:'素心')
 const tabs=()=>['',...data.classes].map(g=>'<button data-sgroup="'+e(g)+'" class="'+(g===group?'active':'')+'">'+e(cls(g)||'全部流派')+'</button>').join('');
 function show(){
  if(group===null)group=d.hero.job;
  $('page').innerHTML='<div id="sy23"><section><div class="sintro"><h2>技能圖鑑</h2><small>11 流派　·　'+new Set(catalogueRows.map(index41)).size+' 筆具名招式　·　'+book.filter(x=>!x.guide).length+' 個候選編號</small></div><div id="sgroups" class="sbar">'+tabs()+'</div><div class="scontrol"><input id="ssearch" aria-label="跨流派搜尋" type="search" value="'+e(query)+'" placeholder="跨流派搜尋招式、編號、屬性或效果"><select id="sfilter" aria-label="效果類型">'+choice('','全部效果',!filter)+filt.map(f=>choice(f,f,f===filter)).join('')+'</select><button data-sgroup="">重設</button></div><div class="sbar squick"><button data-named="all">全部具名招式</button><button data-file-filter="已對照檔案">有檔案數值的招式</button><button data-file-filter="檔案數值">逐筆查編號</button><button data-named="hero">我的流派 · '+e(d.hero.job)+'</button><small>快速查看</small>'+btn('caps','全部封頂式',true)+btn(917853,'龍吟 · 攻擊')+btn(912198,'鐵衣 · 固定點數')+btn(911060,'荊軻 · 53 → 54')+btn(918200,'九靈 · 破夢')+btn(919090,'鴻音 · 鹿鳴')+'</div><div class="smobile"><select aria-label="招式清單" id="spick"></select></div><div id="smsg" class="sheadnote"></div></section><div class="sgrid"><aside><div class="srow"><strong>招式目錄</strong><small id="scount"></small></div><div id="slist"></div></aside><div id="sdetail"></div></div><details><summary>資料來源與數值讀法</summary><p>技能數值取自 .117、.135 與保存的解析結果。候選名稱依音效、舊站數字或公告特徵推測。原站的截圖可能與更新後數值不同。攻略摘要供辨識招式，跨版本或外服數值不會套入台服公式。</p><p>等級用於查表，階數取自 GetSkillOrder。三階表示 0、1、2 階，各分支可能共用其他編號的階數。比例欄從 1.6% 變成 1.7% 時，差值是 0.1 個百分點。第 1 級沒有前一級對照。封頂是單項公式停止增加的位置，實際可學等級另受伺服器及技能資料表限制。</p><p>候選數值包含主招、子招與變體。分類不明項目可能是非玩家技能。查表缺值不等於零。百分比、點數、進階欄、召喚物與不同分支均不直接相加。本圖鑑不會更動角色面板、原有木樁或技能配置。</p></details></div>';
  const root=$('sy23');
  root.onclick=ev=>{ev.stopPropagation();if(training.action(ev))return;const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.suPreview){previewStance=b.dataset.suPreview;key=null;query='';sync();return}
  if(b.dataset.fileFilter){group=query='';filter=b.dataset.fileFilter;key=null;sync();return}
  if(b.dataset.named){group=b.dataset.named==='hero'?d.hero.job:'';filter='技能名錄';query='';key=null;sync();return}
  if(b.dataset.related){const x=byKey.get(b.dataset.related);if(x){group=x.g;key=x.k;filter='技能名錄';query='';sync();$('sdetail').scrollIntoView({block:'start'})}return}
@@ -49,9 +51,9 @@ function show(){
  sync()
 }
 function sync(){
- $('sgroups').innerHTML=tabs();$('sfilter').value=filter;if($('ssearch').value!==query)$('ssearch').value=query;
+ $('sgroups').innerHTML=tabs()+(group==='素問'?'<div class="stance" role="group" aria-label="素問圖鑑姿態">'+['天問','素心'].map(m=>'<button type="button" data-su-preview="'+m+'" aria-pressed="'+(atlasStance()===m)+'">'+m+'</button>').join('')+'</div>':'');$('sfilter').value=filter;if($('ssearch').value!==query)$('ssearch').value=query;
  let term=commonName(query.trim()).replace(/[・．]/g,'·').toLowerCase();
- valid=book.filter(x=>(!group||x.g===group)&&(!filter||(filter==='可算至封頂'?x.t?.cap||x.k===912198:filter==='具名介紹'?x.n&&x.a:filter==='有名稱'?x.n&&!x.code:x.tags.includes(filter)))&&(!term||[x.n,x.g,x.k,x.a,x.b,x.hint,x.cat,...(fileValues.source[x.k]?.hero||[]).map(r=>r[0]),...(fileValues.source[x.k]?.mods||[]).map(r=>r[0]),...(x.profile||[]).slice(0,3),...(x.routes||[]).flat(),x.t?.attr,x.t?.title,x.t?.lookup,...x.tags,...(x.cat?Object.values(skillRecords[x.n]||{}):[]),...x.fields.map(f=>f[6]),...x.static.flat()].join(' ').toLowerCase().includes(term)));
+ valid=book.filter(x=>stanceAllows(x.cat||x.g,x.n,atlasStance())&&(!group||x.g===group)&&(!filter||(filter==='可算至封頂'?x.t?.cap||x.k===912198:filter==='具名介紹'?x.n&&x.a:filter==='有名稱'?x.n&&!x.code:x.tags.includes(filter)))&&(!term||[x.n,x.g,x.k,x.a,x.b,x.hint,x.cat,...(fileValues.source[x.k]?.hero||[]).map(r=>r[0]),...(fileValues.source[x.k]?.mods||[]).map(r=>r[0]),...(x.profile||[]).slice(0,3),...(x.routes||[]).flat(),x.t?.attr,x.t?.title,x.t?.lookup,...x.tags,...(x.cat?Object.values(skillRecords[x.n]||{}):[]),...x.fields.map(f=>f[6]),...x.static.flat()].join(' ').toLowerCase().includes(term)));
  const score=x=>term&&x.n===term?-1:x.cat?(x.src==='語音'?3:x.guide?1:0):x.guide?4:x.t?.cap||x.k===912198?0:x.n?1:x.fields.length?2:x.trait?3:5;
  if(['技能名錄','已對照檔案','有數值紀錄','數值待核','爆發','控制','位移','解控','減傷','護盾','召喚','武蘊','分支','舊版','待核'].includes(filter))valid=valid.filter(x=>catalogueRows.includes(x));
  valid=[...new Set(valid.map(index41).filter(Boolean))]
@@ -93,6 +95,13 @@ function detail(){
    dest.innerHTML='<section><button type="button" data-retry>重新載入原始欄位</button></section>'
    dest.querySelector('button').onclick=detail
   })
+  return
+ }
+ const native=skillPacks[x.cat]?.nativeCards?.[x.n]
+ if(native){
+  const growth=x.cat===d.hero.job?levelPicker(x.n):nativeGrowth(x.n,native,unified63()??native.refLevel,false)
+  $('sdetail').innerHTML=card38(x.n,-1,x,'',atlasMode38)+actions(x)+'<section>'+growth+'</section>'+
+   '<details><summary>進階資料與來源</summary>'+skillNumbers(x)+'</details>'
   return
  }
  const special=specialOf(x.cat,x.n)
@@ -205,7 +214,9 @@ function sourceGroup(x){
  return ({百家:'江湖與百家',絕技:'群俠與絕技',群俠:'群俠與絕技'})[x.cat]||x.cat
 }
 function actions(x){
- if(specialOf(x.cat,x.n)?.displayOnly)return '<section><h3>'+e(x.cat)+' · 特殊技能</h3><small>天問與素心共用清單，無需裝配。</small></section>'
+ const required=skillPacks[x.cat]?.stances?.[x.n]
+ if(specialOf(x.cat,x.n)?.displayOnly)return '<section><h3>'+e(x.cat)+' · 特殊技能</h3><small>'+(required?required+'限定':'雙姿態共用')+'，無需裝配。</small></section>'
+ if(required&&!stanceAllows(x.cat,x.n))return '<section><small>'+required+'限定，請先在角色面板切換至'+required+'姿態。</small></section>'
  const slot=slotFor(x),ready=unlocked(x.n),already=slot>=0&&equipped(d.hero.skills[slot]),switching=already&&liveBranch(d.hero.skills[slot]).name!==x.n
  let msg=!classAllowed(x.n,d.hero.job)?(nativeOnly54.has(x.n)?nativeOnly54.get(x.n)+'本家技能':ultimateOwners.get(x.n)+'本家絕技')+'，僅限該流派裝配與試算。':oldSoul(x.n)?'舊版分支，僅保留資料。':!ready?'須先解鎖對應武韻。':x.cat==='鴻音'?'鴻音空裝面板待補，可沿用目前角色面板試算。':x.cat==='探索'?'探索招式僅供查閱與單招試算。':slot<0?'目前角色沒有相容空格，請檢查流派、技能類型或已裝分支。':switching?'切換已攜帶的技能分支，保留原技能格。':'只使用相容的空格，已攜帶的技能會直接開啟。'
  return '<section><h3>'+e(x.cat)+' · '+e(x.n)+'</h3><div class="sbar">'+(slot>=0?'<button data-equip="1">'+(switching?'切換分支':already?'查看已攜帶技能':'加入攜帶技能')+'</button>':'')+(ready?'<button data-trial="1">競技木樁試算</button>':'')+'</div><small>'+msg+'</small></section>'
@@ -223,7 +234,7 @@ function equip(x){
  visit(0,{cell:'技能',slot:i})
 }
 function trial(x){
- if(!unlocked(x.n))return
+ if(!stanceAllows(x.cat,x.n)||!unlocked(x.n))return
  d.group=sourceGroup(x)
  d.duel={...dbMove(x.n,0,true),...d.manual[manualKey(x.n)]}
  save();visit(2)
@@ -231,7 +242,7 @@ function trial(x){
 show.findSkill=(job,name)=>{
  if(name==='善惡斷')name=baiBase(name)
  const x=lookup(job,name);
- if(x){group=x.g;filter='';query=name;key=x.k}
+ if(x){if(x.cat==='素問')previewStance=skillPacks.素問.stances[name]||null;group=x.g;filter='';query=name;key=x.k}
 };
 show.refreshPics=select;show.traits=book.filter(x=>x.trait);
 show.traitJump=id=>{const x=byKey.get(String(id));if(x){group=x.g;query=String(id);key=x.k;filter='特質'}};

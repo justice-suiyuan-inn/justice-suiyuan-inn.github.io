@@ -1,7 +1,7 @@
 function specialContent(){
  const list=specialsFor(d.hero.job)
  if(!list.length)return '<p>'+esc(d.hero.job)+'的特殊技能資料待補。</p>'
- return (d.hero.job==='素問'?'<p>天問與素心共用清單。點絳、黯然可升級，其餘五招沒有等級。驚夢僅在素心受強控時觸發。</p>':'')+allLevels63('specialLevel63')+'<div class="row"><small>特殊技能無需裝配，點選圖示可查看說明與數值。</small></div><div id="specialBody">'+specialBody()+'</div>'
+ return (d.hero.job==='素問'?'<p>'+esc(d.hero.suMode)+'姿態 · '+list.filter(s=>!s.noLevel).map(s=>esc(s.name)).join('、')+'可升級，其餘為固定技能。</p>':'')+allLevels63('specialLevel63')+'<div class="row"><small>特殊技能無需裝配，點選圖示可查看說明與數值。</small></div><div id="specialBody">'+specialBody()+'</div>'
 }
 function specialBody(){
  const list=specialsFor(d.hero.job),v=list[specialIndex]
