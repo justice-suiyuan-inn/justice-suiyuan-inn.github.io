@@ -19,6 +19,14 @@ book.群俠與絕技=[...new Set([...split(book.群俠與絕技),...Object.keys(
 const roster=Object.entries(traits).flatMap(([g,s])=>split(s).map(name=>({name,g})))
 const db=[]
 function catalogue(type,names,note){names.split(' ').forEach(n=>db.push([type,n,note]))}
+catalogue('內功','墜虛燼','4 火＋1 隨機。提高全技能增強，攻擊時依目標提高破防或流派克制，素心改為提高治療強度。')
+function ember227(spirit){
+ return spirit?{skill:4,pierce:3750,player:2250,heal:1500}:{skill:3,pierce:3000,player:1800,heal:1200}
+}
+function emberText227(spirit){
+ const v=ember227(spirit)
+ return (spirit?'依檔案增量推算，待實測。':'')+'4 火＋1 隨機。全技能增強 +'+v.skill+'%（按 1 層）。攻擊怪物時破防 +'+v.pierce+'，攻擊玩家時流派克制 +'+v.player+'，素心改為治療強度 +'+v.heal+'，持續 10 秒。公平論武數值降低，降幅未確認。'
+}
 catalogue('內功','逢虛','六枚萬能元素優先補高階周天。提高傷害與治療，戰鬥時再增加攻擊及元素攻擊。')
 catalogue('內功','熔甲','依套路走元素傷害與忽抗，或內外功傷害與破防。兩條路線擇一計入。')
 catalogue('內功','破霄摧星','稀有。施放技能有機會強化會心並追加最多四次傷害，靈韻可延長時間及增加次數。')
@@ -99,6 +107,7 @@ function innerCurrent(x,g){
  const [base,bonus]=x.a.split(' 靈韻：')
  if(!bonus)return spiritOn(g)?{...x,a:base+'（尚無靈韻資料，暫依一般效果。）'}:x
  if(!spiritOn(g))return {...x,a:'一般效果｜'+base}
+ if(x.ember227)return {...x,a:'靈韻效果｜'+bonus}
  if(x.sp37)return {...x,a:'靈韻效果｜'+bonus}
  const text={
   日月兩儀:()=>base.replaceAll(' 5%',' 7.5%'),

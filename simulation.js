@@ -359,6 +359,8 @@ const gains=(key,n)=>Object.entries(observed[key]).map(([stat,v])=>[stat,n*v/215
 function innerPassive37(s,slots){
  const pick=n=>slots.find(x=>x.name.trim()===n)
  const has=x=>spiritOn(x.lines?x:x.gem)
+ const ember=pick('墜虛燼')
+ if(ember&&!ember.mods.some(m=>m.key==='技能增強%'&&m.val))add(s,'技能增強%',ember227(has(ember)).skill)
  const p=pick('破戟'),f=pick('逢虛'),j=pick('汲川'),l=pick('靈犀')
  if(l&&!l.mods.some(m=>m.key==='會心傷害%'&&m.val))add(s,'會心傷害%',has(l)?10:8)
  if(f)for(const k of ['增傷%','治療效果%'])if(!f.mods.some(m=>m.key===k&&m.val))add(s,k,has(f)?2.5:2)

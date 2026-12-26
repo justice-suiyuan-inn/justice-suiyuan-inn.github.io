@@ -236,6 +236,12 @@ const combat=(()=>{
     }
    }else if(t==='內功'){
     switch(n){
+     case '墜虛燼':{
+      const v=ember227(spirit)
+      effect('命中增益',(spirit?'靈韻推算':'一般')+' · 全技能增強已計入，公平論武降幅待核',10,
+       healing()?[['素心',{治療強度:v.heal}]]:[['攻擊怪物',{破防:v.pierce}],['攻擊玩家',{流派克制:v.player}]])
+      break
+     }
      case '逢虛':if(spirit)effect('入戰','靈韻 · 公平論武中增益降低',0,{攻擊:1250,元素攻擊:800},{start:true});else effect('入戰',healing()?'素心候選公式，非圖鑑數值':'滿級，公平論武增益降低',0,healing()?{攻擊:1000,治療強度:2995.2}:{攻擊:1000,元素攻擊:640},{start:true,ref:healing()});break
      case '汲川':if(spirit)effect('會傷','靈韻 · 攻擊怪物時會心，冷卻 10 秒',6,{'會心傷害%':15});else effect('會傷','一般版候選值，入戰時觸發',0,{'會心傷害%':7.2},{start:true});break
      case '珠明':if(spirit)effect('治療光環','靈韻 · 施放技能機率觸發，每 2 秒治療周圍隊友，與浴春霖共用 20 秒冷卻',10,{'增傷%':2,'治療效果%':2});break
