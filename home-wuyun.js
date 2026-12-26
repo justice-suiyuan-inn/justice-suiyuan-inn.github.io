@@ -46,17 +46,17 @@ function orbitDetail(p,job){
    (boost?'<p>覺醒額外提供 1 級效果，至少須投入 1 點。</p>':'')+
    (reason?blocked:(rank<3?action('升 1 級','mark'):'<p>已滿級</p>')+(rank<2?btn('升至 3 級（+'+(3-rank)+' 點）','stars:max'):'')+(rank>1?btn('退 1 點','stars:down'):'')+reset)
  }
- if(reason)return title+blocked
+ if(reason&&!core.options)return title+blocked
  if(core.options){
   const controls=Object.entries(core.options).map(([k,t])=>{
    const active=k===p.talent
-   return '<section class="choice '+(active?'chosen':'')+'"><strong>'+esc(t.name)+' · '+(k==='raid'?'副本':'競技')+'</strong><p>'+esc(t.pending?'效果待補，僅記錄選擇。':t.desc)+'</p>'+(active?'✦ 已啟用　'+reset:action(on?'切換選擇':'啟用',k))+'</section>'
+   return '<section class="choice '+(active?'chosen':'')+'"><strong>'+esc(t.name)+' · '+(k==='raid'?'副本':'競技')+'</strong><p>'+esc(t.pending?'效果待補，僅記錄選擇。':t.desc)+'</p>'+(reason?'':active?'✦ 已啟用　'+reset:action(on?'切換選擇':'啟用',k))+'</section>'
   }).join('')
-  return title+'<p>二選一 · 上限 1 級</p>'+controls+(p.talent==='pending'?reset:'')
+  return title+'<p>二選一 · 上限 1 級</p>'+(reason?blocked:'')+controls+(p.talent==='pending'?reset:'')
  }
  const info=core.pending?'職業效果待補，僅記錄點數。':core.desc
  const awake=id==='中01'?'<p>升至 2 級後，已投入的小節點效果額外提升 1 級，最高 4 級。</p>':''
- return title+'<p>免費 · '+rank+' / '+max+' 級'+(rank===max?' · 已滿級':core.minRank>rank?' · '+core.minRank+' 級生效':'')+'</p>'+awake+'<p>'+esc(info)+'</p>'+
+ return title+'<p>免費 · '+rank+' / '+max+' 級'+(rank===max?' · 已滿級':core.minRank>rank?' · '+core.minRank+' 級生效':'')+'</p>'+awake+'<p>'+esc(info)+'</p>'+(core.note?'<small>'+esc(core.note)+'</small><br>':'')+
   (rank<max?action(on?'升至 2 級':'啟用','mark'):'')+(rank>1?btn('降至 1 級','stars:down'):'')+reset
 }
 function starMap(){
@@ -73,12 +73,13 @@ function starMap(){
  const nodes=constellation.map(n=>{
   const on=lit(n),lock=opposed(plan,n.id)
   const center=profile.center[n.id],choice=center?.options?.[p.talent]||center
+  const portrait=choice?.art||center?.options?.raid?.art
   const pending=choice?.pending||center?.options&&!center.options[p.talent]&&Object.values(center.options).every(t=>t.pending)||outerPools[n.id]&&!groupForStar(n.id,job)
   const icon=pending?5:choice?.icon??({上01:31,上02:32,上05:33,上06:34,上07:34})[n.id]??n.icon
   const pool=groupForStar(n.id,job),art=pool?pool.list.findIndex(t=>t.name===p.pools[n.id]):-1
   const done=art>=0?pool.list[art].name:profile.center[n.id]?.options?.[p.talent]?.name||completedStar(n.id,job)
   const label=(done||n.id+' · '+(outerPools[n.id]?p.pools[n.id]||'技能天賦池':n.id.startsWith('中')?'中央天賦':'屬性待補'))+(lock?' · 另一條路線已啟用':'')
-  return '<button class="star '+(on?'mark':'dim')+'" style="left:'+((n.x-139)/12.56)+'%;top:'+n.y/7.07+'%;width:'+n.w/12.56+'%;height:'+n.h/7.07+'%" data-act="star:'+n.id+'" aria-label="武韻節點 '+esc(done||n.id)+'" title="'+esc(label)+'" aria-pressed="'+(starSelect===n.id)+'">'+(art>=0&&pool.art[art]?'<i class="northIcon" style="background-image:'+pool.art[art]+'"></i>':on?'<i class="sprite'+icon+'" style="background-image:'+starIcons[icon]+'"></i>':'')+(starNumbers&&!done?'<span>'+n.id+'</span>':on&&starMax(n.id)>1?'<b>'+p.ranks[n.id]+'/'+starMax(n.id)+'</b>':'')+'</button>'
+  return '<button class="star '+(on?'mark':'dim')+'" style="left:'+((n.x-139)/12.56)+'%;top:'+n.y/7.07+'%;width:'+n.w/12.56+'%;height:'+n.h/7.07+'%" data-act="star:'+n.id+'" aria-label="武韻節點 '+esc(done||n.id)+'" title="'+esc(label)+'" aria-pressed="'+(starSelect===n.id)+'">'+(portrait?'<i style="background-image:'+portrait+';box-shadow:inset 0 0 0 2px #ffe395"></i>':art>=0&&pool.art[art]?'<i class="northIcon" style="background-image:'+pool.art[art]+'"></i>':on?'<i class="sprite'+icon+'" style="background-image:'+starIcons[icon]+'"></i>':'')+(starNumbers&&!done?'<span>'+n.id+'</span>':on&&starMax(n.id)>1?'<b>'+p.ranks[n.id]+'/'+starMax(n.id)+'</b>':'')+'</button>'
  }).join('')
  const effects=selectedTalents(p,job).map(t=>t.summary||t.name)
  const branch=plan.find(x=>/^[上下]/.test(x))?.[0]
@@ -139,6 +140,8 @@ function starAction(act,k){
   starSelect=''
  }
  d.starPlans[key]=packOrbit(p)
+ const trait=$('hero特質')?.querySelector('[data-trait-talent]')
+ if(trait)trait.innerHTML=skillStatus(trait.dataset.traitTalent)
  if(branchBefore!==branchState()&&$('moves')?.querySelector?.('.cellBlock')){
   $('moves').querySelector('.cellBlock').outerHTML=cellGrid('技能')
  }

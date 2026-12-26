@@ -7,6 +7,7 @@ const combat=(()=>{
  const describe=m=>Object.entries(m).map(([k,v])=>stat(k)+' '+plus(v)+Math.abs(v)+(k[0]==='×'||k.endsWith('%')?'%':'')).join('、')
  function collect(a){
   const cfg=read(d.combat),groups=[],sources=new Map(),h=d.hero
+  const talents=selectedTalents(orbitData()),activeKeys=new Set(talents.map(x=>x.key))
   function source(t,n,detail='',spirit=false){
    const key=t+'|'+n
    if(!n||sources.has(key))return
@@ -28,6 +29,7 @@ const combat=(()=>{
     groups.push({...entry,...opts,id,label,trigger,sec:opts.durations?.[idx]??sec,ways,pick,allowed,idx,mods:ways[idx][1]})
    }
    const S=n.replace(/[．・]/g,'·')
+   orbitProfile().combatEffects?.(t,S,effect,activeKeys)
    const cast={mutex:'施放中'}
    const count=(max,f)=>Array.from({length:max},(_,i)=>[max-i+' 層',f(max-i)])
    if(t==='技能'){
@@ -290,6 +292,7 @@ const combat=(()=>{
     }
    }
   }
+  for(const talent of talents)if(talent.combatSource)source('武韻',talent.name,talent.desc)
   for(const raw of h.skills.filter(equipped))source('技能',commonName(liveBranch(raw).name.trim()))
   for(const t of ['內功','特質'])for(const raw of h.load[t].filter(equipped)){
    const info=training.named(t,raw.name)
@@ -388,7 +391,7 @@ const combat=(()=>{
    '<small>假設同時觸發一次。到期即移除，不自動刷新。未標秒數的效果由勾選控制。</small>'+
    '<div class="cbMini" aria-live="polite"><strong>'+active.length+' 項生效</strong>'+rows.filter(r=>r.changed).map(r=>'<span>'+stat(r.k)+' '+nice(r.end,r.k)+'</span>').join('')+'</div>'+
    '<div class="cbActions"><button data-cb="all">套用已知效果</button><button data-cb="clear">全部關閉</button><button data-cb="addView">＋ 自訂增益</button></div>'+
-   ['技能','內功','特質','周天'].map(t=>{
+   ['技能','武韻','內功','特質','周天'].map(t=>{
     const set=groups.filter(e=>e.t===t)
     return set.length?'<h3>'+t+'　'+set.filter(e=>!e.reason).length+' / '+set.length+'</h3><div class="cbCards">'+set.map(e=>card(e,groups.indexOf(e))).join('')+'</div>':''
    }).join('')+
