@@ -81,6 +81,7 @@ function readSkillLevels(raw){
  return Object.fromEntries(Object.entries(raw||{}).filter(([k,v])=>k.startsWith('lv:')&&k.length<=200&&Number.isSafeInteger(v)&&v>0&&v<=1e9))
 }
 function arrangeSkills(x){
+ syncInnerRegion(x)
  const h=x.hero,old=h.skills,chosen=old[x.choice],slots=array(8,blankMove)
  h.reserve??=[];h.procs??=[]
  for(const m of [...old,...h.reserve,x.duel,x.manual?.['m:潛學:立闕為牢'],x.manual?.['m:立闕為牢']]){

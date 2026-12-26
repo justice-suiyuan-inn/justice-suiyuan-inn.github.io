@@ -97,6 +97,14 @@ const slots=split('頭盔 護腕 手套 衣服 腰帶 鞋子 武器 項鍊 飾�
 const gear=()=>Object.fromEntries(types.map((t,i)=>[t,array([12,6,6,4][i],()=>item())]))
 const mainElements={碎夢:'金',素問:'風水',九靈:'風',龍吟:'雷',神相:'風火冰',血河:'火',鐵衣:'土',玄機:'風',潮光:'水',蒼瀾:'水',滄瀾:'水'}
 const innerElements={'元素·謫仙島':'金雷木','元素·藥王谷':'風水木','元素·碧血營':'土火金','元素·逐浪灣':'水冰雷','元素·白帝城':'冰火風'}
+const innerRegion={碎夢:'元素·謫仙島',龍吟:'元素·謫仙島',素問:'元素·藥王谷',九靈:'元素·藥王谷',血河:'元素·碧血營',鐵衣:'元素·碧血營',潮光:'元素·逐浪灣',滄瀾:'元素·逐浪灣',蒼瀾:'元素·逐浪灣',玄機:'元素·白帝城',神相:'元素·白帝城'}
+function syncInnerRegion(x){
+ // 轉職與載入舊配裝時只換詞條名稱，包含暫停套用及未開放的詞條。
+ const region=innerRegion[x.hero.job]
+ if(!region)return
+ for(const g of [...x.hero.load.內功.map(item=>item.gem),...(x.gems||[])])
+  for(const line of g?.lines||[])if(Object.hasOwn(innerElements,line.key))line.key=region
+}
 const mainElementText=job=>[...(mainElements[job]||'')].join('、')
 const innerKeys=split('未選擇 靈韻 力量/氣海 身法 破防 攻擊 最小攻擊 最大攻擊 元素攻擊 會心 命中 破盾 根骨 耐力 氣血上限 防禦 內功防禦 外功防禦 氣盾 內功氣盾 外功氣盾 格擋 內功格擋 外功格擋 元素抗性 內功元素抗性 外功元素抗性 會心抗性 抗內會心 抗外會心 首領克制 內功克制 外功克制 內功抵禦 外功抵禦')
 innerKeys.splice(innerKeys.indexOf('元素攻擊')+1,0,...Object.keys(innerElements))
@@ -129,7 +137,7 @@ function innerApply(s,g,job){
  for(let {key,val} of g.lines.slice(1,active(g))){
   if(key==='未選擇'||key==='靈韻')continue
   if(Object.hasOwn(innerElements,key)){
-   for(const e of innerElements[key])add(s,e+'攻擊',val)
+   for(const e of innerElements[innerRegion[job]||key])add(s,e+'攻擊',val)
    continue
   }
   if(key==='力量/氣海')key=attackKey(job)==='外功攻擊'?'力量':'氣海'
