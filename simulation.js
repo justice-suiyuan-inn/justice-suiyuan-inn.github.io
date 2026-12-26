@@ -31,6 +31,14 @@ function soulTalent(i){return i===2?orbitHas('影攝魂·遁'):i===3&&orbitHas('
 function allowSoul(n,i){
  return !oldSoul(n)&&(!isSoul(n)||(n===soulNames[0]||soulTalent(2))&&!d.hero.skills.some((m,j)=>i!==j&&equipped(m)&&isSoul(m.name)))
 }
+// 本家清風隨當前武韻改名，原配置保留同一招的等級、次數與詞條。
+function isQingfeng(n){return n==='清風垂露'||n==='清風·華筵'}
+function qingfengName(){
+ return d?.hero.job==='素問'&&orbitHas('清風·華筵')?'清風·華筵':'清風垂露'
+}
+function currentQingfeng(job,n){
+ return job!=='素問'||!isQingfeng(n)||n===qingfengName()
+}
 function gatedBase(n){
  return orbitProfile().branchBase?.[n]
 }
@@ -47,11 +55,12 @@ const hasOtherBlade=i=>d.hero.skills.some((s,j)=>i!==j&&equipped(s)&&isBlade(s.n
 const specialProc=m=>schools.some(job=>{const s=specialOf(job,m.name);return s&&!s.displayOnly})
 const procNames=['其餘傷害','一夢千一','一夢千一·斬滅','內功·灼鋒淨域']
 function skillPools(job,mode){
- return {...sharedSkills,絕技:sharedSkills.絕技.filter(n=>classAllowed(n,job)),本家:split(book[job]).filter(n=>stanceAllows(job,n,mode)&&!specialOf(job,n)&&n!=='普通攻擊'),潛學:Object.entries(study).filter(([k])=>k!==job).flatMap(([,v])=>split(v))}
+ return {...sharedSkills,絕技:sharedSkills.絕技.filter(n=>classAllowed(n,job)),本家:split(book[job]).filter(n=>stanceAllows(job,n,mode)&&currentQingfeng(job,n)&&!specialOf(job,n)&&n!=='普通攻擊'),潛學:Object.entries(study).filter(([k])=>k!==job).flatMap(([,v])=>split(v))}
 }
 function category(m,job,mode){
  const name=commonName(m.name).trim().replace(/\s+/g,'').replace(/[・．]/g,'·')
  if(!name||name==='普通攻擊'||!classAllowed(name,job)||!stanceAllows(job,name,mode))return ''
+ if(job==='素問'&&isQingfeng(name))return '本家'
  for(const [k,v] of Object.entries(skillPools(job,mode)))if(v.includes(name))return k
  if(procNames.includes(name)||specialOf(job,name))return ''
  if(schools.some(j=>split(book[j]).includes(name)))return m.customType==='潛學'?'潛學':''
@@ -85,6 +94,11 @@ function arrangeSkills(x){
  }
  for(const n of nativeOnly54.keys())if(x.manual)delete x.manual['m:潛學:'+n]
  h.skillLevels=readSkillLevels(h.skillLevels)
+ const oldKey='lv:素問:清風·華筵',baseKey='lv:素問:清風垂露'
+ if(h.skillLevels[oldKey]){
+  if(!h.skillLevels[baseKey]||h.job==='素問'&&old.some(m=>m.name==='清風·華筵'&&equipped(m)))h.skillLevels[baseKey]=h.skillLevels[oldKey]
+  delete h.skillLevels[oldKey]
+ }
  if(!h.skillLevels['lv:meta:base63']){
   for(const k of Object.keys(h.skillLevels)){
    const [,job,n]=k.split(':')
@@ -205,12 +219,13 @@ function arrangeSkills(x){
 }
 function skillPicker(m,i){
  const h=d.hero,pools=skillPools(h.job),allowed=k=>permits(h.skills,i,k,h.job)
+ const storedWind=h.job==='素問'?h.reserve.findIndex(s=>isQingfeng(s.name)&&equipped(s)):-1
  const groups=lanes[i].map(k=>{
   const locked=!allowed(k)
-  return '<optgroup label="'+k+(locked?'（已攜帶）':'')+'" '+(locked?'disabled':'')+'>'+pools[k].filter(n=>!gatedBase(n)||n===m.name&&!branchLocked(n)).filter(n=>!Object.values(orbitProfile().branchBase||{}).includes(n)||gatedBase(m.name)!==n||branchLocked(m.name)).filter(n=>k!=='百家'||!baiVersions(n)||n===(samePick(n,m.name)?m.name:baiBase(n))).filter(n=>!occupiedElsewhere(h.skills,i,n)).filter(n=>allowSoul(n,i)&&(!isSoul(n)||n===(isSoul(m.name)?m.name:soulNames[0]))).filter(n=>!isRuin(n)||allowRuin(n,i)&&n===(isRuin(m.name)?m.name:ruinNames[0])).filter(n=>!isBlade(n)||!hasOtherBlade(i)&&n===(isBlade(m.name)?m.name:'荊軻現匕')).map(n=>'<option '+(n===m.name?'selected':'')+'>'+esc(n)+'</option>').join('')+'</optgroup>'
+  return '<optgroup label="'+k+(locked?'（已攜帶）':'')+'" '+(locked?'disabled':'')+'>'+pools[k].filter(n=>isQingfeng(n)||!gatedBase(n)||n===m.name&&!branchLocked(n)).filter(n=>!Object.values(orbitProfile().branchBase||{}).includes(n)||gatedBase(m.name)!==n||branchLocked(m.name)).filter(n=>k!=='百家'||!baiVersions(n)||n===(samePick(n,m.name)?m.name:baiBase(n))).filter(n=>!occupiedElsewhere(h.skills,i,n)).filter(n=>allowSoul(n,i)&&(!isSoul(n)||n===(isSoul(m.name)?m.name:soulNames[0]))).filter(n=>!isRuin(n)||allowRuin(n,i)&&n===(isRuin(m.name)?m.name:ruinNames[0])).filter(n=>!isBlade(n)||!hasOtherBlade(i)&&n===(isBlade(m.name)?m.name:'荊軻現匕')).map(n=>'<option '+(storedWind>=0&&isQingfeng(n)&&!isQingfeng(m.name)?'value="@'+storedWind+'" ':'')+(n===m.name?'selected':'')+'>'+esc(n)+'</option>').join('')+'</optgroup>'
  }).join('')
  const custom=m.name&&!Object.values(pools).flat().includes(m.name)
- const saved=h.reserve.map((s,j)=>!gatedBase(s.name)&&!baiVersions(s.name)&&!occupiedElsewhere(h.skills,i,s.name)&&!merged41(s.name)&&s.name!=='斬滅'&&allowSoul(s.name,i)&&allowRuin(s.name,i)&&(!isBlade(s.name)||!hasOtherBlade(i))&&(s.name!=='荊軻·影絕'||shadowReady())&&allowed(category(s,h.job))?'<option value="@'+j+'">'+esc(s.name)+'</option>':'').join('')
+ const saved=h.reserve.map((s,j)=>!(h.job==='素問'&&isQingfeng(s.name))&&!gatedBase(s.name)&&!baiVersions(s.name)&&!occupiedElsewhere(h.skills,i,s.name)&&!merged41(s.name)&&s.name!=='斬滅'&&allowSoul(s.name,i)&&allowRuin(s.name,i)&&(!isBlade(s.name)||!hasOtherBlade(i))&&(s.name!=='荊軻·影絕'||shadowReady())&&allowed(category(s,h.job))?'<option value="@'+j+'">'+esc(s.name)+'</option>':'').join('')
  return '<label>技能名稱<select data-slot="'+i+'" aria-label="技能名稱"><option value="">不攜帶</option>'+(custom?'<option selected>'+esc(m.name)+'</option>':'')+groups+(saved?'<optgroup label="保留的配置">'+saved+'</optgroup>':'')+'</select></label>'
 }
 function swapSkill(i,m){
@@ -229,7 +244,7 @@ function customSkill(i){
 function skillNotes(){
  const h=d.hero
  const procs=h.procs.some(m=>!specialProc(m))?fold('副本額外傷害 · 不佔技能格',h.procs.map((m,i)=>specialProc(m)?'':'<div class="row">'+field('hero.procs.'+i+'.count',m.name+' · 次數')+btn('移除','procRemove:'+i)+'</div>').join(''),'procList'):''
- const visibleReserve=h.reserve.filter(m=>classAllowed(m.name,h.job)&&!['普通攻擊','百裂千擊·連擊'].includes(m.name))
+ const visibleReserve=h.reserve.map(m=>h.job==='素問'&&isQingfeng(m.name)?liveBranch(m):m).filter(m=>classAllowed(m.name,h.job)&&stanceAllows(h.job,m.name)&&!['普通攻擊','百裂千擊·連擊'].includes(m.name))
  const saved=visibleReserve.length?fold('未裝備 · '+visibleReserve.length+' 招','<p>不計入試算。在相容格的技能清單底部可重新裝入，未分類的招式請用自訂技能指定類別。</p>'+visibleReserve.map(m=>'<p>'+esc(m.name)+'　'+m.count+' 次 · 倍率 '+m.rate+'%</p>').join(''),'skillReserve'):''
  return saved+procs
 }
@@ -387,6 +402,7 @@ const bladeFit={slope:2.739,offset:4024}
 const isDagger=n=>n==='荊軻現匕'||n==='荊軻現匕·連擊'
 const daggerStep=52591-52367
 function skillFamily(n){
+ if(d.hero.job==='素問'&&isQingfeng(n))return '清風垂露'
  if(baiVersions(n))return baiBase(n)
  if(d.hero.job!=='碎夢')return n
  if(['荊軻現匕·連擊','荊軻三現','荊軻·影絕'].includes(n))return '荊軻現匕'
@@ -405,7 +421,7 @@ function levelKey(n){
  return 'lv:'+d.hero.job+':'+saved
 }
 function unified63(){return d.hero.skillLevels['lv:all:base']}
-function skillLevel(n){return specialOf(d.hero.job,n)?.noLevel?null:base63(n)+craftLevel63(n)}
+function skillLevel(n){return specialOf(d.hero.job,n)?.noLevel?null:base63(n)+craftLevel63(isQingfeng(n)?'清風垂露':n)}
 function base63(n){const special=specialOf(d.hero.job,n)
  const native=skillPacks[d.hero.job]?.nativeCards?.[n]
  if(native)return unified63()??d.hero.skillLevels[levelKey(n)]??native.refLevel
@@ -471,7 +487,7 @@ function healGrowth(s){
 function nativeGrowth(n,c,lv,live=true){
  const row=(label,a,b)=>'<div><span>'+esc(label)+'</span><b>'+a+' → '+b+'（+'+(b-a)+'）</b></div>'
  const group=(label,rows)=>'<small>'+label+'</small><div class="moveBrief">'+rows+'</div>'
- const ref=group('素心截圖 · '+c.refLevel+' → '+(c.refLevel+1)+' 級',c.samples.map(r=>row(...r)).join(''))
+ const ref=group(esc(c.sampleNote||'素心截圖')+' · '+c.refLevel+' → '+(c.refLevel+1)+' 級',c.samples.map(r=>row(...r)).join(''))
  let build=''
  if(live&&c.project){
   const a=total()
@@ -513,11 +529,11 @@ function levelPicker(n,m){
  const bai=window.showSuiyuanAtlas?.baiRecord?.(n)
  const curve=skillGrowth.sharedCurve(bai)
  const native=skillPacks[d.hero.job]?.nativeCards?.[n]
- const note=native?(native.project?'技能卡以素心參考面板顯示。':'僅列已核對的每秒治療量。'):special?.page?.heals?'僅顯示同面板實測等級的治療量。':bai?(bai.heldRate&&m?.rate===bai.heldRate?'此段僅計倍率，成長待核對。':
+ const note=native?(native.project?'技能卡以素心參考面板顯示。':'僅列同面板核對過的等級。'):special?.page?.heals?'僅顯示同面板實測等級的治療量。':bai?(bai.heldRate&&m?.rate===bai.heldRate?'此段僅計倍率，成長待核對。':
   bai.observedOnly?'數值依當級截圖。木樁只計倍率。':
   curve&&d.calc.面板校正===skillGrowth.revised?(lv===curve.start||lv===curve.start+1?'依目前角色面板估算。':'依已核對的相鄰等級線性推估。')+(bai.heldRate?'未核對的分段僅顯示截圖值。':''):
   curve&&bai.sampleBases?'切換至修正版可套用成長公式。':''):skillGrowth.active(d.calc)?(family!==n?'與'+esc(family)+'共用等級 · ':'')+'依有效等級與攻擊係數推估，特殊效果另計。':n==='荊軻·影絕'?'與荊軻現匕共用等級 · 53、60 級有截圖，固定項待補':dagger?(lv===53||lv===54?'53 → 54 級實測 +224':'超出 53～54 級，沿用每級 +224 線性推估'):(family!==n?'與'+esc(family)+'共用 · ':'')+'缺逐級原值，沿用原倍率與參考數值'
- const bonus=craftLevel63(n),base=base63(n)
+ const bonus=craftLevel63(isQingfeng(n)?'清風垂露':n),base=base63(n)
  const extra=bonus?'<strong class="up63">'+base+' ＋ 打造 '+bonus+' ＝ '+lv+' 級</strong>':''
  if(unified63())return '<div class="skillLevel"><span>'+esc(n)+' · '+lv+' 級</span>'+extra+'<small>'+note+'</small>'+(tab!==5&&window.showSuiyuanAtlas.has(d.hero.job,n)?'<button type="button" data-guide-name="'+esc(n)+'">查圖鑑</button>':'')+'</div>'+growth62(n,lv,m)
  return '<div class="skillLevel" data-level-name="'+esc(n)+'"><span>'+esc(n)+' · 基礎等級</span><button type="button" data-shift="-1" aria-label="降低技能等級" '+(base<=1?'disabled':'')+'>−</button><input aria-label="技能等級" type="number" inputmode="numeric" min="1" step="1" value="'+base+'"><button type="button" data-shift="1" aria-label="提升技能等級">＋</button>'+extra+'<small>'+note+'</small>'+(tab!==5&&window.showSuiyuanAtlas.has(d.hero.job,n)?'<button type="button" data-guide-name="'+esc(n)+'">查圖鑑</button>':'')+'</div>'+growth62(n,lv,m)
@@ -663,7 +679,8 @@ function raid(a=total()){
    const bonus=(prefix(firstAffected+affected)-prefix(firstAffected))*Math.max(-100,m.hpBonus)/100
    return {...m,count,affected,neck,north,value:b*(prefix(count)+bonus)}
   }
-  const unit=m.mode==='圖 5 參照'?m.ref*10000/(m.baseCount||1)*factor*(1+neck/100)*(1+woodBonus(a,m)/100)*north:hit(a,t,true,m,d.calc,false).avg
+  const support=skillPacks[d.hero.job]?.nativeCards?.[m.name]
+  const unit=support&&!support.rate?0:m.mode==='圖 5 參照'?m.ref*10000/(m.baseCount||1)*factor*(1+neck/100)*(1+woodBonus(a,m)/100)*north:hit(a,t,true,m,d.calc,false).avg
   return {...m,count,affected,neck,north,value:unit*b*(count+affected*Math.max(-100,m.hpBonus)/100)}
  })
  return {...s,lion:a.喝彩,rows,total:sum(rows.map(r=>r.value))}
@@ -678,6 +695,10 @@ function branchMove(m,name){
  return {...m,...dbMove(name,m.count),interval}
 }
 function liveBranch(m){
+ if(d.hero.job==='素問'&&isQingfeng(m.name)){
+  const name=qingfengName()
+  return name===m.name?m:{...m,name}
+ }
  if(branchLocked(m.name))return branchMove(m,gatedBase(m.name))
  if(oldSoul(m.name)||m.name===soulNames[1]&&!soulTalent(2))return branchMove(m,soulNames[0])
  if(m.name===ruinNames[1]&&!ruinReady())return branchMove(m,ruinNames[0])
