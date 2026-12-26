@@ -27,7 +27,10 @@ const skillGrowth=(()=>{
   const studySlash=m.name==='剎那'&&borrowed(m.name)
   if(studySlash)z={...z,面板校正:original}
   const bai=window.showSuiyuanAtlas?.baiRecord?.(m.name)
-  const curve=sharedCurve(bai)
+  const native=skillPacks.素問.nativeCards?.[m.name]
+  // 遺光只有未標級的分支預覽，不能套用本體的等級基值。
+  if(native?.previewPair)return null
+  const curve=native?.curve&&m.rate===native.rate&&m.elem===m.rate?native.curve:sharedCurve(bai)
   if(bai&&(!curve||bai.heldRate===m.rate||!bai.parts.some(r=>r.p===m.rate&&r.q===(m.elem||0))||bai.sampleBases&&z.面板校正!==revised))return null
   const mean=(a.最小攻擊+a.最大攻擊)/2
   const attack=z.面板校正===revised?Math.floor(mean):mean
@@ -55,6 +58,7 @@ const skillGrowth=(()=>{
   if((!m||reference)&&!dreamForm(n)&&!showSuiyuanAtlas.has(d.hero.job,n)&&!ult53[n]&&!borrowed(n)&&!nativeGate(n))return reference?'<small>圖 5 參照沒有已確認倍率，沿用原表。</small>':''
   const x=estimate(total(),candidate,d.calc,lv)
   const note=reference?'<small>副本仍按圖 5 參照結算，等級估值僅供對照。</small>':''
+  if(skillPacks.素問.nativeCards?.[n]?.previewPair)return '<small>分支預覽未標等級，僅按倍率試算。</small>'
   if(!x&&!m&&!candidate.flat&&!nonDamage.has(n)){
    const a=total(),rows=showSuiyuanAtlas.growthRows(n)
    if(rows.length)return '<details class="growth62"><summary>各分支成長推估 · '+lv+' → '+(lv+1)+' 級</summary><small>依候選倍率逐項推估，不自動合計或套入木樁。</small>'+

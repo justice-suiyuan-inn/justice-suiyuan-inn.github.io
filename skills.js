@@ -56,6 +56,7 @@ function sync(){
  if(/^(清風·?華[筵庭]|清風垂露|華[庭筵])$/.test(term))term=linkedName('清風垂露')
  if(/^(約定(·?聚霓)?|聚霓)$/.test(term))term=linkedName('約定')
  valid=book.filter(x=>currentLinked(x.cat||x.g,x.n)&&stanceAllows(x.cat||x.g,x.n,atlasStance())&&(!group||x.g===group)&&(!filter||(filter==='可算至封頂'?x.t?.cap||x.k===912198:filter==='具名介紹'?x.n&&x.a:filter==='有名稱'?x.n&&!x.code:x.tags.includes(filter)))&&(!term||[x.n,x.g,x.k,x.a,x.b,x.hint,x.cat,...(fileValues.source[x.k]?.hero||[]).map(r=>r[0]),...(fileValues.source[x.k]?.mods||[]).map(r=>r[0]),...(x.profile||[]).slice(0,3),...(x.routes||[]).flat(),x.t?.attr,x.t?.title,x.t?.lookup,...x.tags,...(x.cat?Object.values(skillRecords[x.n]||{}):[]),...x.fields.map(f=>f[6]),...x.static.flat()].join(' ').toLowerCase().includes(term)));
+ if(['江月遺光','916540','916040'].includes(term)&&atlasStance()==='天問'&&(!group||group==='素問')&&!filter)valid=[lookup('素問',term==='916040'?'江月見重山':'江月·遺光')]
  if(linkedBase(term))valid=valid.filter(x=>x.n===term)
  const score=x=>term&&x.n===term?-1:x.cat?(x.src==='語音'?3:x.guide?1:0):x.guide?4:x.t?.cap||x.k===912198?0:x.n?1:x.fields.length?2:x.trait?3:5;
  if(['技能名錄','已對照檔案','有數值紀錄','數值待核','爆發','控制','位移','解控','減傷','護盾','召喚','武蘊','分支','舊版','待核'].includes(filter))valid=valid.filter(x=>catalogueRows.includes(x));
@@ -69,7 +70,8 @@ function sync(){
   if(branch&&valid.includes(index41(branch)))key=branch.k
  }
  const requested=byKey.get(String(key))
- if(requested&&!baiVersions(requested.n)&&requested.n!=='荊軻·影絕')key=index41(requested)?.k
+ if(!key&&['遺光','江月·遺光','江月遺光','916540'].includes(term))key=lookup('素問','江月·遺光')?.k
+ if(requested&&!baiVersions(requested.n)&&!['荊軻·影絕','江月·遺光'].includes(requested.n))key=index41(requested)?.k
  if(['月輪','荊軻','荊軻現匕','剎那','入夢之光','斬滅'].includes(term)&&valid.some(x=>x.n===(term==='荊軻'?'荊軻現匕':term==='斬滅'?'一夢千一':term)))valid=valid.filter(x=>x.n===(term==='荊軻'?'荊軻現匕':term==='斬滅'?'一夢千一':term))
  valid.sort((a,b)=>score(a)-score(b)||Number(a.k)-Number(b.k));
  if(!valid.includes(index41(byKey.get(String(key)))))key=valid[0]?.k;

@@ -15,7 +15,7 @@ const center={
   note:'在入戰屬性勾選「重傷復甦」。復活隊友不觸發。'}
 }
 const north=[
- {name:'江月·遺光',targets:['江月見重山','江月·遺光'],desc:'江月見重山獲得分支。瞬移至目標造成多段傷害，傷害提高 7.5%，對怪物額外提高 30%。期間減傷、霸體且不可選中，結束後返回起點。',note:'只計算遺光分支。對怪物兩項加成暫按相加估算。'},
+ {name:'江月·遺光',targets:['江月見重山','江月·遺光'],desc:'江月見重山獲得分支。瞬移至目標造成多段傷害，傷害提高 7.5%，對怪物額外提高 30%。期間減傷 40%、霸體且不可選中，結束後返回起點。',note:'只計算遺光分支。對怪物兩項加成暫按相加估算。'},
  {name:'靈犀·拂花',targets:['靈犀'],desc:'靈犀命中時有機率引發隕星。每顆造成原持續傷害的 13.5%，隕星對怪物傷害額外提高 100%。',note:'每顆對怪物為原持續傷害的 27%。可在公式設定輸入命中顆數，預設 0。'},
  {name:'落花·沐澤',targets:['落花舞風輕','落花·引風遊'],desc:'強化落花·引風遊。落花陣協同攻擊命中怪物時有 6% 機率新增花間纏繞，僅造成傷害，持續 7 秒，觸發冷卻 3 秒。',note:'需搭配左右天賦「落花·引風遊」並施放該分支。纏繞傷害待確認。'},
  {name:'翩飛·舞絛',targets:['翩飛','翩飛·舞絛'],desc:'翩飛獲得分支。雪靈狐隨絲帶飛出，化為彈彈球多段打擊，對非防禦塔怪物傷害額外提高 150%。每段有機率施加花間纏繞並獲得粉色蝴蝶，纏繞僅造成傷害，對怪物額外造成旋轉。',note:'副本木樁視為非防禦塔怪物。未預估纏繞與粉蝶觸發次數。'}
@@ -53,7 +53,7 @@ for(const t of [...north,...side,...south]){
 function apply(a,p){a.素問天賦=selectedTalents(p,'素問').map(t=>t.key)}
 function northFactor(a,m,pve,single=true,z=d.calc){
  const keys=a.素問天賦||[],n=m.name
- if(n==='江月·遺光'&&keys.includes(n))return pve?1.375:1.075
+ if(n==='江月·遺光'&&keys.includes(n)&&m.mode!=='圖 5 參照')return pve?1.375:1.075
  if(n==='翩飛·舞絛'&&keys.includes(n)&&pve)return 2.5
  if(n==='靈犀'&&keys.includes(north[1].name))return 1+Math.max(0,Math.floor(Number(z.靈犀隕星)||0))*(pve?.27:.135)
  if(side[0].targets.includes(n)&&keys.includes(side[0].name))return z.星海命中==='本體與完整隕星雨'?2.8:z.星海命中==='僅完整隕星雨'?1.2:1.6

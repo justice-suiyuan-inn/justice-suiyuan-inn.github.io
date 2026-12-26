@@ -136,8 +136,8 @@ function arrangeSkills(x){
  }
  // 只補舊名錄留下的空白倍率，保留手動設定及參照傷害。
  if(h.job==='素問')for(const m of [...old,...h.reserve,x.duel]){
-  if(m?.name==='驚羽'&&!m.rate&&!m.elem&&!m.flat&&!m.ref&&m.hits===1&&!x.manual?.['m:'+m.name]&&m.mode!=='圖 5 參照')
-   m.rate=m.elem=skillPacks.素問.nativeCards.驚羽.rate
+  if(['驚羽','江月見重山','江月·遺光'].includes(m?.name)&&!m.rate&&!m.elem&&!m.flat&&!m.ref&&m.hits===1&&!x.manual?.['m:'+m.name]&&m.mode!=='圖 5 參照')
+   m.rate=m.elem=skillPacks.素問.nativeCards[m.name].rate
  }
  for(const m of [...old,...h.reserve,x.duel])if(m&&ult53[m.name]&&m.rate===100&&m.elem===100&&!m.flat&&!m.ref&&m.hits===1&&!x.manual?.['m:'+m.name])Object.assign(m,ultParams(m.name))
  for(const m of [...old,...h.reserve,x.duel]){
@@ -165,7 +165,7 @@ function arrangeSkills(x){
   if(!equipped(m)||stanceAllows(h.job,m.name,h.suMode))return
   const next=skillPacks.素問.counterparts[m.name]
   if(!next){
-   if(['初綻','落霞'].includes(m.name)){h.reserve.push({...m,stanceSlot:i});old[i]=blankMove()}
+   if(['初綻','落霞','江月見重山','江月·遺光'].includes(m.name)){h.reserve.push({...m,stanceSlot:i});old[i]=blankMove()}
    return
   }
   const matches=v=>equipped(v)&&((linkedBase(v.name)||v.name)===next||next==='星落花海'&&v.name==='星海·天隕')
@@ -226,11 +226,11 @@ function arrangeSkills(x){
   else slots[i]=m
  }
  if(h.job==='碎夢'&&!h.procs.some(m=>m.name==='碧血丹青'))h.procs.push({...blankMove(),...move('碧血丹青',0),rate:673.2,elem:673.2})
- if(h.job==='素問'&&h.suMode==='素心')h.reserve=h.reserve.filter(m=>{
+ if(h.job==='素問')h.reserve=h.reserve.filter(m=>{
   const i=m.stanceSlot
-  if(!Number.isInteger(i)||!['初綻','落霞'].includes(m.name))return true
+  if(!Number.isInteger(i)||!['初綻','落霞','江月見重山','江月·遺光'].includes(m.name)||!stanceAllows(h.job,m.name,h.suMode))return true
   delete m.stanceSlot
-  if(!lanes[i]?.includes('本家')||equipped(slots[i])||slots.some(s=>s.name===m.name))return true
+  if(!lanes[i]?.includes('本家')||equipped(slots[i])||slots.some(s=>samePick(s.name,m.name)))return true
   slots[i]=m
   return false
  })
@@ -442,9 +442,10 @@ function levelKey(n){
  return 'lv:'+d.hero.job+':'+saved
 }
 function unified63(){return d.hero.skillLevels['lv:all:base']}
-function skillLevel(n){return specialOf(d.hero.job,n)?.noLevel?null:base63(n)+craftLevel63(linkedBase(n)||n)}
+function skillLevel(n){return specialOf(d.hero.job,n)?.noLevel||skillPacks[d.hero.job]?.nativeCards?.[n]?.previewPair?null:base63(n)+craftLevel63(linkedBase(n)||n)}
 function base63(n){const special=specialOf(d.hero.job,n)
  const native=skillPacks[d.hero.job]?.nativeCards?.[n]
+ if(native?.previewPair)return null
  if(native)return unified63()??d.hero.skillLevels[levelKey(n)]??native.refLevel
  if(special?.page?.heals)return unified63()??d.hero.skillLevels[levelKey(n)]??special.level
  const pet=window.showSuiyuanAtlas?.baiRecord?.(n)?.petLevel
@@ -508,7 +509,7 @@ function healGrowth(s){
 function nativeGrowth(n,c,lv,live=true){
  const row=(label,a,b)=>'<div><span>'+esc(label)+'</span><b>'+a+' → '+b+'（+'+(b-a)+'）</b></div>'
  const group=(label,rows)=>'<small>'+label+'</small><div class="moveBrief">'+rows+'</div>'
- const ref=group(esc(c.sampleNote||'素心截圖')+' · '+c.refLevel+' → '+(c.refLevel+1)+' 級',c.fixedCompare?c.rows.map(([k,v])=>'<div><span>'+esc(k)+'</span><b>'+esc(v)+'（不變）</b></div>').join(''):c.samples.map(r=>row(...r)).join(''))
+ const ref=group(esc(c.sampleNote||'素心截圖')+(c.previewPair?' · 預覽 → 下一級':' · '+c.refLevel+' → '+(c.refLevel+1)+' 級'),c.fixedCompare?c.rows.map(([k,v])=>'<div><span>'+esc(k)+'</span><b>'+esc(v)+'（不變）</b></div>').join(''):c.samples.map(r=>row(...r)).join(''))
  let build=''
  if(live&&c.project){
   const a=total()
@@ -523,7 +524,7 @@ function nativeGrowth(n,c,lv,live=true){
   }
  }
  return (build?group('目前配裝推估 · '+lv+' → '+(lv+1)+' 級',build):'')+ref+
-  '<details class="growth62"><summary>'+esc(n)+' · 本家 2 階公式</summary><p>'+esc(c.formula)+'</p><small>原始欄位 '+c.id+' · 已含進階效果。</small></details>'
+  '<details class="growth62"><summary>'+esc(n)+(c.previewPair?' · 武韻分支公式':' · 本家 2 階公式')+'</summary><p>'+esc(c.formula)+'</p><small>原始欄位 '+c.id+(c.previewPair?' · 未套用本體進階效果。':' · 已含進階效果。')+'</small></details>'
 }
 function growth62(n,lv,m){
  const native=skillPacks[d.hero.job]?.nativeCards?.[n]
@@ -550,7 +551,8 @@ function levelPicker(n,m){
  const bai=window.showSuiyuanAtlas?.baiRecord?.(n)
  const curve=skillGrowth.sharedCurve(bai)
  const native=skillPacks[d.hero.job]?.nativeCards?.[n]
- const note=native?(native.project?'技能卡以素心參考面板顯示。':'僅列同面板核對過的等級。'):special?.page?.heals?'僅顯示同面板實測等級的治療量。':bai?(bai.heldRate&&m?.rate===bai.heldRate?'此段僅計倍率，成長待核對。':
+ if(native?.previewPair)return '<div class="skillLevel">'+nativeGrowth(n,native,lv)+'</div>'
+ const note=native?.curve?'技能卡採用江月參考面板，其他等級為校準推估。':native?(native.project?'技能卡以素心參考面板顯示。':'僅列同面板核對過的等級。'):special?.page?.heals?'僅顯示同面板實測等級的治療量。':bai?(bai.heldRate&&m?.rate===bai.heldRate?'此段僅計倍率，成長待核對。':
   bai.observedOnly?'數值依當級截圖。木樁只計倍率。':
   curve&&d.calc.面板校正===skillGrowth.revised?(lv===curve.start||lv===curve.start+1?'依目前角色面板估算。':'依已核對的相鄰等級線性推估。')+(bai.heldRate?'未核對的分段僅顯示截圖值。':''):
   curve&&bai.sampleBases?'切換至修正版可套用成長公式。':''):skillGrowth.active(d.calc)?(family!==n?'與'+esc(family)+'共用等級 · ':'')+'依有效等級與攻擊係數推估，特殊效果另計。':n==='荊軻·影絕'?'與荊軻現匕共用等級 · 53、60 級有截圖，固定項待補':dagger?(lv===53||lv===54?'53 → 54 級實測 +224':'超出 53～54 級，沿用每級 +224 線性推估'):(family!==n?'與'+esc(family)+'共用 · ':'')+'缺逐級原值，沿用原倍率與參考數值'
@@ -712,7 +714,7 @@ function shadowReady(){return orbitHas('荊軻·影絕')}
 function branchMove(m,name){
  const old=dreamForm(m.name),next=dreamForm(name)
  const auto=m.interval&&(m.interval===old?.cd||m.name===soulNames[1]&&m.interval===4)
- const interval=next?(auto?next.cd||0:m.interval):0
+ const interval=talentBase(name)==='江月見重山'?m.interval:next?(auto?next.cd||0:m.interval):0
  return {...m,...dbMove(name,m.count),interval}
 }
 function liveBranch(m){

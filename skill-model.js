@@ -41,6 +41,7 @@ for(const [k,f] of Object.entries(fileValues.source)){
 }
 const index41=x=>{
  if(!x||x.n==='普通攻擊')return null
+ if(x.n==='江月·遺光')return lookup('素問','江月見重山')||x
  if(baiVersions(x.n))return lookup('百家',baiBase(x.n))||x
  if(x.n==='百裂千擊·連擊')return lookup('碎夢','百裂千擊')
  if(['斬滅','一夢千一·斬滅'].includes(x.n))return book.find(y=>y.n==='一夢千一'&&y.cat)||book.find(y=>y.n==='一夢千一')
@@ -253,6 +254,7 @@ function slotFor(x){
 }
 function optionsFor(x){
  const native=skillPacks[x.cat]?.nativeCards?.[x.n]
+ if(native?.parts)return native.parts.map(([label,p],order)=>({p,q:p,desc:label+' · 內功風傷害 '+p+'%',element:native.element,order}))
  if(native)return native.rate?[{p:native.rate,q:native.rate,desc:native.id+' · 2 階 · 內功'+(native.element||'水')+'傷害 '+native.rate+'%',element:native.element||'水',order:0}]:[]
  if(borrowed(x.n))return []
  if(baiCards[x.n])return baiCards[x.n].rates
@@ -296,10 +298,10 @@ show.picker=(m,p)=>{
  const rule=info?.targetRule&&show.targetRule(m)
  const condition=rule&&!rule.fixedIgnore&&(!rule.pveOnly||p!=='duel')
   ?'<div style="margin-top:10px">'+field(p+'.baiTarget',rule.label,Object.keys(rule.factors).filter(k=>p==='duel'||k!==rule.playerOnly))+'</div>':''
- const brief=(info?.calcHint||'')+rules+(info?.observedOnly?'本招只帶入倍率，不加等級成長。截圖總傷害不直接套用。':'')+prompt+(rows.length?'':hint)+missing
+ const brief=(native?.calcHint||'')+(info?.calcHint||'')+rules+(info?.observedOnly?'本招只帶入倍率，不加等級成長。截圖總傷害不直接套用。':'')+prompt+(rows.length?'':hint)+missing
  if(!rows.length)return brief?'<small>'+brief+'</small>':''
  if(m.mode==='圖 5 參照'||isRuin(x.n)||isSoul(x.n)||charged(x.n))return ''
- return (foreign?'<small>'+hint+'</small>':'')+'<details '+(!m.rate&&!m.elem?'open ':'')+'class="dbPanel" id="db'+p.replaceAll('.','')+'"><summary>資料庫倍率 · '+rows.length+' 筆可選</summary><small>'+brief+'每次只帶入一個說明欄的攻擊及元素倍率，保留固定傷害和段數。查表值未補齊，效果、治療與分段欄不代表整招傷害。</small><label>倍率欄位<select aria-label="資料庫倍率">'+rows.map((o,i)=>choice(i,o.desc,(!!rule||info?.petLevel||info?.sampleBases||info?.heldRate||info?.playerRate||info?.formulaId==='960420'||info?.observedOnly)&&m.rate===o.p&&m.elem===o.q&&(m.name!=='千刃一念'||o.p!==198||i===(m.skySword?4:1))&&(m.name!=='寵追萌打·絕'||o.p!==179.52||o.element===(m.petWind?'風':'火'))&&(m.name!=='大風起'||i===(m.windParticipant?1:0))&&(m.name!=='攬芳相攜'||o.p!==802.032||i===(m.jadeShadow?2:1))&&(m.name!=='移步生塵'||o.p!==59.4||i===(m.floatTick?2:0)))).join('')+'</select></label><button type="button" data-dbapply="'+p+'">帶入所選倍率</button></details>'+condition
+ return (foreign?'<small>'+hint+'</small>':'')+'<details '+(!m.rate&&!m.elem?'open ':'')+'class="dbPanel" id="db'+p.replaceAll('.','')+'"><summary>資料庫倍率 · '+rows.length+' 筆可選</summary><small>'+brief+(native?.calcHint?'':'每次只帶入一個說明欄的攻擊及元素倍率，保留固定傷害和段數。查表值未補齊，效果、治療與分段欄不代表整招傷害。')+'</small><label>倍率欄位<select aria-label="資料庫倍率">'+rows.map((o,i)=>choice(i,o.desc,(native?.parts||!!rule||info?.petLevel||info?.sampleBases||info?.heldRate||info?.playerRate||info?.formulaId==='960420'||info?.observedOnly)&&m.rate===o.p&&m.elem===o.q&&(m.name!=='千刃一念'||o.p!==198||i===(m.skySword?4:1))&&(m.name!=='寵追萌打·絕'||o.p!==179.52||o.element===(m.petWind?'風':'火'))&&(m.name!=='大風起'||i===(m.windParticipant?1:0))&&(m.name!=='攬芳相攜'||o.p!==802.032||i===(m.jadeShadow?2:1))&&(m.name!=='移步生塵'||o.p!==59.4||i===(m.floatTick?2:0)))).join('')+'</select></label><button type="button" data-dbapply="'+p+'">帶入所選倍率</button></details>'+condition
 }
 const families38=Object.values(skillPacks).flatMap(pack=>pack.families||[])
 const tags38=skillSection('tags38')
@@ -342,16 +344,16 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const line=(k,v)=>'<div class="s38row"><span>'+e(k)+'</span><span>'+gold38(String(v))+'</span></div>'
  function figures39(ratio){
  if(native){
-  const offset=lv-native.refLevel,known=offset===0||offset===1
+  const offset=native.previewPair?0:lv-native.refLevel,known=offset===0||offset===1
   const vals=known?native.samples.map(row=>row[1+offset]):native.project?.(lv)
-  const label=known?'素心截圖':vals?'素心參考面板 · 推估':'僅有 '+native.refLevel+'、'+(native.refLevel+1)+' 級截圖'
+  const label=known?'素心截圖':vals?(native.curve?'江月':'素心')+'參考面板 · 推估':'僅有 '+native.refLevel+'、'+(native.refLevel+1)+' 級截圖'
   if(!known&&native.fixedCompare)return '<small>'+e(label)+'，本級效果待核對。</small>'
   const entries=native.samples.map(([key],i)=>{
    const pct=Array.isArray(native.ratio)?native.ratio[i]:native.ratio
    const value=vals?vals[i]+(native.units?.[i]??native.suffix??''):'本級待核對'
    return line(key.split('／')[0],ratio&&pct?pct:value)
   })
-  return '<small>'+e(known&&native.sampleNote?native.sampleNote:label)+'</small>'+entries.join('')+native.rows.map(([key,value])=>line(key,value)).join('')
+  return '<small>'+e(known&&native.sampleNote?native.sampleNote:label)+'</small>'+entries.join('')+native.rows.map(([key,value])=>line(key,value)).join('')+(native.previewPair&&job!==d.hero.job?line('遺光 · 武韻解鎖','技能傷害提升 7.5%'):'')
  }
  if(spec?.noLevel){
   if(!page43)return '<small>截圖只顯示名稱及圖示，數值待補。</small>'
@@ -463,7 +465,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const branches=family.length>1?'<div class="s38foot"><b>技能分支</b>'+family.map(y=>'<button type="button" '+((skillPacks.碎夢.families.some(f=>f[1]===y.n)||gatedBase(y.n))&&!unlocked(y.n)?'class="lock46" aria-description="武韻未解鎖，僅供預覽" ':'')+'data-var38="'+e(y.n)+'" data-active47="'+(y.n===active47)+'" aria-pressed="'+(y.n===n)+'" title="'+e(y.n)+'" aria-label="'+e(y.n)+'">'+icon(y.n,y)+'</button>').join('')+'</div>':''
  return '<div class="skillBrief s38" role="region" aria-label="技能介紹" data-slot38="'+i+'" data-name38="'+e(n)+'"><div class="s38head"><div class="s38art">'+icon(n,x)+(spec?.noLevel||page43?.branchOnly||page43?.release?'':'<b>'+lv+'級</b>')+'</div><div><strong>'+e(n)+'</strong>'+(stage?'<i class="picked64 tier'+stage.index+'">'+stage.label+'</i>'+(page43?.motto?'<small>'+e(page43.motto)+'</small>':''):page43?(page43.release?'<i>預覽</i>':spec?.noLevel?'<i>固定</i>':page43.branchOnly?'':page43.study||baiCards[n]?'<i class="study51">初傳</i>':page43.grade?'<i class="ultimate50"'+(page43.grade==='絕塵'?' style="background:#934e9d;color:white"':'')+'>'+e(page43.grade)+'</i>':'<i>化境</i>')+'<small>'+page43.motto+'</small>':shadow?'<i>化境</i><small>長誓拋熱血，魂消影驚絕</small>':'')+'</div>'+(atlas?(equipText?'<button data-equip="1">'+equipText+'</button>':''):preview||i===-2?'':'<button data-act="rm:'+i+'">卸下</button>')+'</div>'+
  '<div class="s38bar">'+(cd||cd===0?'<span>◷ '+(cd>=60?Math.floor(cd/60)+'分鐘'+(cd%60?+(cd%60).toFixed(2)+'秒':''):cd+'秒')+'</span>':'')+(spec?.desc?.split('｜')[0]??page43?.tags??tags38[n]??'').split(/[ ·]+/).filter(Boolean).map(v=>'<span>'+e(v)+'</span>').join('')+'<div>'+['簡','數'].map((v,j)=>'<button type="button" data-view38="'+j+'" aria-pressed="'+(!!j===num)+'">'+v+'</button>').join('')+'</div></div>'+
- (stage?.html||'')+refNote+(preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body'+(num?' numbers101':'')+'">'+(stage?.reference||'')+(!stage&&!spec?.noLevel&&(native||native67(x))?'<small class="native67">本家 · 2 階</small>':'')+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+ (shadow?compare65(lv):'')+(native?'':formula53(n))+end43:page43?simple43(page43):shared?simple43({intro:shared.intro}):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
+ (stage?.html||'')+refNote+(preview?'<small class="s38warn">'+e(preview)+'</small>':'')+'<div class="s38body'+(num?' numbers101':'')+'">'+(stage?.reference||'')+(native?.previewPair?'<small class="native67">天問限定 · 武韻分支</small>':!stage&&!spec?.noLevel&&(native||native67(x))?'<small class="native67">本家 · 2 階</small>':'')+(num?figures+extra41+'<div data-wy40="'+e(job)+'">'+skillStatus(n,job)+'</div>'+ (shadow?compare65(lv):'')+(native?'':formula53(n))+end43:page43?simple43(page43):shared?simple43({intro:shared.intro}):'<div class="skillText">'+gold38(intro)+'</div>'+(shadow?'<p>昔強秦當道，燕如危卵，眾皆束手，唯荊軻敢憑六尺之軀陷陣之志刺出必死一刀，為刺客一途揚名天下。碎夢承先輩之志，行刺客之道，於幽冥處破天光，於無聲處斥風雷，一息尚存，九死不悔。</p>':''))+'</div>'+branches+
  (num&&(!native||native.ratio)&&(!spec?.noLevel||page43?.hasRatio)&&(!baiCards[n]||baiCards[n].damage)&&(!companionCards[n]||companionCards[n].parts.length)?'<label class="s38pct">顯示百分比數值<input type="checkbox" data-pct38 '+(percent?'checked':'')+'></label>':'')+(num?(shadow?compare65(lv):'')+(native?'':formula53(n)):'')+'</div>'
 }
 document.addEventListener('change',ev=>{
@@ -551,6 +553,8 @@ show.nativeId67=k=>native67(byKey.get(String(k)))
 show.default67=n=>{
  const x=lookup(d.hero.job,n)
  if(!native67(x)||x.cat!==d.hero.job||x.n!==n)return null
+ const preset=skillPacks[x.cat]?.nativeCards?.[n]
+ if(preset?.parts)return {rate:preset.rate,elem:preset.rate}
  const why=skillRecords[n]?.why||''
  if(/待核|可能|僅|相似|其他詞|關聯|未能|相符但/.test(why))return null
  const rows=optionsFor(x).filter(r=>!r.desc.startsWith('候選'))
@@ -627,6 +631,7 @@ show.applyRow=b=>{
  const row=availableRows85(x,p,m.name)[b.closest('details').querySelector('select').selectedIndex]
  if(!row)return
  if(row.desc.startsWith('候選')&&!confirm(row.desc+'\n名稱與用途仍待核對。要用這一欄取代目前的攻擊與元素倍率嗎？'))return
+ if(m.name==='江月·遺光'||m.name==='江月見重山')m.hits=1
  if(m.name==='千刃一念')m.skySword=row.desc.startsWith('天門墜')
  if(m.name==='寵追萌打·絕')m.petWind=row.element==='風'
  if(m.name==='大風起')m.windParticipant=row.element==='土'
@@ -634,7 +639,7 @@ show.applyRow=b=>{
  if(m.name==='移步生塵')m.floatTick=row.desc.startsWith('浮空')
  Object.assign(m,{rate:row.p,elem:row.q,mode:'手填倍率'})
  if(p==='duel')d.manual[manualKey(m.name)]={...m}
- else if(d.group==='攜帶技能'&&selected()===m&&!d.manual[manualKey(m.name)])Object.assign(d.duel,{rate:m.rate,elem:m.elem,...(m.name==='千刃一念'?{skySword:m.skySword}:{}),...(m.name==='寵追萌打·絕'?{petWind:m.petWind}:{}),...(m.name==='大風起'?{windParticipant:m.windParticipant}:{})})
+ else if(d.group==='攜帶技能'&&selected()===m&&!d.manual[manualKey(m.name)])Object.assign(d.duel,{rate:m.rate,elem:m.elem,...(m.name==='江月·遺光'||m.name==='江月見重山'?{hits:1}:{}),...(m.name==='千刃一念'?{skySword:m.skySword}:{}),...(m.name==='寵追萌打·絕'?{petWind:m.petWind}:{}),...(m.name==='大風起'?{windParticipant:m.windParticipant}:{})})
  render();save()
  if(p!=='duel'){const opt=$('moveOptions'+p.split('.')[2]);if(opt)opt.open=true}
  const box=$('db'+p.replaceAll('.',''))
