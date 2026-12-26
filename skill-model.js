@@ -240,7 +240,7 @@ function unlocked(n){
  return !oldSoul(n)&&(n!==soulNames[1]||soulTalent(2))&&(n!==ruinNames[1]||ruinReady())&&(n!=='荊軻·影絕'||shadowReady())
 }
 function branchSlot(name){
- if(d.hero.job==='鐵衣'&&ironBase(name)!==undefined)return d.hero.skills.findIndex(m=>equipped(m)&&ironBase(m.name)===ironBase(name))
+ if(['鐵衣','素問'].includes(d.hero.job)&&talentBase(name)!==undefined)return d.hero.skills.findIndex(m=>equipped(m)&&talentBase(m.name)===talentBase(name))
  const family=skillPacks.碎夢.families.find(f=>f.includes(name))
  return d.hero.skills.findIndex(m=>equipped(m)&&(family&&d.hero.job==='碎夢'?family.includes(m.name):baiVersions(name)?samePick(name,m.name):m.name===name))
 }

@@ -83,11 +83,12 @@ for(const [root,items] of baiFamilies){
 }
 const baiVersions=n=>Object.hasOwn(skillCatalogue.百家,n)?baiFamilies.get(n.split('·')[0]):undefined
 const baiBase=n=>baiVersions(n)?.[0]||n
-function ironBase(n){
+function talentBase(n){
  const family=wuyunJobs.get('鐵衣')?.branchBase
+ if(n==='化羽'||n==='化羽·靈護')return '化羽'
  return family?.[n]||(family&&Object.values(family).includes(n)?n:undefined)
 }
-const samePick=(a,b)=>ironBase(a)?ironBase(a)===ironBase(b):baiBase(commonName(a))===baiBase(commonName(b))
+const samePick=(a,b)=>talentBase(a)?talentBase(a)===talentBase(b):baiBase(commonName(a))===baiBase(commonName(b))
 function occupiedElsewhere(list,i,n){
  return !!n&&list.some((m,j)=>i!==j&&equipped(m)&&samePick(m.name,n))
 }
