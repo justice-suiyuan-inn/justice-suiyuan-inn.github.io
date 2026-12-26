@@ -5,9 +5,9 @@ function statPanel(title,keys){
   const nested=statChildren(k)
   if(!nested.length)return row(k)
   const labels={'外功攻擊區間':'外功攻擊','內功攻擊區間':'內功攻擊','抗外會心':'抗外功會心','抗內會心':'抗內功會心'}
-  const reference=k==='元素攻擊'?'<small>各系套用共用加成，再計各自詞條。主欄獨立顯示，沒有單系資料時沿用共用值。</small>'+
+  const reference=k==='元素攻擊'?'<small>'+d.hero.job+'主元素為'+mainElementText(d.hero.job)+'。全元素攻擊加到共用欄及八系，地區詞條只加到指定三系。技能依傷害屬性取值。</small>'+
    '<details id="elementSample"><summary>碎夢截圖對照（不計入配裝）</summary><p>元素攻擊 12032<br>雷、金、木攻擊 12149<br>火、冰、土、水、風攻擊 11603</p></details>':''
-  return group(k,k==='攻擊區間'?'攻擊':k,nested.map(n=>row(n,labels[n])).join('')+reference)
+  return group(k,k==='攻擊區間'?'攻擊':k,nested.map(n=>row(n,k==='元素攻擊'&&mainElements[d.hero.job]?.includes(n[0])?n+' · 主':labels[n])).join('')+reference)
  }).join('')+'</section>'
 }
 function detailsView(job){
