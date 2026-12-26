@@ -1,6 +1,6 @@
 function createTrainingPage({trait,all,val,decorate,tr,related,inner,badge,ir,byId,desc,labels,caption,linked,cycle,cycles,records,clean,special,named,aliases,typeNames}){
- const ranges={'台服 48':[0,48],'流派':[0,23],'江湖':[23,40],'賽季':[40,45],'閒遊':[45,48]}
- const inRange=(x,r)=>!ranges[r]||x.order>=ranges[r][0]&&x.order<ranges[r][1]
+ const ranges={'大特質':1,'流派特質':1,'賽季特質':1,'江湖特質':1,'閒遊':1}
+ const inRange=(x,r)=>!ranges[r]||traitType(x)===r
  const subNav=()=>type!==trait?'':'<div class="twTabs" aria-label="特質分類">'+['全部',...Object.keys(ranges)].map(label=>'<button type="button" data-tw-range="'+label+'">'+label+'</button>').join('')+'</div>'
  let scope='',type=trait,query='',category='',filter='',current=all[0],dest='',selectedLevel=1
  const option=(val,text,pick)=>'<option value="'+esc(val)+'" '+(String(pick)===String(val)?'selected':'')+'>'+esc(text)+'</option>'
@@ -13,8 +13,11 @@ function createTrainingPage({trait,all,val,decorate,tr,related,inner,badge,ir,by
  }
  function equip(x){
   if(!all.includes(x)||x.g==='歷代賽季'||x.passive)return ''
-  const items=d.hero.load[x.t],free=items.findIndex(r=>!r.name.trim()&&!r.gem&&!r.mods.length)
-  const options=items.map((r,i)=>[''+i,'第 '+(i+1)+' 格 · '+(r.name||'空位')])
+  const items=d.hero.load[x.t],ok=i=>x.t!==trait||traitAvailable(d.hero,i,x.n)
+  if(x.t===trait&&(x.n===majorTraits[d.hero.job]||Object.values(fixedSmall).includes(x.n)))return '<small>職業專屬特質，由對應職業自動裝備。</small>'
+  const free=items.findIndex((r,i)=>ok(i)&&!r.name.trim()&&!r.gem&&!r.mods.length)
+  const options=items.map((r,i)=>[''+i,(x.t===trait?traitLabel(i):'第 '+(i+1)+' 格')+' · '+(r.name||'空位')]).filter(([i])=>ok(+i))
+  if(!options.length&&x.t===trait)return '<small>目前沒有可用的對應格位。</small>'
   if(x.t===inner)options.push(['g0','內功比較 A'],['g1','內功比較 B'])
   const chosen=options.some(r=>r[0]===dest)?dest:free<0?'':String(free)
   return '<div class="tgEquip"><label>帶到<select id="tgDest">'+option('','選擇位置',chosen)+options.map(([v,s])=>option(v,s,chosen)).join('')+'</select></label><button data-tg-apply>套用名稱</button></div><small>套用後請核對面板，只補尚未計入的常駐屬性。</small>'
@@ -72,9 +75,9 @@ function createTrainingPage({trait,all,val,decorate,tr,related,inner,badge,ir,by
  function applyName(){
   const x=current,s=$('tgDest').value
   if(!s)return $('tgDest').focus()
-  if(s.startsWith('g')){const i=+s[1];d.gems[i].name=x.n;save();visit(3,{gem:i});return}
+  if(x.t===inner&&s.startsWith('g')){const i=+s[1];d.gems[i].name=x.n;save();visit(3,{gem:i});return}
   const i=Number(s),items=d.hero.load[x.t],old=items[i]
-  if(!old)return
+  if(!old||x.t===trait&&!traitAvailable(d.hero,i,x.n))return
   if(named(x.t,old.name)!==x){
    if((old.name.trim()||old.gem||old.mods.length)&&!confirm('要換成「'+x.n+'」嗎？第 '+(i+1)+' 格的原名稱與詞條將被取代。'))return
    items[i]=item(x.n)

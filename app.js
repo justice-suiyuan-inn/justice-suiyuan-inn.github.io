@@ -102,7 +102,7 @@ function update(e){
  put(p,value)
  if(/^hero[.]load[.](內功|特質)[.]\d+[.]name$/.test(p))training.updateSlot(id,+p.split('.')[3],value)
  if(p.startsWith('hero.workshop.')){refresh();save();return}
- if(p==='hero.job'){specialIndex=-1;talentPreview=-1;arrangeSkills(d);openCell.技能=-1;starSelect=starPanel='';d.hero.stats={...baseFor(value)}}
+ if(p==='hero.job'){specialIndex=-1;talentPreview=-1;arrangeSkills(d);openCell.特質=openCell.技能=-1;starSelect=starPanel='';d.hero.stats={...baseFor(value)}}
  if(p==='group'){
  d.choice=0
  if(value!=='攜帶技能'){let n=split(book[value]).find(n=>stanceAllows(value,n));d.duel={...dbMove(n,0,true),...d.manual[manualKey(n)]}}
@@ -188,6 +188,7 @@ document.onclick=e=>{
   return
  }
  if(act==='zhouPick'||act==='zhouSet')return zhouChange(act,k)
+ if(['traitMode','traitClear','traitRestore'].includes(act))return handleTraitAction(act,i)
  if(act==='cell')return selectHomeCell(k,j)
  if(['dream','dreamCD','dreamAdd'].includes(act))return useDream(act,i,j)
  if(act==='equipSoul'){
@@ -219,7 +220,7 @@ document.onclick=e=>{
  if(act==='plus')path(k).push(mod())
  if(act==='drop')path(k).splice(+j,1)
  if(act==='item')path(k).push(item())
- if(act==='toggle'){let v=path(k);v.off=!v.off}
+ if(act==='toggle'){if(k.startsWith('hero.load.特質.')&&lockedTrait(Number(k.split('.')[3])))return;let v=path(k);v.off=!v.off}
  if(act==='detach')delete path(k).gem
  if(act==='rm'){
   if(!lanes[i])return
@@ -240,7 +241,7 @@ document.onclick=e=>{
  }
  if(act==='template'||act==='class'){
  if(!confirm('取代目前攜帶技能與次數？'))return
- openCell.技能=-1;d.hero.procs=[];d.hero.skills=act==='template'?template():split(book[d.hero.job]).filter(n=>stanceAllows(d.hero.job,n)&&!suBasic(n)).slice(0,5).map(n=>({...timing,mods:[],...dbMove(n,1)}));arrangeSkills(d);resetChoice()
+ openCell.特質=openCell.技能=-1;d.hero.procs=[];d.hero.skills=act==='template'?template():split(book[d.hero.job]).filter(n=>stanceAllows(d.hero.job,n)&&!suBasic(n)).slice(0,5).map(n=>({...timing,mods:[],...dbMove(n,1)}));arrangeSkills(d);resetChoice()
  }
  if(act==='equip'){
  if(d.replace==='額外加入')return alert('請先在上方指定要替換的首頁內功格。')
@@ -264,7 +265,8 @@ function safe(x,model){
  if(typeof model!=='object')return x
  let out={}
  for(let k of Object.keys(model)){
-  if(model.skills&&k==='skillLevels')out[k]=readSkillLevels(x[k])
+  if(model.skills&&k==='traitSpare')out[k]=safe(x[k],[item()])
+  else if(model.skills&&k==='skillLevels')out[k]=readSkillLevels(x[k])
   else if(model.skills&&['reserve','procs'].includes(k)){
    if(!Array.isArray(x[k])||x[k].length>200)throw Error()
    out[k]=x[k].map(m=>safe(m,blankMove()))
@@ -313,7 +315,7 @@ $('file').onchange=async e=>{
  }
  if(!Number.isInteger(v.choice)||v.choice<0||v.choice>=v.hero.skills.length)throw Error()
  if(!confirm('以匯入檔取代目前新版設定？'))return
- d=arrangeSkills(v);openCell.技能=-1;save();chooseTab(0)
+ d=arrangeSkills(v);openCell.特質=openCell.技能=-1;save();chooseTab(0)
  }catch{d=prev;alert('無法讀取，請使用本頁匯出的角色配置 JSON。')}
 }
 d=fresh()

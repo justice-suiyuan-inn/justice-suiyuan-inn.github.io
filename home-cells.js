@@ -12,7 +12,8 @@ function tiles93(t,i){
  const match=(r,x)=>x.name===r.n||(!sk&&training.named(t,x.name)?.n===r.n)
  const own=r=>equipped(cur)&&match(r,cur)&&!r.v?.startsWith('@')
  const taken=r=>items.some((x,j)=>j!==i&&equipped(x)&&match(r,x))
- const choices=rows.filter(r=>own(r)||!taken(r))
+ const choices=rows.filter(r=>(own(r)||!taken(r))&&(t!=='特質'||traitAvailable(h,i,r.n)))
+ if(t==='特質')return choiceList93(t,i,choices.map(r=>({...r,g:traitType(r)})),own)
  if(!sk)choices.sort((a,b)=>Number(b.g===h.job)-Number(a.g===h.job))
  return choiceList93(t,i,choices,own)
 }
@@ -60,6 +61,7 @@ function focusSkills(i,selected=false,t='技能'){
 function put93(b){
  const {type93:t,pos93:p}=b.closest('.choices93').dataset,i=+p,v=b.dataset.put93
  if(openCell[t]!==i||b.hidden)return
+ if(t==='特質'&&!traitAvailable(d.hero,i,v))return
  if(t==='技能'){
   if(b.getAttribute('aria-pressed')!=='true')applySlot93(i,v)
   focusSkills(i,true)
@@ -86,22 +88,22 @@ function applySlot93(i,n){
   }else swapSkill(i,n?{...blankMove(),...dbMove(n,1)}:blankMove())
 }
 function cellGrid(t){
- const skill=t==='技能',gem=t==='內功',items=skill?d.hero.skills.map(liveBranch):d.hero.load[t],n=skill?8:gem?6:7
+ const skill=t==='技能',gem=t==='內功',items=skill?d.hero.skills.map(liveBranch):d.hero.load[t],n=skill?8:gem?6:items.length
  const cell=i=>{
-  const x=items[i],name=x&&equipped(x)?x.name.trim():'',label=t+'第 '+(i+1)+' 格　'+(name||'空位')
-  const kind=skill?(name?category(x,d.hero.job):lanes[i].join('・')):''
+  const x=items[i],name=x&&equipped(x)?x.name.trim():'',label=(t==='特質'?traitLabel(i):t+'第 '+(i+1)+' 格')+'　'+(name||'空位')
+  const kind=t==='特質'?(lockedTrait(i)?(i===0?'固定大特質':'固定小特質'):i===1||i===9&&!d.hero.traitSplit?'大特質':'一般特質'):skill?(name?category(x,d.hero.job):lanes[i].join('・')):''
   const art=skill&&name?skillArt[name.replace(/[・．]/g,'·').replace(/·金$/,'')]:''
   const image=name?(slotArt[art]?art:''):gem?'gem':'flower'
   const lv=skill&&name?skillLevel(name):name&&x.gem?x.gem.lv:''
   const shape=(!gem&&!name||t==='特質')?'petal':'round'
   const icon=(name&&art93(t,name))||(image?'<img alt="" draggable="false" src="'+slotArt[image]+'">':'<span>'+esc([...name][0])+'</span>')
-  return '<button type="button" class="loadCell '+(name?'filled':'empty')+(skill&&i===2?' ultimate':'')+'" data-kind="'+esc(kind)+'" title="'+esc(label+kind)+'" aria-label="'+esc(label+" "+kind)+'" aria-pressed="'+(openCell[t]===i)+'" data-act="cell:'+t+':'+i+'"><i class="'+shape+'" style="--tone:'+(185+(name.codePointAt(0)||0)%96)+'">'+icon+(lv?'<b>'+lv+'</b>':'')+'</i>'+(skill&&!name?'<em>'+(!name&&i===7?'本家・潛學<br>百家':esc(kind))+'</em>':'')+(name?'<small>'+esc(name)+'</small>':'')+'</button>'
+  return '<button type="button" class="loadCell '+(name?'filled':'empty')+(skill&&i===2?' ultimate':'')+'" data-kind="'+esc(kind)+'" title="'+esc(label+kind)+'" aria-label="'+esc(label+" "+kind)+'" aria-pressed="'+(openCell[t]===i)+'" data-act="cell:'+t+':'+i+'"><i class="'+shape+'" style="--tone:'+(185+(name.codePointAt(0)||0)%96)+'">'+icon+(lv?'<b>'+lv+'</b>':'')+'</i>'+(skill&&!name?'<em>'+(!name&&i===7?'本家・潛學<br>百家':esc(kind))+'</em>':'')+(name||t==='特質'?'<small>'+esc(name||(kind==='大特質'?'大格':'一般'))+'</small>':'')+'</button>'
  }
  const pos=openCell[t]
  const editor=pos>=0&&items[pos]?loadEditor93(
-  skill?(pos<3?'上排':'下排')+'第 '+(pos<3?pos+1:pos-2)+' 格 · '+lanes[pos].join('／'):t+'　·　第 '+(pos+1)+' 格',
+  skill?(pos<3?'上排':'下排')+'第 '+(pos<3?pos+1:pos-2)+' 格 · '+lanes[pos].join('／'):t==='特質'?traitLabel(pos):t+'　·　第 '+(pos+1)+' 格',
   'cell:'+t+':'+pos,skill&&equipped(items[pos])?levelPicker(items[pos].name,items[pos]):'',
-  skill||tab===0?tiles93(t,pos):'',skill?skillEditor(d.hero.skills[pos],pos):(gem?innerEditor(pos):traitEditor(pos))
+  t==='特質'&&lockedTrait(pos)?'':skill||tab===0?tiles93(t,pos):'',skill?skillEditor(d.hero.skills[pos],pos):(gem?innerEditor(pos):traitEditor(pos))
  ):''
  const row=(start,len)=>'<div class="loadRow">'+array(len,k=>cell(start+k)).join('')+'</div>'
  const extra=!skill&&items.length>n?fold('其他'+t+'　·　'+(items.length-n)+' 格','<div class="loadRow further">'+array(items.length-n,k=>cell(n+k)).join('')+'</div>','extra'+t):''

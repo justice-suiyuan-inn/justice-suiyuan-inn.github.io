@@ -80,7 +80,61 @@ function permits(list,i,k,job){
 function readSkillLevels(raw){
  return Object.fromEntries(Object.entries(raw||{}).filter(([k,v])=>k.startsWith('lv:')&&k.length<=200&&Number.isSafeInteger(v)&&v>0&&v<=1e9))
 }
+// 0、2 為職業固定格，3～8 為下排，9 起為可切換區。
+const smallName=job=>fixedSmall[job]||job+'專屬'
+const traitLabel=i=>['本門大特質','第二大格','本門小特質'][i]||(i<9?'下排第 '+(i-2)+' 格':'上排切換區第 '+(i-8)+' 格')
+const lockedTrait=i=>i===0||i===2
+const majorName=n=>Object.values(majorTraits).includes(n)
+const traitType=x=>majorName(x.n)?'大特質':x.g==='江湖'?'江湖特質':x.g==='賽季'||x.g==='歷代賽季'?'賽季特質':x.g==='閒遊'?'閒遊':'流派特質'
+function traitFits(h,i,n){
+ if(!n||lockedTrait(i)||i<0||i>=h.load.特質.length||n===majorTraits[h.job]||Object.values(fixedSmall).includes(n))return false
+ return majorName(n)===(i===1||i===9&&!h.traitSplit)
+}
+function traitAvailable(h,i,n){
+ return traitFits(h,i,n)&&!h.load.特質.some((v,j)=>j!==i&&equipped(v)&&v.name===n)
+}
+function arrangeTraits(h){
+ const prev=h.load.特質,legacy=typeof h.traitSplit!=='boolean'
+ if(legacy)h.traitSplit=prev.filter(v=>equipped(v)&&!majorName(v.name)&&v.name!==smallName(h.job)).length>6
+ h.traitAlt??=[item(),item()]
+ h.traitSpare??=[]
+ const cells=array(h.traitSplit?11:10,()=>item())
+ h.load.特質=cells
+ const waiting=[]
+ const keep=v=>{if(v?.name||v?.mods?.length)h.traitSpare.push(v)}
+ const pins=[majorTraits[h.job],null,smallName(h.job)]
+ for(const i of [0,2]){
+  const n=pins[i],v=prev.find(x=>x.name===n)
+  const j=h.traitSpare.findIndex(x=>x.name===n&&!x.off)
+  cells[i]=v||(j<0?item(n):h.traitSpare.splice(j,1)[0])
+  if(cells[i].name.endsWith('專屬'))cells[i].mods=[]
+  delete cells[i].off
+ }
+ prev.forEach((v,i)=>{
+  if(cells.includes(v))return
+  if(!legacy&&lockedTrait(i)){if(v.mods.length)keep(v);return}
+  if(v.off){keep(v);return}
+  if(!v.name||Object.values(fixedSmall).includes(v.name)||pins.includes(v.name)){keep(v);return}
+  if(!legacy&&traitAvailable(h,i,v.name))cells[i]=v
+  else waiting.push(v)
+ })
+ for(const v of waiting){
+  const i=cells.findIndex((x,j)=>!x.name&&traitAvailable(h,j,v.name))
+  if(i<0)keep(v);else cells[i]=v
+ }
+}
+function switchTraitMode(h,splitMode){
+ if(h.traitSplit===splitMode)return
+ const back=h.traitAlt.slice(0,splitMode?2:1)
+ h.traitAlt=h.load.特質.splice(9)
+ h.traitSplit=splitMode
+ h.load.特質.push(...back)
+ while(h.load.特質.length<(splitMode?11:10))h.load.特質.push(item())
+ arrangeTraits(h)
+}
+
 function arrangeSkills(x){
+ arrangeTraits(x.hero)
  syncInnerRegion(x)
  const h=x.hero,old=h.skills,chosen=old[x.choice],slots=array(8,blankMove)
  h.reserve??=[];h.procs??=[]
@@ -327,7 +381,7 @@ function migrate(x){
  x.hero.suMode=x.hero.suMode==='素心'?'素心':'天問'
  x.hero.stats={...baseFor(x.hero.job,x.hero.stance,x.hero.suMode)}
  x.hero.locked=true
- while(x.hero.load.特質.length<7)x.hero.load.特質.push(item())
+
  x.hero.skills=x.hero.skills.map(m=>({...timing,mods:[],...m}))
  return arrangeSkills(x)
 }
