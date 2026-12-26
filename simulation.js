@@ -82,8 +82,9 @@ function readSkillLevels(raw){
 }
 // 0、2 為職業固定格，3～8 為下排，9 起為可切換區。
 const smallName=job=>fixedSmall[job]||job+'專屬'
-const traitLabel=i=>['本門大特質','第二大格','本門小特質'][i]||(i<9?'下排第 '+(i-2)+' 格':'上排切換區第 '+(i-8)+' 格')
-const lockedTrait=i=>i===0||i===2
+const traitLabel=i=>['本門大特質','第二大特質','本門小特質'][i]||(i<9?'下排第 '+(i-2)+' 格':'上排切換區第 '+(i-8)+' 格')
+const closedTrait=i=>i===8
+const lockedTrait=i=>i===0||i===2||closedTrait(i)
 const majorName=n=>Object.values(majorTraits).includes(n)
 const traitType=x=>majorName(x.n)?'大特質':x.g==='江湖'?'江湖特質':x.g==='賽季'||x.g==='歷代賽季'?'賽季特質':x.g==='閒遊'?'閒遊':'流派特質'
 function traitFits(h,i,n){
@@ -95,7 +96,7 @@ function traitAvailable(h,i,n){
 }
 function arrangeTraits(h){
  const prev=h.load.特質,legacy=typeof h.traitSplit!=='boolean'
- if(legacy)h.traitSplit=prev.filter(v=>equipped(v)&&!majorName(v.name)&&v.name!==smallName(h.job)).length>6
+ if(legacy)h.traitSplit=prev.filter(v=>equipped(v)&&!majorName(v.name)&&v.name!==smallName(h.job)).length>5
  h.traitAlt??=[item(),item()]
  h.traitSpare??=[]
  const cells=array(h.traitSplit?11:10,()=>item())
@@ -112,7 +113,7 @@ function arrangeTraits(h){
  }
  prev.forEach((v,i)=>{
   if(cells.includes(v))return
-  if(!legacy&&lockedTrait(i)){if(v.mods.length)keep(v);return}
+  if(!legacy&&lockedTrait(i)&&!closedTrait(i)){if(v.mods.length)keep(v);return}
   if(v.off){keep(v);return}
   if(!v.name||Object.values(fixedSmall).includes(v.name)||pins.includes(v.name)){keep(v);return}
   if(!legacy&&traitAvailable(h,i,v.name))cells[i]=v
