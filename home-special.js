@@ -16,10 +16,10 @@ function specialEditor(v,list){
  const tiles=choiceList93('特殊技能',specialIndex,choices,r=>r.n===v.name)
  const state='<div data-skill-state="" data-special="'+esc(v.name)+'">'+skillStatus(v.name)+'</div>'
  const more=window.showSuiyuanAtlas.extra38(v.name)+state
- const blood=v.name==='碧血丹青'?bloodControls()+'<small>副本請填符合條件的施放次數。整招按 673.2% 計一次，忽視減傷按目標百分比減傷降低兩成估算。</small>':''
- const counts=v.name==='夢隱'?'':d.hero.procs.map((m,i)=>specialOf(d.hero.job,m.name)===v?field('hero.procs.'+i+'.count',m.name+' · 副本次數'):'').join('')
+ const options=v.options?.()||''
+ const counts=v.hideCount?'':d.hero.procs.map((m,i)=>specialOf(d.hero.job,m.name)===v?field('hero.procs.'+i+'.count',m.name+' · 副本次數'):'').join('')
  const detail=window.showSuiyuanAtlas.equippedIntro(v,-2)+'<div class="compactMove">'+fold('技能細節與試算資料',more,'specialMore'+specialIndex)+
-  (blood||counts?fold('進階設定',blood+counts,'specialOptions'+specialIndex):'')+'</div>'
+  (options||counts?fold('進階設定',options+counts,'specialOptions'+specialIndex):'')+'</div>'
  return loadEditor93('特殊技能 · 第 '+(specialIndex+1)+' 格','special:'+specialIndex,levelPicker(v.name),tiles,detail)
 }
 function toggleSpecial(i,pick=false){

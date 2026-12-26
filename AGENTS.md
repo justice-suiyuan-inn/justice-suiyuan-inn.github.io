@@ -13,7 +13,8 @@
 | 特質 | home-traits.js | hero特質 |
 | 內功、五行周天 | home-inner.js | hero內功 |
 | 攜帶技能 | home-moves.js | moves |
-| 特殊技能 | home-special.js | specialMoves |
+| 特殊技能共用介面 | home-special.js | specialMoves |
+| 各職業特殊技能與專屬設定 | special-職業.js，每職業一檔 | skillPacks.職業.specials，於職業技能之後、skill-data.js 之前載入 |
 | 武韻盤與操作 | home-wuyun.js | #wuyun |
 | 全職業小天賦、連線與配點規則 | wuyun-common.js | starStats、orbitData |
 | 職業中央與外圈天賦池 | wuyun-職業.js，每職業一檔 | defineWuyun |
