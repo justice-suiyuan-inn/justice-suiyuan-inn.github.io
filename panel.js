@@ -4,7 +4,7 @@ function homeFile(name){
  if(!homeFiles.has(name)){
   const script=document.createElement('script')
   const task=new Promise((resolve,reject)=>{
-   script.src=name+'.js'+(name==='training-data'?'?v=traits134':name==='home-traits'?'?v=card153':name==='home-combat'?'?v=blade152':name==='training-model'?'?v=card153':name==='inner-lines'?'?v=region132':name==='home-details'?'?v=elem128':name==='home-moves'?'?v=su125':name==='home-special'?'?v=su118':name==='home-cells'?'?v=season142':name==='home-math'?'?v=su124':name==='home-wuyun'?'?v=orbit154':name==='home-stat-fields'?'?v=elem14':'')
+   script.src=name+'.js'+(name==='training-data'?'?v=traits134':name==='home-traits'?'?v=card153':name==='home-combat'?'?v=blade152':name==='training-model'?'?v=card153':name==='inner-lines'?'?v=region132':name==='home-details'?'?v=elem128':name==='home-moves'?'?v=su125':name==='home-special'?'?v=su118':name==='home-cells'?'?v=season142':name==='home-math'?'?v=su124':name==='home-wuyun'?'?v=orbit155':name==='home-stat-fields'?'?v=elem14':'')
    script.onload=()=>resolve()
    script.onerror=()=>{
     homeFiles.delete(name)
@@ -72,10 +72,14 @@ const homeSections={
  points:{title:()=>'修行配點　·　'+attackKey(d.hero.job),files:['home-points'],body:()=>practice()},
  math:{title:()=>'試算公式與可調參數',files:['home-math'],body:()=>formulaContent()}
 }
+function orbitUsage(){
+ return '已用 '+usedOrbit(orbitData())+' 點'
+}
 function sectionHTML(id,opened){
  const section=homeSections[id]
  const content=section.ready&&opened.includes(id)?section.body():'<p data-pending role="status">載入中…</p>'
- return '<details name="homeSection" id="'+id+'"><summary>'+esc(section.title())+'</summary>'+content+'</details>'
+ const counter=id==='wuyun'?'<span id="orbitUsage" role="status" aria-atomic="true">'+orbitUsage()+'</span>':''
+ return '<details name="homeSection" id="'+id+'"><summary>'+esc(section.title())+counter+'</summary>'+content+'</details>'
 }
 function centerCompass(){
  const v=$('skyView')

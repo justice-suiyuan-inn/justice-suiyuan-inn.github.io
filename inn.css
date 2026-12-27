@@ -163,7 +163,7 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 .sky button.zone{background:transparent;border:0;border-radius:40px}
 .sky button.zone:hover{box-shadow:inset 0 0 12px #ffe59199}
 .sky button.zone.mode{background:linear-gradient(90deg,#fee699,#f8efbe 85%);color:#382514;font:bold 1.65cqw serif}
-.sky .points{position:absolute;top:3.5%;right:4%;width:4.5%;text-align:center;background:#10101b;border-radius:30px;font:1.8cqw/1.25 system-ui}
+.sky .points{position:absolute;top:2.95%;right:3.1%;width:7.6%;height:5.35%;display:grid;place-items:center;background:#10101b;border-radius:30px;font:600 clamp(9px,1.85cqw,16px)/1 system-ui;color:#fff1cc;white-space:nowrap;pointer-events:none}
 .sky .star.dim:is(:hover,:focus-visible,[aria-pressed=true]){outline:1px dashed #c3dcff;box-shadow:none;filter:none}
 .sky .star.mark{box-shadow:0 0 1.3cqw #a2d4ff95}
 .sky .star.mark i{filter:saturate(1.12)}
@@ -185,11 +185,10 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 .sky .star.mark i.sprite5{filter:brightness(2.3);mix-blend-mode:screen}
 .sky .star.mark:has(.sprite5)[data-act^="star:下"]{background:radial-gradient(#9562fa,#6338c3 57%,transparent 67%)}
 .sky .star.mark:has(.sprite5)[data-act^="star:上"]{background:radial-gradient(#ffeab4,#db8c33 57%,transparent 67%)}
-.sky .points{top:3.1%;right:3.4%;width:7.6%;font:1.35cqw/1.95 system-ui;color:#fff1cc;white-space:nowrap}
 .starSheet .nodeStat{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid #8bb6db50}
 .nodeStat small{display:block;font-size:13px}.nodeStat strong{color:#92f5cb}
 .starSheet button{margin:5px 3px}.starSheet #poolName{max-width:100%;padding:8px;background:#101e36;color:#fff;border:1px solid #6b8db2;border-radius:8px}.starSheet .lockReason{color:#ffd691}
-@container(max-width:850px){.orbit.fit .sky .points{font-size:1.42cqw}.orbit.fit .sky .star b{font-size:1.75cqw}}
+@container(max-width:850px){.orbit.fit .sky .star b{font-size:1.75cqw}}
 @container(min-width:851px){.starSheet.orbitNote{top:6.2cqw;height:50.08cqw;border-radius:16px 0 0 0;border-top:1px solid #859dc4aa}}
 
 .stat .statGroup{background:transparent;padding:0;border:0;box-shadow:none;margin:0;border-radius:0}
@@ -202,6 +201,10 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 .stat .line span{flex-shrink:0}.stat .line output{white-space:nowrap}.stat .line{flex-wrap:wrap;font-size:14px}.stat .line output{margin-left:auto}
 .stat .line em{display:block;font-size:11px;line-height:1.35}
 #wuyun{scroll-margin-top:80px}
+#wuyun>summary{line-height:30px;display:list-item;list-style-position:inside}
+#orbitUsage{float:right;display:inline-flex;align-items:center;gap:7px;border-radius:16px;padding:0 12px;height:30px;box-sizing:border-box;background:#102435;border:1px solid #bba46b8c;color:#ffe39c;font:600 15px/1.2 system-ui;font-variant-numeric:tabular-nums;white-space:nowrap}
+#orbitUsage::before{content:"";width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbda,#f5c156 56%,#bd831f);box-shadow:0 0 7px #f5c15699}
+@media(max-width:390px){#orbitUsage{font-size:14px;padding:0 8px;gap:5px}}
 #wuyun>.orbit{margin:0}
 @media(max-width:600px){#wuyun{padding:8px}#wuyun>summary{padding:5px}}
 #wuyun .orbit button{touch-action:manipulation}

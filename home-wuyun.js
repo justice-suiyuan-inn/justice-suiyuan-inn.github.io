@@ -46,7 +46,7 @@ function orbitDetail(p,job){
  const reset=on?btn('洗點','stars:off'):''
  const parent=starParent[id],max=starMax(id),rank=p.ranks[id]||0,effect=effectRank(p,id)
  const reason=opposed(p.ids,id)?'上下路互斥，請先洗掉另一條路線。':parent&&!p.ranks[parent]?'需先啟用前置節點 '+starName(parent,job):''
- const shortcut=!reason||opposed(p.ids,id)?'':!p.lv?action('免費啟用中央','start'):btn('前往前置星位','star:'+parent,'activate')
+ const shortcut=!reason||opposed(p.ids,id)?'':!p.lv?action('啟用中央','start'):btn('前往前置星位','star:'+parent,'activate')
  const blocked=reason?'<div class="lockReason">'+reason+shortcut+'</div>':''
  const g=groupForStar(id,job)
  if(g)return talentView(p,id,blocked,g)
@@ -72,7 +72,7 @@ function orbitDetail(p,job){
  }
  const info=core.pending?'職業效果待補，僅記錄點數。':core.desc
  const awake=id==='中01'?'<p>升至 2 級後，已投入的小節點效果額外提升 1 級，最高 4 級。</p>':''
- return title+'<p>免費 · '+rank+' / '+max+' 級'+(rank===max?' · 已滿級':core.minRank>rank?' · '+core.minRank+' 級生效':'')+'</p>'+
+ return title+'<p>'+rank+' / '+max+' 級'+(rank===max?' · 已滿級':core.minRank>rank?' · '+core.minRank+' 級生效':'')+'</p>'+
   (rank<max?action(on?'升至 2 級':'啟用','mark'):'')+(rank>1?btn('降至 1 級','stars:down'):'')+reset+awake+'<p>'+esc(info)+'</p>'+(core.note?'<small>'+esc(core.note)+'</small>':'')
 }
 function starMap(){
@@ -101,12 +101,12 @@ function starMap(){
  const branch=plan.find(x=>/^[上下]/.test(x))?.[0]
  effects.push(...Object.entries(orbitStats(p)).map(([name,num])=>name+' +'+fmt(num)))
  const detail=starSelect?orbitDetail(p,job):!p.lv?
-  '<strong>'+esc(starName('中01',job))+'</strong><div>'+btn('免費啟用中央','stars:start','activate')+'</div><p>先啟用中央，再點選相連的星位配點。上下兩路擇一。</p>':'<strong>屬性總覽</strong><p>已使用 '+used+' 點</p><p>'+ (effects.join('、')||'尚無常駐加成')+'</p>'
+  '<strong>'+esc(starName('中01',job))+'</strong><div>'+btn('啟用中央','stars:start','activate')+'</div><p>先啟用中央，再點選相連的星位配點。上下兩路擇一。</p>':'<strong>屬性總覽</strong><p>已使用 '+used+' 點</p><p>'+ (effects.join('、')||'尚無常駐加成')+'</p>'
  const zone=(k,label,l,t,w,h,txt='')=>'<button class="zone '+k+'" data-act="stars:'+k+'" aria-label="'+label+'" title="'+esc(label)+'" style="left:'+l+'%;top:'+t+'%;width:'+w+'%;height:'+h+'%">'+txt+'</button>'
  return '<div data-art="compass" class="orbit '+(starFit?'fit':'')+'"><div class="skyView" id="skyView"><div class="sky" style="background:'+starIcons[38]+' center/100% 100%"><svg viewBox="139 0 1256 707" fill="none">'+lines+'</svg>'+nodes+
- zone('sum','屬性總覽',3,68,14,7)+zone('mode','切換競技與副本',8,88,13,5.4,mode)+zone('reset','一鍵洗點',91,69,9,12)+'<div class="points" title="已使用武韻點數">已用 '+used+' 點</div></div></div>'+
+ zone('sum','屬性總覽',3,68,14,7)+zone('mode','切換競技與副本',8,88,13,5.4,mode)+zone('reset','一鍵洗點',91,69,9,12)+'<div class="points" title="已使用武韻點數" aria-hidden="true">'+used+' 點</div></div></div>'+
  '<aside class="starSheet orbitNote'+(starSelect||starPanel?'':' resting')+'" aria-live="polite"><div class="orbitPickRow">'+orbitPicker(p,job)+(starSelect||starPanel?btn('關閉','stars:close','sheetClose'):'')+'</div><div>'+goldSkills(detail)+'</div></aside>'+
- '<div class="orbitBar"><div><strong>'+job+' · '+mode+'</strong>　<small>已用 '+used+' 點 · '+(branch?branch+'路已選':'上下路擇一')+(p.lv===2?' · 已覺醒':'')+'</small></div>'+(branch?btn('洗掉'+branch+'路','stars:clearBranch'):'')+btn(starNumbers?'隱藏編號':'顯示編號','stars:ids')+btn(starFit?'放大羅盤':'完整羅盤','stars:fit','zoomKey')+'</div><div class="orbitNote"><small>中央免費 · '+(p.lv===2?'已點小節點效果 +1 級':'中央主節點升至 2 級可覺醒')+'。'+goldSkills(effects.join('、')||'尚無常駐加成')+'。</small></div></div>'
+ '<div class="orbitBar"><div><strong>'+job+' · '+mode+'</strong>　<small>'+(branch?branch+'路已選':'上下路擇一')+(p.lv===2?' · 已覺醒':'')+'</small></div>'+(branch?btn('洗掉'+branch+'路','stars:clearBranch'):'')+btn(starNumbers?'隱藏編號':'顯示編號','stars:ids')+btn(starFit?'放大羅盤':'完整羅盤','stars:fit','zoomKey')+'</div><div class="orbitNote"><small>'+(p.lv===2?'已點小節點效果 +1 級':'中央主節點升至 2 級可覺醒')+'。'+goldSkills(effects.join('、')||'尚無常駐加成')+'。</small></div></div>'
 }
 function starAction(act,k){
  const key=d.hero.job+d.starMode,p=orbitData(),id=starSelect
@@ -168,6 +168,9 @@ function starAction(act,k){
  if(changing){
   d.starPlans[key]=packOrbit(p)
   save()
+  // 切換競技或副本後，讀取目前這套配點，與重開頁面共用同一個計數方式。
+  const counter=$('orbitUsage')
+  if(counter)counter.textContent=orbitUsage()
  }
  const holder=$('wuyun')
  if(holder?.open){
