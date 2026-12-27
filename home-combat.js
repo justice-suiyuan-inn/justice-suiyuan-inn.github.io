@@ -303,8 +303,17 @@ const combat=(()=>{
      }
      case '穿雲滅':effect('命中優勢','攻擊時命中高於敵人格擋，冷卻 5 秒。常駐加成已計入面板',5,{'×會心':3,'技能增強%':2});break
      case '麟佑':effect('護盾生效','施放技能後且護盾仍存在，冷卻 10 秒',10,h.job==='鐵衣'&&h.stance==='御'?{'內外功減傷%':8}:{'增傷%':5,'治療效果%':5});break
-     case '金鼓博徒':effect('擊敗','擊敗玩家，分數與階數擇一',0,[2.55,3.75,2.805,4.125].map((v,i)=>[(i>1?'任一 > 28':'皆 ≤ 28')+(i%2?' · 進階':' · 0 階'),{'流派克制%':v,'流派抵禦%':v}]),{ref:true});break
-     case '混元一氣':effect('反擊','攬雀尾反擊成功，分支待核',0,[6,7].flatMap(p=>[0,30].map(v=>[(p===7?'門派 4':'其他門派')+(v?' · 進階':' · 0 階'),{'×攻擊':p,攻擊:v}])),{ref:true});break
+     case '金鼓博徒':{
+      const x=jiangEffects(h).get(n)
+      if(x)effect('戰鬥判定','每 8 秒判定，成功率 20%。效果期間 '+x.chance+'%'+(x.chance>20?'（估）':'')+'。預設達蓋世絕倫並擊敗玩家',25.1,
+       [['達段位且擊敗玩家',{'流派克制%':5.5,'流派抵禦%':5.5}],['僅判定成功',{'流派克制%':5,'流派抵禦%':5}]])
+      break
+     }
+     case '混元一氣':{
+      const x=jiangEffects(h).get(n)
+      if(x)effect('反擊成功','反擊後提高攻防。平天門技能反制成功另減全技能剩餘冷卻 2 秒',4,{'×攻擊':x.counter,'×防禦':7})
+      break
+     }
     }
    }else if(t==='周天'){
     const z=d.zhou[n[0]],high=z===3
@@ -368,6 +377,11 @@ const combat=(()=>{
   const delta=k=>(fixed[k]||0)+(a[k]||0)*(pct[k]||0)/100
   for(const k of Object.keys(observed))if(k!==unused(d.hero.job)&&delta(k))for(const [key,v] of gains(k,delta(k)))inc(key,v)
   for(const k of new Set([...Object.keys(fixed),...Object.keys(pct)]))b[k]=(a[k]||0)+delta(k)
+  // 面板已包含素心濟塵，入戰只補上首領克制或命中變動的差額。
+  if(jiangEffects(d.hero).get('素心濟塵')?.suxin){
+   const adv=readJiang(d.hero.jianghu).濟塵無拘
+   b.治療強度=(b.治療強度||0)+suxinJiang(b,adv).value-suxinJiang(a,adv).value
+  }
   for(const [key,x,y]of pairs)b[key]=(b[x]+b[y])/2
   return b
  }

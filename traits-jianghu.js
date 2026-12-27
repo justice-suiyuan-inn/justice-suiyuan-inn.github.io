@@ -5,11 +5,11 @@ const jianghuTraitEntries=[
   [25,{"t":"特質","n":"躍龍門·善","ids":[960678,960679],"ref":"","tag":"龍門客棧 競技","g":"江湖","a":"對已被通緝的玩家提高傷害，同時降低自身內外功防禦。善、惡同裝時兩者均無效。","order":25,"shot":54,"art":"遊戲原圖","metrics":[["對已被通緝玩家傷害","+7%"],["自身內外功防禦","−5%"],["龍門客棧弟子內外功防禦","−4%"],["進階 · 飛甲","少扣 1 個百分點"]],"asset":"icon_skill_jh_duanshengmen01","pic":2354,"verified":true}],
   [26,{"t":"特質","n":"躍龍門·惡","ids":[960678,960679],"ref":"","tag":"龍門客棧 競技","g":"江湖","a":"對未被通緝的玩家提高傷害，同時降低自身內外功防禦。善、惡同裝時兩者均無效。","order":26,"shot":54,"art":"遊戲原圖","metrics":[["對未被通緝玩家傷害","+5%"],["自身內外功防禦","−5%"],["龍門客棧弟子內外功防禦","−4%"],["進階 · 飛甲","少扣 1 個百分點"]],"asset":"icon_skill_jh_duanshengmen02","pic":2356,"verified":true}],
   [27,{"t":"特質","g":"江湖","n":"一線牽","tag":"相思門 通用","a":"與好友度大於 3000 的好友組隊，提高自身攻擊。施放相思門技能後可短暫連結一名隊友，為其分攤單次高額傷害。","ref":"","ids":[],"order":27,"shot":54,"art":"遊戲原圖","metrics":[["組隊好友度","> 3000"],["攻擊","+6%"],["分攤冷卻","40 秒"],["分攤最大距離","30"],["相思門弟子額外攻擊","+1%"],["進階 · 共赴","額外攻擊 +30 點"]],"asset":"icon_skill_jh_xiangsimen","pic":2490,"verified":true}],
-  [28,{"t":"特質","n":"混元一氣","ids":[960680],"ref":"混","tag":"平天門 反擊","g":"江湖","a":"以攬雀尾反擊成功後，短時間提高內外功攻擊。檔案 960680 依門派代碼及階數取值，固定攻擊在不同輸出組重複出現，只取一次。","order":28,"shot":54,"art":"遊戲原圖","metrics":[["門派代碼 4／其他","攻擊 +7%／+6%"],["1 階起","另有攻擊 +30"]],"asset":"icon_skill_jh_pingtianmen","pic":2404}],
-  [29,{"t":"特質","g":"江湖","n":"絕凡棄塵","tag":"無念門 競技","a":"對女性玩家造成額外傷害。與絕聖棄智同裝時兩者均無效。台服增幅待核對。","ref":"絕","ids":[],"order":29,"shot":54,"art":"遊戲原圖","metrics":[["舊版陸服參考","對女性玩家 +5%"]],"asset":"icon_skill_jh_wugenmen","pic":2476}],
-  [30,{"t":"特質","n":"素心濟塵","ids":[960724],"ref":"濟","tag":"治療 素心","g":"江湖","a":"在素心狀態下依首領克制提高治療強度。檔案 960724 的兩個階段以 suxinjichen1、suxinjichen2 標識。定位 2 的用戶端計算在進階後另讀取命中，外部函式尚未確認。","order":30,"shot":1,"art":"遊戲原圖","metrics":[["0 階","每 60 點 M7 固定值取 1 組"],["1 階起","另取命中計算值 ÷ 20 的整數部分"]],"verified":true,"asset":"icon_skill_yxws","pic":3392}],
-  [31,{"t":"特質","g":"江湖","n":"背水飲刀","tag":"競技 增傷","a":"提高對玩家的傷害。公平論武與比武大會另有隊友陣亡時的額外效果，該項增幅待核。","ref":"7競","ids":[960726],"order":31,"shot":1,"art":"遊戲原圖","metrics":[["0 階與 1 階以上","對玩家傷害 +2%"]],"asset":"icon_skill_xcz","pic":3338}],
-  [32,{"t":"特質","g":"江湖","n":"金鼓博徒","tag":"競技 增傷 減傷","a":"擊敗玩家後可提高流派克制與抵禦。檔案依三項分數與階數選用一組，對玩家增傷與承受玩家傷害減免的幅度相同。數字依序為 0 階、1 階以上。","ref":"87","ids":[960728],"order":32,"shot":1,"art":"遊戲原圖","metrics":[["三項皆 ≤ 28","2.55% → 3.75%"],["任一項 > 28","2.805% → 4.125%"]],"asset":"icon_skill_dgy","pic":2212}],
+  [28,{"t":"特質","n":"混元一氣","ids":[],"ref":"","tag":"平天門 競技 反擊","g":"江湖","a":"反擊成功後提高攻擊與防禦，持續 4 秒。使用平天門技能成功反制目標時，所有技能的剩餘冷卻減少 2 秒。","order":28,"shot":54,"art":"遊戲原圖","metrics":[["反擊成功 · 攻擊","+5%"],["內外功防禦","+7%"],["持續時間","4 秒"],["成功反制 · 全技能冷卻","−2 秒"],["平天門弟子額外攻擊","+2%"],["進階 · 武道","反擊額外攻擊 +2%"]],"asset":"icon_skill_jh_pingtianmen","pic":2404,"verified":true,"legacyIds":[960680]}],
+  [29,{"t":"特質","g":"江湖","n":"絕凡棄塵","tag":"無念門 競技","a":"對女性玩家增傷。攻擊時有機率改變對方髮型並降低其攻擊，治療形態受擊也可觸發。與絕聖棄智同裝時兩者均無效。","ref":"","ids":[],"order":29,"shot":54,"art":"遊戲原圖","metrics":[["對女性玩家傷害","+5%"],["對方攻擊","−5%"],["無念門弟子使對方攻擊","−6%"],["持續／冷卻","12 秒／30 秒"]],"asset":"icon_skill_jh_wugenmen","pic":2476,"verified":true}],
+  [30,{"t":"特質","n":"素心濟塵","ids":[960724],"ref":"","tag":"副本 治療 素心","g":"江湖","a":"限素問素心狀態。首領克制與進階命中各取完整組數，再合併計算治療強度，上限 792 點。","order":30,"shot":1,"art":"遊戲原圖","metrics":[["每 60 點首領克制","治療強度 +8"],["進階 · 無拘","每 20 點命中再 +8"],["治療強度合計上限","792 點"]],"verified":true,"asset":"icon_skill_yxws","pic":3392}],
+  [31,{"t":"特質","g":"江湖","n":"背水飲刀","tag":"競技 增傷 減傷","a":"對敵方玩家增傷。公平競技與比武大會依被擊敗的隊友人數額外增傷。進階後同時降低來自敵方玩家的傷害。","ref":"","ids":[960726],"order":31,"shot":1,"art":"遊戲原圖","metrics":[["對敵方玩家傷害","+2%"],["公平競技 · 每名隊友被擊敗","傷害 +6%"],["比武大會 · 每名隊友被擊敗","傷害 +3%"],["無拘 · 公平競技每人","承受玩家傷害 −6%"],["無拘 · 比武大會每人","承受玩家傷害 −3%"]],"asset":"icon_skill_xcz","pic":3338,"verified":true}],
+  [32,{"t":"特質","g":"江湖","n":"金鼓博徒","tag":"競技 增傷 減傷","a":"戰鬥中每 8 秒判定一次，成功時提高流派克制與流派抵禦。任一競技段位達「蓋世絕倫」以上，效果期間擊敗玩家可再提升兩項屬性。","ref":"","ids":[],"order":32,"shot":1,"art":"遊戲原圖","metrics":[["判定間隔／成功率","8 秒／20%"],["流派克制","+5%"],["流派抵禦","+5%"],["符合段位並擊敗玩家","兩項各再 +0.5%"],["持續時間","25.1 秒"],["進階 · 無拘","效果期間成功率提升 30%"]],"asset":"icon_skill_dgy","pic":2212,"verified":true,"legacyIds":[960728]}],
   [33,{"t":"特質","g":"江湖","n":"孤身破陣","tag":"競技 防禦","a":"依附近敵方玩家情況提高流派抵禦。檔案按階數和輸出組分開回傳承受玩家傷害修正，不能直接相加。","ref":"7孤","ids":[960729],"order":33,"shot":1,"art":"遊戲原圖","metrics":[["輸出 1 · 0 階 → 進階","−5% → −7%"],["輸出 3 · 各階","−3%"]],"asset":"icon_skill_bbbq","pic":2184}],
   [34,{"t":"特質","g":"江湖","n":"雲中夢隱","tag":"防禦 副本","a":"抵擋怪物造成的高額傷害。台服 3.1.1 起移至江湖特質，取代縹緲訣並自動取得。觸發門檻、冷卻時間待核。","ref":"03","ids":[],"order":34,"shot":1,"art":"遊戲原圖","metrics":[],"asset":"icon_skill_911240","pic":74}],
   [35,{"t":"特質","n":"大道無為","ids":[],"ref":"道","tag":"逍遙門 防禦 副本","g":"江湖","a":"一鍵連招進入連招狀態時充能。每層可減免一次來自怪物的範圍技能、陷阱或飛行攻擊傷害。減免幅度待核。","order":35,"shot":54,"art":"遊戲原圖","metrics":[],"asset":"icon_skill_xiaoyao_03","pic":3348}],
@@ -24,13 +24,24 @@ const jiangDefaults=Object.freeze({
  無念門:false,淡然:true,
  戰力差:'15%',丐幫:false,降龍:true,
  龍門客棧:false,飛甲:true,
- 相思門:false,共赴:true
+ 相思門:false,共赴:true,平天門:false,武道:true,
+ 濟塵無拘:true,飲刀無拘:true,金鼓無拘:true,被擊敗隊友:0
 })
 const jiangGaps=Array.from({length:16},(_,i)=>i+'%')
+function jiangCount(x){
+ return Number.isSafeInteger(x)&&x>=0&&x<=1e9?x:0
+}
 function readJiang(x){
  const out={...jiangDefaults}
  for(const k in out)if(k==='戰力差'?jiangGaps.includes(x?.[k]):typeof x?.[k]==='boolean')out[k]=x[k]
+ out.被擊敗隊友=jiangCount(x?.被擊敗隊友)
  return out
+}
+// 960724 先分別取整，再以 99 組為合計上限。沿用網站統一命中欄位。
+function suxinJiang(s,advanced){
+ const groups=(v,size)=>Math.floor(Math.max(0,Number(v)||0)/size)
+ const boss=groups(s.首領克制,60),hit=advanced?groups(s.命中,20):0
+ return {boss,hit,value:Math.min(99,boss+hit)*8}
 }
 const jiangPairs={'絕聖棄智':'絕凡棄塵','絕凡棄塵':'絕聖棄智','躍龍門·善':'躍龍門·惡','躍龍門·惡':'躍龍門·善'}
 function jiangEffects(h){
@@ -41,13 +52,25 @@ function jiangEffects(h){
   if(names.has(jiangPairs[n])){
    r.note='與「'+jiangPairs[n]+'」同時裝配，兩項均不生效。'
    r.conflict=true
-  }else if(n==='絕聖棄智'){
+  }else if(n==='絕聖棄智'||n==='絕凡棄塵'){
    r.pvp=5
    r.reduce=j.無念門?6:5
-   r.note='對玩家傷害 +'+r.pvp+'%  ·  對方攻擊 −'+r.reduce+'%'+(j.淡然?'  ·  淡然解鎖絕凡棄塵':'')
-  }else if(n==='絕凡棄塵'){
-   r.pvp=5
-   r.note='對玩家傷害 +'+r.pvp+'%（舊版暫估）'
+   r.note='對玩家傷害 +'+r.pvp+'%  ·  對方攻擊 −'+r.reduce+'%'+(n==='絕聖棄智'&&j.淡然?'  ·  淡然解鎖絕凡棄塵':'')
+  }else if(n==='混元一氣'){
+   r.counter=5+(j.平天門?2:0)+(j.武道?2:0)
+   r.note='反擊成功 · 攻擊 +'+r.counter+'%  ·  雙防 +7%  ·  持續 4 秒'
+  }else if(n==='素心濟塵'){
+   r.suxin=h.job==='素問'&&h.suMode==='素心'
+   r.note=r.suxin?'素心生效':'未生效 · 需切換至素問的素心狀態'
+  }else if(n==='背水飲刀'){
+   const per=h.suFair==='公平模式'?6:h.suFair==='比武大會'?3:0
+   const extra=j.被擊敗隊友*per
+   r.pvp=2+extra
+   r.playerDown=j.飲刀無拘?extra:0
+   r.note='對玩家傷害 +'+r.pvp+'%  ·  承受玩家傷害 −'+r.playerDown+'%'
+  }else if(n==='金鼓博徒'){
+   r.chance=j.金鼓無拘?50:20
+   r.note='判定成功率 20%  ·  效果期間 '+r.chance+'%'+(j.金鼓無拘?'（估）':'')+'  ·  持續 25.1 秒'
   }else if(n==='縛虎屠龍'){
    const heal=h.job==='素問'&&h.suMode==='素心',max=j.降龍?12:15
    const bonus=6*Math.min(1,parseInt(j.戰力差,10)/max)
@@ -76,6 +99,8 @@ function applyJiangTraits(h,s){
    for(const key of ['外功防禦','內功防禦'])s[key]*=1-r.def/100
    s.防禦=(s.外功防禦+s.內功防禦)/2
   }
+  if(r.suxin)add(s,'治療強度',suxinJiang(s,readJiang(h.jianghu).濟塵無拘).value)
+  if(r.playerDown)add(s,'受到玩家傷害降低%',r.playerDown)
   if(r.pvp)add(s,'對玩家增傷%',r.pvp)
   if(r.heal)add(s,'治療效果%',r.heal)
   if(r.reduce)add(s,'降低對手攻擊%',r.reduce)

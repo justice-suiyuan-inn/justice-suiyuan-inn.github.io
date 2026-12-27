@@ -850,7 +850,7 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  elem*=1+f(a,'元素傷害%')/100
  const cyclePct=pve?f(a,'首領克制%'):0
  let up=Math.max(0,1+(cyclePct+a['增傷%']+a['技能增強%']+(pve?a['怪物克制%']:a['流派克制%']+f(a,'對玩家增傷%')))/100)
- let down=cap(1-(f(t,'傷害減免%')+f(t,'技能減免%')+f(t,'技能傷害減免%')+(pve?0:f(t,'流派抵禦%')))/100)
+ let down=cap(1-(f(t,'傷害減免%')+f(t,'技能減免%')+f(t,'技能傷害減免%')+(pve?0:f(t,'流派抵禦%')+f(t,'受到玩家傷害降低%')))/100)
  const rule=card?.targetRule&&window.showSuiyuanAtlas.targetRule(m)
  // 同一技能的「忽視」與「無視」先視為同一效果，只折減一次。
  const bypass=pve&&card?.monsterRate?0:!pve&&playerHit&&card.playerIgnore?card.playerIgnore:typeof rule?.ignore==='number'?rule.ignore:rule?.ignore?.[m.baiTarget]
