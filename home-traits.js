@@ -122,7 +122,9 @@ function jiangSettings(n,h){
  const j=readJiang(h.jianghu),heal=h.job==='素問'&&h.suMode==='素心'
  const toggle=(k,text)=>'<label><span>'+text+'</span><input type="checkbox" role="switch" data-jiang="'+k+'"'+(j[k]?' checked':'')+'></label>'
  const disciple=k=>toggle(k,'是否為'+k+'弟子'),adv=k=>toggle(k,'進階效果 · '+k)
- let rows='',tip=''
+ let rows='',tip='',example=''
+ const sampleField=(k,title)=>'<label><span>'+title+'</span><input type="number" inputmode="numeric" min="0" max="1000000000" step="1" data-jiang-sample="'+k+'" value="'+j[k]+'" style="width:8em;max-width:48%"></label>'
+ const trial=fields=>'<details open class="trial149"><summary>單次試算</summary>'+fields+'<div data-jiang-example="'+esc(n)+'" aria-live="polite">'+esc(jiangExample(n,j,total().氣血上限))+'</div></details>'
  switch(traitKey(n)){
   case '絕聖棄智':
    rows=disciple('無念門')+adv('淡然')
@@ -131,6 +133,24 @@ function jiangSettings(n,h){
   case '絕凡棄塵':
    rows=disciple('無念門')
    tip='預設對手為女性玩家。受擊試算採降攻已觸發的 12 秒，不計入冷卻空窗。'
+   break
+  case '孤身破陣':
+   rows=field('hero.jianghu.敵方人數','周圍敵方玩家',nearbyJiang)+toggle('破陣無拘','進階效果 · 無拘')
+   tip='每人多 0.5%，6 人達到上限。已計入詳細屬性及對玩家的承傷試算。'
+   break
+  case '雲中夢隱':
+   rows=toggle('夢隱無拘','進階效果 · 無拘')
+   tip='只在格擋成功後判定。化影另擋一次怪物高傷，幫會聯賽與領地戰不適用。'
+   example=trial(sampleField('格擋承傷','普通格擋後承傷'))
+   break
+  case '大道無為':
+   rows=disciple('逍遙門')+toggle('大道淡然','進階效果 · 淡然')
+   tip='一鍵連招可充能。僅試算符合條件的怪物攻擊，每次消耗 1 層。'
+   example=trial(sampleField('怪物承傷','減傷前單次承傷'))
+   break
+  case '時雨茁芽':
+   tip='下方只試算單人、雙人副本。遊俠增傷不計入玩家本人的木樁輸出。'
+   example=trial(sampleField('副本承傷','自身原始承傷')+sampleField('遊俠傷害','遊俠原始傷害'))
    break
   case '混元一氣':
    rows=disciple('平天門')+adv('武道')
@@ -166,11 +186,15 @@ function jiangSettings(n,h){
    rows=disciple('相思門')+adv('共赴')
    tip='預設與好友度大於 3000 的好友組隊。攻擊提升 6%，弟子再加 1%，共赴另加 30 點。'
  }
- return '<style>.jh147{margin:10px 0;padding:10px 12px;border:1px solid #668c9566;border-radius:10px;background:#112c384d}.jh147 label{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;min-height:42px;margin:0;color:inherit;cursor:pointer}.jh147 select{width:auto}.jh147 input[role=switch]{appearance:none;position:relative;flex:none;width:42px;height:24px;margin:0;border-radius:14px;border:1px solid #82969d;background:#31424e;cursor:pointer}.jh147 input:checked{background:#16766c;border-color:#75dec7}.jh147 input:before{content:"";position:absolute;top:3px;left:3px;background:#e9f3f6;width:16px;height:16px;border-radius:50%}.jh147 input:checked:before{left:21px}.jh147 input:focus-visible{outline:2px solid #ffd885;outline-offset:3px}.jh147 p{border-top:1px solid #668c9566;padding-top:9px;margin:5px 0;color:#f5d79a}</style>'+
- '<div class="jh147" role="group" aria-label="江湖特質條件">'+rows+'<p role="status">'+esc(r.note)+'</p>'+(r.conflict?'':'<small>'+tip+'</small>')+'</div>'
+ return '<style>.jh147 .trial149{margin-top:10px;padding:8px 10px;background:#0c24374d;border-radius:8px}.trial149 summary{cursor:pointer}.trial149 [data-jiang-example]{color:#ade7db;line-height:1.65;margin-top:5px}.jh147{margin:10px 0;padding:10px 12px;border:1px solid #668c9566;border-radius:10px;background:#112c384d}.jh147 label{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;min-height:42px;margin:0;color:inherit;cursor:pointer}.jh147 select{width:auto}.jh147 input[role=switch]{appearance:none;position:relative;flex:none;width:42px;height:24px;margin:0;border-radius:14px;border:1px solid #82969d;background:#31424e;cursor:pointer}.jh147 input:checked{background:#16766c;border-color:#75dec7}.jh147 input:before{content:"";position:absolute;top:3px;left:3px;background:#e9f3f6;width:16px;height:16px;border-radius:50%}.jh147 input:checked:before{left:21px}.jh147 input:focus-visible{outline:2px solid #ffd885;outline-offset:3px}.jh147 p{border-top:1px solid #668c9566;padding-top:9px;margin:5px 0;color:#f5d79a}</style>'+
+ '<div class="jh147" role="group" aria-label="江湖特質條件">'+rows+'<p role="status">'+esc(r.note)+'</p>'+(r.conflict?'':'<small>'+tip+'</small>')+example+'</div>'
 }
 document.addEventListener('input',e=>{
  const el=e.target
+ if(jiangSamples.includes(el.dataset?.jiangSample)){
+  d.hero.jianghu[el.dataset.jiangSample]=jiangCount(Math.trunc(el.valueAsNumber))
+  updateJiangExamples(total());save();return
+ }
  if(!el.hasAttribute?.('data-fallen-count'))return
  d.hero.jianghu.被擊敗隊友=jiangCount(Math.trunc(el.valueAsNumber))
  const r=jiangEffects(d.hero).get('背水飲刀')
@@ -178,6 +202,10 @@ document.addEventListener('input',e=>{
  refresh();save()
 })
 document.addEventListener('change',e=>{
+ if(jiangSamples.includes(e.target.dataset?.jiangSample)){
+  e.target.value=d.hero.jianghu[e.target.dataset.jiangSample]
+  return
+ }
  if(e.target.hasAttribute?.('data-fallen-count')){
   e.target.value=d.hero.jianghu.被擊敗隊友
   return
@@ -188,3 +216,9 @@ document.addEventListener('change',e=>{
  render();save()
  document.querySelector('[data-jiang="'+key+'"]')?.focus({preventScroll:true})
 })
+
+function updateJiangExamples(a){
+ for(const box of document.querySelectorAll('[data-jiang-example]')){
+  box.textContent=jiangExample(box.dataset.jiangExample,d.hero.jianghu,a.氣血上限)
+ }
+}

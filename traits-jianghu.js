@@ -10,10 +10,10 @@ const jianghuTraitEntries=[
   [30,{"t":"特質","n":"素心濟塵","ids":[960724],"ref":"","tag":"副本 治療 素心","g":"江湖","a":"限素問素心狀態。首領克制與進階命中各取完整組數，再合併計算治療強度，上限 792 點。","order":30,"shot":1,"art":"遊戲原圖","metrics":[["每 60 點首領克制","治療強度 +8"],["進階 · 無拘","每 20 點命中再 +8"],["治療強度合計上限","792 點"]],"verified":true,"asset":"icon_skill_yxws","pic":3392}],
   [31,{"t":"特質","g":"江湖","n":"背水飲刀","tag":"競技 增傷 減傷","a":"對敵方玩家增傷。公平競技與比武大會依被擊敗的隊友人數額外增傷。進階後同時降低來自敵方玩家的傷害。","ref":"","ids":[960726],"order":31,"shot":1,"art":"遊戲原圖","metrics":[["對敵方玩家傷害","+2%"],["公平競技 · 每名隊友被擊敗","傷害 +6%"],["比武大會 · 每名隊友被擊敗","傷害 +3%"],["無拘 · 公平競技每人","承受玩家傷害 −6%"],["無拘 · 比武大會每人","承受玩家傷害 −3%"]],"asset":"icon_skill_xcz","pic":3338,"verified":true}],
   [32,{"t":"特質","g":"江湖","n":"金鼓博徒","tag":"競技 增傷 減傷","a":"戰鬥中每 8 秒判定一次，成功時提高流派克制與流派抵禦。任一競技段位達「蓋世絕倫」以上，效果期間擊敗玩家可再提升兩項屬性。","ref":"","ids":[],"order":32,"shot":1,"art":"遊戲原圖","metrics":[["判定間隔／成功率","8 秒／20%"],["流派克制","+5%"],["流派抵禦","+5%"],["符合段位並擊敗玩家","兩項各再 +0.5%"],["持續時間","25.1 秒"],["進階 · 無拘","效果期間成功率提升 30%"]],"asset":"icon_skill_dgy","pic":2212,"verified":true,"legacyIds":[960728]}],
-  [33,{"t":"特質","g":"江湖","n":"孤身破陣","tag":"競技 防禦","a":"依附近敵方玩家情況提高流派抵禦。檔案按階數和輸出組分開回傳承受玩家傷害修正，不能直接相加。","ref":"7孤","ids":[960729],"order":33,"shot":1,"art":"遊戲原圖","metrics":[["輸出 1 · 0 階 → 進階","−5% → −7%"],["輸出 3 · 各階","−3%"]],"asset":"icon_skill_bbbq","pic":2184}],
-  [34,{"t":"特質","g":"江湖","n":"雲中夢隱","tag":"防禦 副本","a":"抵擋怪物造成的高額傷害。台服 3.1.1 起移至江湖特質，取代縹緲訣並自動取得。觸發門檻、冷卻時間待核。","ref":"03","ids":[],"order":34,"shot":1,"art":"遊戲原圖","metrics":[],"asset":"icon_skill_911240","pic":74}],
-  [35,{"t":"特質","n":"大道無為","ids":[],"ref":"道","tag":"逍遙門 防禦 副本","g":"江湖","a":"一鍵連招進入連招狀態時充能。每層可減免一次來自怪物的範圍技能、陷阱或飛行攻擊傷害。減免幅度待核。","order":35,"shot":54,"art":"遊戲原圖","metrics":[],"asset":"icon_skill_xiaoyao_03","pic":3348}],
-  [36,{"t":"特質","n":"時雨茁芽","ids":[],"ref":"芽","tag":"副本 減傷","g":"江湖","a":"在單人或雙人模式進入副本時，降低自身受到的傷害，同時提高江湖友人的輸出。確切比例待核。","order":36,"shot":1,"art":"遊戲原圖","metrics":[],"asset":"icon_skill_syzy","pic":3288}],
+  [33,{"t":"特質","g":"江湖","n":"孤身破陣","tag":"競技 防禦","a":"提升流派抵禦。周圍每名敵方玩家提供額外抵禦，6 人達到上限。","ref":"","ids":[960729],"order":33,"shot":1,"art":"遊戲原圖","metrics":[["基礎流派抵禦","+2%"],["每名敵方玩家","+0.5%"],["人數加成上限","+3%"],["進階 · 無拘","流派抵禦再 +2%"]],"asset":"icon_skill_bbbq","pic":2184,"verified":true}],
+  [34,{"t":"特質","g":"江湖","n":"雲中夢隱","tag":"通用 防禦","a":"格擋時有機率觸發完美格擋，免除該次傷害。另獲得化影，可替自身抵擋一次怪物的高額傷害並短暫無敵。化影在幫會聯賽、領地戰不生效。","ref":"","ids":[],"order":34,"shot":1,"art":"遊戲原圖","metrics":[["格擋時觸發完美格擋","25%"],["化影觸發傷害比例","30%"],["化影恢復時間","90 秒"],["化影無敵時間","1 秒"],["進階 · 無拘","化影冷卻 −10 秒"]],"asset":"icon_skill_911240","pic":74,"verified":true}],
+  [35,{"t":"特質","n":"大道無為","ids":[],"ref":"","tag":"副本 防禦 逍遙門","g":"江湖","a":"一鍵連招時充能。受到怪物的子彈、陷阱或範圍技能傷害時消耗 1 層，減免該次傷害。低傷害、特定技能或自身為首領第一仇恨目標時不觸發。逍遙可免於被無念門人攝取神元。公平論武前 30 秒內，使用技能少於 3 次時，首次氣血低於 50% 可觸發無欲無求。","order":35,"shot":54,"art":"遊戲原圖","metrics":[["一鍵連招充能","30 秒／層"],["單次減傷","50%"],["累計上限","2 層"],["逍遙門弟子充能","27 秒／層"],["無欲無求回復","最大氣血的 35%"],["進階 · 淡然","每層充能 −2 秒"]],"asset":"icon_skill_xiaoyao_03","pic":3348,"verified":true}],
+  [36,{"t":"特質","n":"時雨茁芽","ids":[],"ref":"","tag":"副本 減傷","g":"江湖","a":"僅在單人、雙人副本生效。提高江湖遊俠隊友的傷害，同時降低自身承受的傷害。","order":36,"shot":1,"art":"遊戲原圖","metrics":[["江湖遊俠隊友傷害","+4.5%"],["自身受到傷害","−20%"]],"asset":"icon_skill_syzy","pic":3288,"verified":true}],
   [37,{"t":"特質","g":"江湖","n":"重生之喵","tag":"競技 召喚","a":"氣血偏低時受擊，可召喚宅宅喵攻擊附近敵對玩家，並提高流派克制與流派抵禦。同號說明第 1 欄為 2%，尚未確定對應哪一項效果。","ref":"7","ids":[961059],"order":37,"shot":54,"art":"遊戲原圖","metrics":[],"asset":"icon_skill_jh_961059","pic":2300}],
   [38,{"t":"特質","g":"江湖","n":"奇想天開","tag":"江湖技能 副本 競技","a":"強化部分江湖技能，另有首領克制與流派抵禦加成。圖示編號和檔案 961060 一致，依門派代碼擇一生效。","ref":"7","ids":[961060],"order":38,"shot":54,"art":"遊戲原圖","metrics":[["門派代碼 9","首領克制 +3% · 玩家減傷 4%"],["其他門派","首領克制 +2% · 玩家減傷 3%"]],"asset":"icon_skill_jh_961060","pic":2302}],
   [39,{"t":"特質","n":"聲聲慢","ids":[],"ref":"","tag":"防禦 待核","g":"江湖","a":"遊戲標示為防禦特質。原圖檔名含 962360，現有數值表未列出可核對的防禦效果或觸發條件。","order":39,"shot":54,"art":"遊戲原圖","metrics":[],"asset":"icon_skill_962360","pic":2124}]
@@ -25,15 +25,22 @@ const jiangDefaults=Object.freeze({
  戰力差:'15%',丐幫:false,降龍:true,
  龍門客棧:false,飛甲:true,
  相思門:false,共赴:true,平天門:false,武道:true,
- 濟塵無拘:true,飲刀無拘:true,金鼓無拘:true,被擊敗隊友:0
+ 濟塵無拘:true,飲刀無拘:true,金鼓無拘:true,被擊敗隊友:0,
+ 破陣無拘:true,敵方人數:'6 人以上',夢隱無拘:true,逍遙門:false,大道淡然:true,
+ 格擋承傷:10000,怪物承傷:10000,副本承傷:10000,遊俠傷害:10000
 })
 const jiangGaps=Array.from({length:16},(_,i)=>i+'%')
 function jiangCount(x){
  return Number.isSafeInteger(x)&&x>=0&&x<=1e9?x:0
 }
+const nearbyJiang=['0 人','1 人','2 人','3 人','4 人','5 人','6 人以上']
+const jiangSamples=['格擋承傷','怪物承傷','副本承傷','遊俠傷害']
 function readJiang(x){
  const out={...jiangDefaults}
- for(const k in out)if(k==='戰力差'?jiangGaps.includes(x?.[k]):typeof x?.[k]==='boolean')out[k]=x[k]
+ for(const k in out)if(typeof out[k]==='boolean'&&typeof x?.[k]==='boolean')out[k]=x[k]
+ if(jiangGaps.includes(x?.戰力差))out.戰力差=x.戰力差
+ if(nearbyJiang.includes(x?.敵方人數))out.敵方人數=x.敵方人數
+ for(const k of jiangSamples)if(jiangCount(x?.[k])===x?.[k])out[k]=x[k]
  out.被擊敗隊友=jiangCount(x?.被擊敗隊友)
  return out
 }
@@ -56,6 +63,18 @@ function jiangEffects(h){
    r.pvp=5
    r.reduce=j.無念門?6:5
    r.note='對玩家傷害 +'+r.pvp+'%  ·  對方攻擊 −'+r.reduce+'%'+(n==='絕聖棄智'&&j.淡然?'  ·  淡然解鎖絕凡棄塵':'')
+  }else if(n==='孤身破陣'){
+   const bonus=Math.min(3,parseInt(j.敵方人數,10)*0.5)
+   r.resist=2+bonus+(j.破陣無拘?2:0)
+   r.note='流派抵禦 +'+r.resist+'%  ·  基礎 2% ＋ 人數 '+bonus+'%'+(j.破陣無拘?' ＋ 無拘 2%':'')
+  }else if(n==='雲中夢隱'){
+   r.shadowCd=90-(j.夢隱無拘?10:0)
+   r.note='完美格擋 25%  ·  化影恢復 '+r.shadowCd+' 秒  ·  無敵 1 秒'
+  }else if(n==='大道無為'){
+   r.charge=(j.逍遙門?27:30)-(j.大道淡然?2:0)
+   r.note='每層 '+r.charge+' 秒  ·  充滿 2 層需 '+(2*r.charge)+' 秒  ·  單次減傷 50%'
+  }else if(n==='時雨茁芽'){
+   r.note='單／雙人副本  ·  遊俠傷害 +4.5%  ·  自身承傷 −20%'
   }else if(n==='混元一氣'){
    r.counter=5+(j.平天門?2:0)+(j.武道?2:0)
    r.note='反擊成功 · 攻擊 +'+r.counter+'%  ·  雙防 +7%  ·  持續 4 秒'
@@ -100,10 +119,26 @@ function applyJiangTraits(h,s){
    s.防禦=(s.外功防禦+s.內功防禦)/2
   }
   if(r.suxin)add(s,'治療強度',suxinJiang(s,readJiang(h.jianghu).濟塵無拘).value)
+  if(r.resist)add(s,'流派抵禦%',r.resist)
   if(r.playerDown)add(s,'受到玩家傷害降低%',r.playerDown)
   if(r.pvp)add(s,'對玩家增傷%',r.pvp)
   if(r.heal)add(s,'治療效果%',r.heal)
   if(r.reduce)add(s,'降低對手攻擊%',r.reduce)
  }
  if(atk||flat)for(const k of ['最小攻擊','最大攻擊'])s[k]=s[k]*(1+atk/100)+flat
+}
+
+// 以下為符合條件的一次事件，不能直接當成角色常駐減傷或玩家增傷。
+function jiangExample(n,settings,hp){
+ const j=readJiang(settings)
+ const fmt=v=>Number(v.toFixed(1))
+ switch(n){
+  case '雲中夢隱':
+   return '完美格擋承傷 0，已格擋的攻擊平均承傷 '+fmt(j.格擋承傷*0.75)+'。化影門檻暫按最大氣血 30% 估算，約 '+fmt(hp*0.3)+' 點。'
+  case '大道無為':
+   return '消耗 1 層後承傷 '+fmt(j.怪物承傷*0.5)+'。公平論武觸發無欲無求時，回復 '+fmt(hp*0.35)+' 點氣血。'
+  case '時雨茁芽':
+   return '自身承傷 '+fmt(j.副本承傷*0.8)+'  ·  江湖遊俠傷害 '+fmt(j.遊俠傷害*1.045)
+  default:return ''
+ }
 }

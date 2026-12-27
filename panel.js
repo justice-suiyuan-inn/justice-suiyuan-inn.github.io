@@ -4,7 +4,7 @@ function homeFile(name){
  if(!homeFiles.has(name)){
   const script=document.createElement('script')
   const task=new Promise((resolve,reject)=>{
-   script.src=name+'.js'+(name==='training-data'?'?v=traits134':name==='home-traits'?'?v=jiang148':name==='home-combat'?'?v=jiang148':name==='training-model'?'?v=ember131':name==='inner-lines'?'?v=region132':name==='home-details'?'?v=elem128':name==='home-moves'?'?v=su125':name==='home-special'?'?v=su118':name==='home-cells'?'?v=season142':name==='home-math'?'?v=su124':name==='home-wuyun'?'?v=wy105':name==='home-stat-fields'?'?v=elem14':'')
+   script.src=name+'.js'+(name==='training-data'?'?v=traits134':name==='home-traits'?'?v=jiang149':name==='home-combat'?'?v=jiang148':name==='training-model'?'?v=ember131':name==='inner-lines'?'?v=region132':name==='home-details'?'?v=elem128':name==='home-moves'?'?v=su125':name==='home-special'?'?v=su118':name==='home-cells'?'?v=season142':name==='home-math'?'?v=su124':name==='home-wuyun'?'?v=wy105':name==='home-stat-fields'?'?v=elem14':'')
    script.onload=()=>resolve()
    script.onerror=()=>{
     homeFiles.delete(name)
@@ -163,6 +163,7 @@ function paintAttributes(a,origin){
 }
 const renderPage=home
 function paintPanel(a){
+ if(typeof updateJiangExamples==='function')updateJiangExamples(a)
  document.querySelectorAll('[data-dagger-panel]').forEach(el=>{
   el.innerHTML=daggerSummary(a,liveBranch(d.hero.skills[el.dataset.daggerPanel]))
  })
