@@ -15,8 +15,9 @@ function traitEditor(i){
  if(!x.name)return '<div class="emptyIntro">點選上方特質即可裝備。</div>'
  const title='<div class="pickLine"><strong>'+esc(x.name)+'</strong>'+(locked?'<small>職業專屬 · 固定</small>':btn('卸下','traitClear:'+i))+'</div>'
  if(i===2&&!fixedSmall[d.hero.job])return title+'<p>專屬小特質名稱待確認，暫不計入效果。</p>'
- const detail=training.slot('特質',x.name,i)+training.shortcut('特質',i,x.name)+sojPics.header('特質',x.name)
- return '<div class="skillBrief">'+title+detail+'</div><div data-trait-talent="'+esc(x.name)+'">'+skillStatus(x.name)+'</div>'+fold('屬性變化（'+x.mods.length+'）',mods(q+'.mods'),'mod'+q)
+ const detail=suTraitSettings(x.name)+training.slot('特質',x.name,i)+training.shortcut('特質',i,x.name)+sojPics.header('特質',x.name)
+ return '<div class="skillBrief">'+title+detail+'</div><div data-trait-talent="'+esc(x.name)+'">'+skillStatus(x.name)+'</div>'
+
 }
 function traitView(){return cellGrid('特質')}
 
@@ -38,4 +39,15 @@ function handleTraitAction(act,i){
   h.load.特質[slot]=h.traitSpare.splice(i,1)[0];h.load.特質[slot].off=false
   openCell.特質=slot;render();save();return
  }
+}
+
+function suTraitSettings(n){
+ const h=d.hero
+ if(h.job!=='素問')return ''
+ const select=(label,key,opts)=>'<label>'+label+' <select data-path="hero.'+key+'">'+opts.map(v=>'<option'+(h[key]===v?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'
+ if(n==='聖心天沐')return select('氣血','suHP',['高於 70%','70% 以下'])+'<p>覺醒 · '+(orbitData().lv<1?'尚未點亮武韻中01':suAwake()?'已生效，兩項各 +1500':'氣血未高於 70%')+'</p>'
+ if(n==='惜花')return select('特質等級','suFlower',['53 級','54 級'])
+ if(n==='清輝抱玉')return select('試算模式','suFair',['一般模式','公平模式'])
+ if(n==='素心')return '<p>攜帶治療技能 '+suHealingCount(h)+' 招，治療提升 '+[0,5,10,15,20,30][suHealingCount(h)]+'%</p>'
+ return ''
 }

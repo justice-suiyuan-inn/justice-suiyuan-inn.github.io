@@ -81,13 +81,14 @@ function readSkillLevels(raw){
  return Object.fromEntries(Object.entries(raw||{}).filter(([k,v])=>k.startsWith('lv:')&&k.length<=200&&Number.isSafeInteger(v)&&v>0&&v<=1e9))
 }
 // 0、2 為職業固定格，3～8 為下排，9 起為可切換區。
-const smallName=job=>fixedSmall[job]||job+'專屬'
+const smallName=(job,mode='天問')=>job==='素問'&&mode==='素心'?'素心':fixedSmall[job]||job+'專屬'
 const traitLabel=i=>['本門大特質','第二大特質','本門小特質'][i]||(i<9?'下排第 '+(i-2)+' 格':'上排切換區第 '+(i-8)+' 格')
 const closedTrait=i=>i===8
 const lockedTrait=i=>i===0||i===2||closedTrait(i)
-const majorName=n=>Object.values(majorTraits).includes(n)
-const traitType=x=>majorName(x.n)?'大特質':x.g==='江湖'?'江湖特質':x.g==='賽季'||x.g==='歷代賽季'?'賽季特質':x.g==='閒遊'?'閒遊':'流派特質'
+const majorName=n=>n==='醫心'||Object.values(majorTraits).includes(n)
+const traitType=x=>['天問','素心','極意'].includes(x.n)?'大特質':majorName(x.n)?'大特質':x.g==='江湖'?'江湖特質':x.g==='賽季'||x.g==='歷代賽季'?'賽季特質':x.g==='閒遊'?'閒遊':'流派特質'
 function traitFits(h,i,n){
+ if(suPinned(n)||h.job==='素問'&&n==='醫心'||h.job!=='素問'&&['清輝抱玉','惜花'].includes(n))return false
  if(!n||lockedTrait(i)||i<0||i>=h.load.特質.length||n===majorTraits[h.job]||Object.values(fixedSmall).includes(n))return false
  return majorName(n)===(i===1||i===9&&!h.traitSplit)
 }
@@ -96,14 +97,14 @@ function traitAvailable(h,i,n){
 }
 function arrangeTraits(h){
  const prev=h.load.特質,legacy=typeof h.traitSplit!=='boolean'
- if(legacy)h.traitSplit=prev.filter(v=>equipped(v)&&!majorName(v.name)&&v.name!==smallName(h.job)).length>5
+ if(legacy)h.traitSplit=prev.filter(v=>equipped(v)&&!majorName(v.name)&&v.name!==smallName(h.job,h.suMode)).length>5
  h.traitAlt??=[item(),item()]
  h.traitSpare??=[]
  const cells=array(h.traitSplit?11:10,()=>item())
  h.load.特質=cells
  const waiting=[]
  const keep=v=>{if(v?.name||v?.mods?.length)h.traitSpare.push(v)}
- const pins=[majorTraits[h.job],null,smallName(h.job)]
+ const pins=[majorTraits[h.job],null,smallName(h.job,h.suMode)]
  for(const i of [0,2]){
   const n=pins[i],v=prev.find(x=>x.name===n)
   const j=h.traitSpare.findIndex(x=>x.name===n&&!x.off)
@@ -362,6 +363,9 @@ function skillNotes(){
 }
 const fitScopes=['舊版荊軻現匕與連擊','擴大至碎夢已知倍率（推估）','關閉校正',skillGrowth.revised,skillGrowth.original]
 function migrate(x){
+ x.hero.suHP??='高於 70%'
+ x.hero.suFair??='一般模式'
+ x.hero.suFlower??='53 級'
  if(x.calc)restoreModel(x.calc)
  if(x.calc&&!fitScopes.includes(x.calc.面板校正))x.calc.面板校正=skillGrowth.revised
  x.zhou=readZhou(x.zhou);x.counts42=counts42(x.counts42)
@@ -386,7 +390,7 @@ function migrate(x){
  x.hero.skills=x.hero.skills.map(m=>({...timing,mods:[],...m}))
  return arrangeSkills(x)
 }
-const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({workshop:workshopData(),job:'碎夢',stance:'御',suMode:'天問',locked:true,stats:{...naked},load:{...gear(),特質:array(7,()=>item())},points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
+const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({workshop:workshopData(),job:'碎夢',stance:'御',suMode:'天問',suHP:'高於 70%',suFair:'一般模式',suFlower:'53 級',locked:true,stats:{...naked},load:{...gear(),特質:array(7,()=>item())},points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
 const fresh=()=>arrangeSkills({version:3,zhou:readZhou(),counts42:counts42(),starPlans:starPlans(),starMode:'競技',hero:setup(),raid:{...dummy},custom:{...dummy,名稱:'自訂木樁'},target:'團本木樁，淨土',buff:{名稱:'入夢之光·悟',增傷:0,覆蓋率:100},enemy:{job:'鐵衣',splitDef:true,stats:{氣血上限:997143,...def,抵禦:0},load:gear(),額外減傷:0,額外元素抗性:0,額外會心抗性:0},group:'攜帶技能',choice:0,manual:{},duel:move(),gems:[gem('逢虛'),gem('熔甲')],replace:'額外加入',compare:'競技木樁',calc:{...modelDefaults,星海命中:'僅本體',靈犀隕星:0,約定計算:'其他',擒龍段數:'整招或其他段',崩山印:'未生效',防禦常數:50000,抗性常數:20000,克制常數:50000,會心常數:3136,命中常數:20000,技能常數:30000,競技倍率:100,面板校正:skillGrowth.revised}})
 let d,mode='主要屬性'
 const key='tide-character-3'
@@ -426,11 +430,15 @@ function innerPassive37(s,slots){
   s['破戟承傷%']=has(p)?3.5:3
  }
 }
+function suAwake(){return d.hero.job==='素問'&&orbitData().lv>=1&&d.hero.suHP==='高於 70%'}
+function suHealingCount(h){
+ return Math.min(5,new Set(h.skills.filter(equipped).map(m=>m.name.match(/^(山盟|扶風|初綻|落霞|彩翼|約定|清風)/)?.[1]).filter(Boolean)).size)
+}
 function total(who='hero',g=null){
  let a=d[who],origin=who==='hero'?baseFor(a.job):a.stats,s={...origin}
  for(const name of elementStats)s[name]=elementBase(origin,name)
  if(who==='hero')for(const skill of a.skills.concat(a.procs.filter(m=>specialOf(a.job,m.name))))if(skill.name.trim()&&stanceAllows(a.job,skill.name,a.suMode))apply(s,skill.mods)
- for(let [t,items] of Object.entries(a.load))if(t!=='武蘊'||who!=='hero')items.forEach((x,i)=>{if(t==='裝備'){if(who==='hero'?equipped(x):!x.off)apply(s,equipmentMods(x,i).map(m=>m.key==='攻擊'?{...m,key:attackKey(a.job)}:m));return}if(who==='hero'&&!equipped(x))return;if(g&&t==='內功'&&d.replace==='第 '+(i+1)+' 格')return;apply(s,x.mods);if(t==='內功'&&equipped(x))innerApply(s,x.gem,a.job)})
+ for(let [t,items] of Object.entries(a.load))if(t!=='武蘊'||who!=='hero')items.forEach((x,i)=>{if(t==='裝備'){if(who==='hero'?equipped(x):!x.off)apply(s,equipmentMods(x,i).map(m=>m.key==='攻擊'?{...m,key:attackKey(a.job)}:m));return}if(who==='hero'&&(t==='特質'||!equipped(x)))return;if(g&&t==='內功'&&d.replace==='第 '+(i+1)+' 格')return;apply(s,x.mods);if(t==='內功'&&equipped(x))innerApply(s,x.gem,a.job)})
 
  let passiveSlots=[]
  if(who==='hero'){
@@ -463,12 +471,17 @@ function total(who='hero',g=null){
  if(resistance)s['首領抵禦%']=resistance
  if(g&&g.name.trim()){apply(s,g.mods);innerApply(s,g,a.job)}
  if(a.points)for(let k in a.points)add(s,k,a.points[k])
+ const su=who==='hero'&&a.job==='素問'
+ const wears=n=>su&&a.load.特質.some(x=>equipped(x)&&x.name===n)
+ const jade=wears('清輝抱玉')&&a.suFair!=='公平模式'
+ if(su&&suAwake()){add(s,'技能增強',1500);add(s,'技能減免',1500)}
+ if(su&&a.suMode==='素心')add(s,'治療效果%',[0,5,10,15,20,30][suHealingCount(a)])
  const delta=k=>(s[k]||0)-(origin[k]||0)
  const attack=attackKey(a.job)
  add(s,'攻擊',s[attack]||0)
  for(const key of Object.keys(observed)){
   if(key===unused(a.job))continue
-  for(const [stat,v] of gains(key,delta(key)))add(s,stat,v)
+  for(const [stat,v] of gains(key,delta(key)))if(!(jade&&key==="氣海"&&stat==="破防"))add(s,stat,v)
  }
  if(who==='enemy'){add(s,'傷害減免%',a.額外減傷);add(s,'元素抗性',a.額外元素抗性);add(s,'會心抗性',a.額外會心抗性)}
  for(const [k,x,y] of pairs){
@@ -505,6 +518,12 @@ function total(who='hero',g=null){
  }
  innerPassive37(s,passiveSlots)
  if(who==='hero')riverApply42(s,passiveSlots)
+ if(su&&a.suMode==='天問')add(s,'流派技能傷害%',6)
+ if(jade){add(s,'氣盾',s.氣海*2.5);add(s,'破防',-origin.氣海*2)}
+ if(wears('惜花')){
+  for(const k of ['氣盾','內功氣盾','外功氣盾'])if(s[k])s[k]*=1.06
+  add(s,'氣盾',a.suFlower==='54 級'?970:930)
+ }
  for(const k of ['氣盾','元素抗性'])for(const side of ['內功','外功'])s[side+k]=(s[side+k]||0)+(s[k]||0)
  return s
 }
