@@ -1,5 +1,6 @@
 // 每筆裝備以永久 id 識別。fixed 是面板固定加值，rolls 列出可變詞條。
 const part=i=>slots[i].replace(/[一二]$/,'')
+const gear141Icons={"luochun": "data:image/webp;base64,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", "meixiang": "data:image/webp;base64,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", "liangchan": "data:image/webp;base64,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", "yingxia": "data:image/webp;base64,UklGRvoGAABXRUJQVlA4IO4GAAAQIACdASo5ADkAPhkKhEGhBUJnXQQAYSxAE6ZQjsP2P8kPYTqr9w/CfBfl367J0W3v8y37T+lN+t3vM9A79d+tQ9B3pbv2v9KW7zsVPIz6U9nOTPyf5jfRN8p+Xmiw/wv5ZflHyknI/5j/ltI6/ynIL+T+wB+Sf9t6ov+r5d/nf/lf4D4Bv5D/Qv9Z/d/3j/t/zSex70Ov2ENhkWGRVDvMsGVa0m3/32yyrx0Z97hJoSQ4mmRgE2ARJzxcfgjCQb5/CO+6Mz5Xb9+l/Trq4+bQ+gvSIUKl8O1IV1DqBTkBWXZ0GcKIF7BeXc/Fiht3uiJcdGixuEilwzzVZqGOyI3qpHdxjgVFDcAAAP74LJOtDt3b6bYvugmwBhr40MLB848+9RbbT8MAKJ4TWRzm/nIJYAv798WTx7yFeJ4L9mrwe6XUeveFdQMFmhCvv/3Rn5k+AUVvaB0oOf6/qDmRiubYX7v/skAA0lt7P8SIZgxw1SoSm5fYUSvSto1CP7eMHalpdv7I9Mzw+F2EJCRiYbYO9ZuQdm0szBrmgYmX8mE0f5rZP4+8FupNrAouWYuwVLifYyVDpF5BwGA6qnya3Wqu/efU/d54DHFgTi88G8pyRC1LQoYpAo21mhpdkJZmR77CrCc391+Fv4md90rT6tVvA9TRy/Y53u0pbs6NU4pXeaHiq1UaWQ64rk9wn6ntYgf6VWXd5+nckO/GDciqBtdFob7RH/jKL31MBR8YSN66+mGfEh/E9Yo+g2hHbvWUjcqsed5T5gPEOIEusoKEeZzB4Njt8X9V7wHMWNlyn80XyL/D/9h92UMWvFBzSZbyf+XcCa/h8SPYC1xy1OisVdVUs/Pum5/8FUn/6Ui9rt/ab5F6vKwXpBijVU5Eh+p7/RPKvqvEmW2o+d1/mqNKQILTNc78bOVjzOL4U8ZAqYDTvMSNzJAy5lCzjZjHmcFU5XNkPrBo+0gdoH9gHDtRhveGyPNJQMaOwTskV9kIN32sxqA6NT36xoxml6gJlhpAOsma1BRLwDEDHcRxibQ7F1Fl5qvpjS+YG95DslKXwK+v/8luRRnls3q6TyGlEcCDgTKDNa209eHjw8EDLeYvTGcdH67xe/nkcCsTKeeSrw+ADS8Ph2/C2hMdSWmVAt6X8Fv3ERUaYPIwOW0CiKMvz9Nw4LE9G2OdhKKGTyabXOT1aSUstOlG1vEqWNQOTEYCZ/9JYf3P7cmoPejJ11xnSfZ78g6T0Pzdxa9fXXswbfnZWE+V+xKZ8pQW2WyWMccX7sDdSe1Y+UedAc4647tnB70H/5XqeSGzvaWr5MgNQ/oICVeq+p3U2zRmQdcpAAIw9pwHnibwnyk06D8w4Swuu5KOT4aJzhWn/BKsiOTIBdTkMtikUbnSak+e83v+ZtL2GqRuZ/dcP04NW2a1y+p5s/zvBOq5CAPjAvqHHBUpdYv6mNyl8Th6v9tXHVK8CLNyZtmuUz5PBhf2C5cJIZbPo7+f1V67/G8/45xpdaEzI7+iD/sqfbrlKEar57BTmgl0fN937PGGdftU7hLkLhvQkz036kag+/+sIzvDdOQtmvoLSkKVlX1OBRt81LWbR6SRiH8xPDctcf5V79uOPEKtjt0CPZQqgvrZQX4GpZ/kyv06gpEMqY2OP7ZhZY3z39PtNV9dP9i6IpJi9vqM5rbza921FReAftcj4ROLRNRqUUE+80C2OOcZMHKcNn1xS3iEa5008XgInBvCtzCzVCwyc/o2UCs4oiHWsBQCV2XZ3YB9Loc49AmE3WWOT/9g864YduATVgktnk0cPOL5t1AC3/8NFF7zicOjjHFqG/uHifDPV36hZDujaht3qgI3elOefZN2tajRI6TLsoFxlVob5WQ2wbd+VyV1ER8IwtLR6wnRWPe/C+tmerTmeO7sbdFqqSpTu9hnRDOanXhNGsIaT1X3xnNoFfJVtguiX/zPFEpTrhkLrlBWZgQ/2Q69+BPPHxnVAHAOq9koMSLVj0XxOK9Y3AbPQ1NkhrVJDjAZ+o5PHPTxYM1DCWWS913y4AeD5TGoWBrV05IQJo/9vgVw915Xsoc6JfGJV3+MiZ/71ssYPZ60SUj6GIvZ3R8F+vWoqdfiV89j1FuPejRXaBtYcHODCfxcMa0vFsD3OeQhUWHavhMHmdXjpMGfC0W35ptTi1xg1hSIRLALHCCvwkm60HW9icATb7mjHnUh1V5eISQ2TZfZbcM2STP8tB08HNMl+P3AqiYBETlRrv+97IbX5qdhE8PBsFcGG8myAfIWzzN6+tSXrD3hDb3R7P1rDhlESH/h7LhzlfJYBzDTpIFPYOEnfa1jV969/le3T3lIAHhJzuQTQtoiGOypDAfFoAAA", "muyun": "data:image/webp;base64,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"}
 const art={"songyan":"equipment-0","shuangjin":"equipment-0","cuishan":"equipment-0","wuzong":"equipment-0","zhuixian":"equipment-0","qinglian":"equipment-0","qingsong":"equipment-0","dongsheng":"equipment-0","cuiwei":"equipment-0","qingliu":"equipment-0","yuehua":"equipment-0","songgu":"equipment-0","songhuang":"equipment-1","jinye":"equipment-1","qingquan":"equipment-1","liuyan":"equipment-1","jingke":"equipment-1","wen":"equipment-1","wenplus":"equipment-1","wuling":"equipment-1","wulingplus":"equipment-1","moon":"equipment-1","yin":"equipment-1","cang":"equipment-1","chao":"equipment-2","jinyu":"equipment-2","zhuang":"equipment-2","lan":"equipment-2","lanplus":"equipment-2","lion":"equipment-2","qingrui":"equipment-2","wuya":"equipment-2","wuji":"equipment-2","jiangzhu":"equipment-2","zhuyan":"equipment-2","tianhou":"equipment-2","liunian":"equipment-3","xifeng":"equipment-3","daiyu":"equipment-3","guizun":"equipment-3","huajing":"equipment-3","guizunplus":"equipment-3","huajingplus":"equipment-3","qianyi":"equipment-3","tianya":"equipment-3","yunjiao":"equipment-3","fumo":"equipment-3","wuchang":"equipment-3","baoyu":"equipment-4","mushi":"equipment-4","meng":"equipment-4"}
 const tideStats=Object.entries({攻擊:600,破防:900,元素攻擊:400,忽視元素抗性:300})
 const tideChoices=array(16,n=>{
@@ -118,8 +119,9 @@ const isDivine=e=>!!(e?.divine||e?.forge)
 function itemIcon(e,large=false){
  if(!e?.bai&&!relics.includes(e))return ''
  const [key,level]=e.id.split('-')
- if(!Object.hasOwn(art,key))return ''
- return '<span aria-hidden="true" class="art '+(large?'diamondArt':'')+(isDivine(e)?' divine':'')+'"><img alt="" class="gear-'+key+'" data-art="'+art[key]+'">'+(large?'<b>'+esc(level)+'</b>':'')+(e.bai?'':'<i class="rareMark">'+(isDivine(e)?'神':'珍')+'</i>')+'</span>'
+ const src=gear141Icons[key]
+ if(!src&&!Object.hasOwn(art,key))return ''
+ return '<span aria-hidden="true" class="art '+(large?'diamondArt':'')+(isDivine(e)?' divine':'')+'"><img alt="" class="gear-'+key+'" '+(src?'src="'+src+'"':'data-art="'+art[key]+'"')+'>'+(large?'<b>'+esc(level)+'</b>':'')+(e.bai?'':'<i class="rareMark">'+(isDivine(e)?'神':'珍')+'</i>')+'</span>'
 }
 function relicView(e,job=d.hero.job){
  const kind=attackKey(job)
@@ -131,7 +133,7 @@ function relicView(e,job=d.hero.job){
   const rows=mods.filter(m=>m.key===k)
   return rows.length>1?'<div class="row ignoreSum"><span>'+k+'合計</span>'+value(sum(rows.map(m=>m.val)))+'</div>':''
  }).join('')
- return '<div class="relic"><div class="artTitle">'+itemIcon(e)+'<b>'+esc(e.name)+'</b></div>'+group(e.use+' · 基礎屬性（唯讀）',e.fixed)+(e.bai?'':group((isDivine(e)?'神兵 · ':'獨珍 · ')+e.effect,e.bonus))+(e.note?'<p>'+esc(e.note)+'</p>':'')+group('固定詞綴',e.affixes)+totals+'</div>'
+ return '<div class="relic"><div class="artTitle">'+itemIcon(e)+'<b>'+esc(e.name)+'</b></div>'+group(e.use+' · 基礎屬性（唯讀）',e.fixed)+(e.bai?'':group((isDivine(e)?'神兵 · ':'獨珍 · ')+e.effect,e.bonus))+(e.note?'<p>'+esc(e.note)+(gearFits(e,job)?'':' · 流派不符，屬性與套裝不生效')+'</p>':'')+group('固定詞綴',e.affixes)+totals+'</div>'
 }
 const bailian=[
  ['songyan','玉韻·松顏戒','戒指','副本',{命中:2373,格擋:749},{身法:211,首領克制:2709,氣血上限:31676,忽視元素抗性:732},137],
@@ -151,11 +153,24 @@ const bailian=[
  ['qingquan','燼明·清泉鐲','飾品','競技',{會心:2630,會心抗性:1283},{力量:226,流派克制:3025,氣血上限:33893,會心:908}],
  ['liuyan','燼明·流雁鏈','項鍊','競技',{最小攻擊:1684,最大攻擊:2058,會心抗性:2566},{身法:226,流派克制:3025,氣血上限:33893,元素攻擊:970}]
 ].map(([key,title,slot,use,fixed,affixes,tier=139])=>({id:key+'-'+tier,name:title+'（'+tier+'階 · 百鍊'+use+'）',tier,slot,use,fixed,affixes,bonus:{},bai:true}))
+const outer141=['碎夢','鐵衣','玄機','血河','滄瀾']
+for(const [key,title,slot,use,fixed,affixes,score,jobs] of [
+ ['luochun','引魄·落春履','鞋子','副本',{格擋:1430,元素抗性:1390,忽視元素抗性:578},{耐力:242,首領克制:3102,氣血上限:36266,忽視元素抗性:838},39319],
+ ['meixiang','往生·梅香戒','戒指','副本',{命中:2717,格擋:858},{身法:242,首領克制:3102,氣血上限:36266,忽視元素抗性:838},40775,outer141],
+ ['liangchan','斷妄·涼蟬鐲','飾品','競技',{會心:2814,會心抗性:1372},{力量:242,流派克制:3237,氣血上限:36266,會心:972},40255,outer141],
+ ['yingxia','斷妄·映霞鏈','項鍊','競技',{最小攻擊:1801,最大攻擊:2202,會心抗性:2745},{身法:242,流派克制:3237,氣血上限:36266,元素攻擊:1038},39054,outer141],
+ ['muyun','業焚·暮雲甲','衣服','競技',{氣血上限:64070,元素攻擊:2200},{根骨:242,流派抵禦:3237,氣血上限:36266,攻擊:1780},41634,['碎夢','玄機','龍吟']]
+]){
+ const level=slot==='衣服'?81:82
+ bailian.push({id:key+'-141',name:title+'（141階 · 百鍊'+use+'）',tier:141,slot,use,fixed,affixes,bonus:{},bai:true,jobs,score,level,
+ note:'評分 '+score+' · 佩戴等級 '+level+' · '+(jobs?jobs.join('、'):'全流派')})
+}
+const gearFits=(e,job)=>!e?.jobs||e.jobs.includes(job)
 const baiTable={
- '上身競技':{137:{2:[15.4,1920],4:[15.4,2016]},139:{2:[15.6,1976],4:[15.6,2074]}},
- '上身副本':{137:{2:[16.3,1276],4:[16.3,1322]},139:{2:[16.6,1316],4:[16.6,1363]}},
- '下身副本':{137:{2:[16.3,1276]},139:{2:[16.6,1316]}},
- '下身競技':{139:{2:[13.1,1864]}}
+ '上身競技':{141:{2:[15.8,2032],4:[15.8,2133]},137:{2:[15.4,1920],4:[15.4,2016]},139:{2:[15.6,1976],4:[15.6,2074]}},
+ '上身副本':{141:{2:[16.8,1356],4:[16.8,1404]},137:{2:[16.3,1276],4:[16.3,1322]},139:{2:[16.6,1316],4:[16.6,1363]}},
+ '下身副本':{141:{2:[16.8,1356]},137:{2:[16.3,1276]},139:{2:[16.6,1316]}},
+ '下身競技':{141:{2:[13.3,1920]},139:{2:[13.1,1864]}}
 }
 function baiPlan(parts){
  const buckets=['上身副本','上身競技','下身副本','下身競技'].map(key=>{
@@ -175,16 +190,16 @@ function baiPlan(parts){
  }
  return {rows,mods,winner}
 }
-function baiState(items){
+function baiState(items,job=d.hero.job){
  const parts=[]
  items.forEach((x,i)=>{
   const e=lookup(i,x.id)
-  if(i!==6&&e?.bai&&equipped(x))parts.push({side:i<6?'上身':'下身',use:e.use,tier:e.tier})
+  if(i!==6&&e?.bai&&gearFits(e,job)&&equipped(x))parts.push({side:i<6?'上身':'下身',use:e.use,tier:e.tier})
  })
  return baiPlan(parts)
 }
-function baiView(items){
- const {rows,winner}=baiState(items)
+function baiView(items,job=d.hero.job){
+ const {rows,winner}=baiState(items,job)
  if(!rows.length)return ''
  return '<div class="baiPanel"><strong>百鍊套裝　'+(winner?winner.use+'向':'尚未成套')+'</strong>'+rows.map(r=>{
   const status=r.active?(r.effect?'已啟用':'數值待補'):r.tier?'未啟用 · '+winner.side+winner.use+'優先':'差 '+(r.n-r.count)+' 件'
@@ -276,7 +291,8 @@ function forgeView(e){
  const m=pickState.forge=forgeMod(e,pickState.forge)
  return '<div class="gearMeta">神兵打造 · 戒石</div><label>打造屬性<select id="forgeKey">'+e.forge.map(k=>'<option value="'+k+'" '+(k===m.key?'selected':'')+'>'+(k==='防禦'?'內外功防禦':k)+'</option>').join('')+'</select></label><label>打造數值<input id="forgeValue" type="number" min="0" max="1000000000" step="any" inputmode="decimal" placeholder="手動填寫" value="'+(m.val||'')+'"></label><p id="forgePreview"></p>'
 }
-function equipmentMods(x,i){
+function equipmentMods(x,i,job=d.hero.job){
+ if(!gearFits(lookup(i,x.id),job))return []
  if(!x.id)return x.mods
  const e=lookup(i,x.id)
  if(e?.forge)return fixedMods(e).concat(forgeMod(e,x.mods?.[0]))
@@ -454,18 +470,18 @@ function shopHead(i){
 function equipmentList(w){
  const items=d[w].load.裝備
  return fold('裝備欄　·　'+items.filter(equipped).length+' / 12','<div class="kit">'+items.map((x,i)=>
- '<button data-act="pick:'+w+':'+i+'"><small>'+slots[i]+'</small><span>'+(equipped(x)?itemIcon(lookup(i,x.id))+esc(lookup(i,x.id)?.name||x.name)+(lookup(i,x.id)?.forge?'<br><small>打造 · '+(x.mods[0]?.val?(x.mods[0].key==='防禦'?'內外功防禦各':esc(x.mods[0].key))+' +'+fmt(x.mods[0].val):'未填寫')+'</small>':'')+(scenario(lookup(i,x.id),x.scenario)?'<br><small>'+esc(scenario(lookup(i,x.id),x.scenario)[0])+(lookup(i,x.id)?.cycle?' · '+cycleSummary(items,x.id):'')+'</small>':''):'未裝備')+'</span><span>›</span></button>').join('')+'</div>'+baiView(items)+bondView(items),w+'裝備')
+ '<button data-act="pick:'+w+':'+i+'"><small>'+slots[i]+'</small><span>'+(equipped(x)?itemIcon(lookup(i,x.id))+esc(lookup(i,x.id)?.name||x.name)+(gearFits(lookup(i,x.id),d[w].job)?'':'（流派不符）')+(lookup(i,x.id)?.forge?'<br><small>打造 · '+(x.mods[0]?.val?(x.mods[0].key==='防禦'?'內外功防禦各':esc(x.mods[0].key))+' +'+fmt(x.mods[0].val):'未填寫')+'</small>':'')+(scenario(lookup(i,x.id),x.scenario)?'<br><small>'+esc(scenario(lookup(i,x.id),x.scenario)[0])+(lookup(i,x.id)?.cycle?' · '+cycleSummary(items,x.id):'')+'</small>':''):'未裝備')+'</span><span>›</span></button>').join('')+'</div>'+baiView(items,d[w].job)+bondView(items),w+'裝備')
 }
 let pickState
 const picker=$('picker')
 function pickSlot(w,i,anchor){
  const items=d[w].load.裝備,x=items[i]
  const old=x.saved||(!x.id&&(x.name||x.mods.length)?{name:x.name||'舊版配置',mods:x.mods}:null)
- const options=equipmentBook.filter(e=>e.slot===part(i)&&(e.id===x.id||!e.id.startsWith('base-')||!relics.some(r=>r.slot===e.slot)))
+ const options=equipmentBook.filter(e=>e.slot===part(i)&&(gearFits(e,d[w].job)||e.id===x.id)&&(e.id===x.id||!e.id.startsWith('base-')||!relics.some(r=>r.slot===e.slot)))
  if(old)options.push({name:'舊版 · '+old.name,id:'old',slot:part(i),fixed:{}})
  pickState={items,i,old,options,anchor,forge:lookup(i,x.id)?.forge?forgeMod(lookup(i,x.id),x.mods[0]):null,enemy:w==='enemy',collected:countOf(x.collected,5),frost:countOf(x.frost),think:x.think===true,double:x.double===true,season:x.season!==false,scenarios:{[x.id]:x.scenario||0},rolls:structuredClone(randomPart(lookup(i,x.id))?x.mods:x.cachedRolls||[])}
  picker.innerHTML='<form><div class="row"><h3 id="pickTitle">◆　'+slots[i]+'</h3><button type="button" data-close>取消</button></div><label>穿戴裝備<select id="pickName"><option value="">未裝備</option>'+
- options.map(e=>'<option value="'+esc(e.id)+'" '+((randomPart(e)&&ringBusy(items,i))||cycleBusy(items,i,e)?'disabled':'')+'>'+esc(e.name)+(cycleBusy(items,i,e)?'（另一欄已穿戴）':'')+'</option>').join('')+
+ options.map(e=>'<option value="'+esc(e.id)+'" '+(!gearFits(e,d[w].job)||(randomPart(e)&&ringBusy(items,i))||cycleBusy(items,i,e)?'disabled':'')+'>'+esc(e.name)+(cycleBusy(items,i,e)?'（另一欄已穿戴）':'')+'</option>').join('')+
  '</select></label><div id="pickStats"></div><div class="row"><button type="button" data-clear>卸下</button><button class="primary" type="submit">確認穿戴</button></div></form>'
  $('pickName').value=equipped(x)?x.id||'old':''
  $('pickName').onchange=drawGear
@@ -487,7 +503,7 @@ function drawGear(){
  let html=randomPart(e)&&ringBusy(items,i)?'<p>隨機戒指已穿戴在'+slots[i===10?11:10]+'，請先卸下。</p>':''
  if(e){
   const fixed=e.id==='old'?old.mods:fixedMods(e)
-  html+=e.bonus?relicView(e,pickState.enemy?d.enemy.job:d.hero.job)+(e.forge?forgeView(e):'')+scenarioView(e,pickState.scenarios[e.id])+bondView(items.map((x,j)=>i===j?e:x))+baiView(items.map((x,j)=>i===j?e:x)):'<div class="gearMeta">固定屬性　·　唯讀</div>'+(fixed.length?fixed.map(m=>'<div class="row"><span>'+esc(m.key)+'</span><strong>'+esc(String(m.val))+'</strong></div>').join(''):'<p>固定數值待補，暫不加計。</p>')
+  html+=e.bonus?relicView(e,pickState.enemy?d.enemy.job:d.hero.job)+(e.forge?forgeView(e):'')+scenarioView(e,pickState.scenarios[e.id])+bondView(items.map((x,j)=>i===j?e:x))+baiView(items.map((x,j)=>i===j?e:x),pickState.enemy?d.enemy.job:d.hero.job):'<div class="gearMeta">固定屬性　·　唯讀</div>'+(fixed.length?fixed.map(m=>'<div class="row"><span>'+esc(m.key)+'</span><strong>'+esc(String(m.val))+'</strong></div>').join(''):'<p>固定數值待補，暫不加計。</p>')
   if(randomPart(e)||e.forge){
    html+='<p>通用攻擊依目前職業計為'+attackKey(pickState.enemy?d.enemy.job:d.hero.job)+'。通用防禦同時增加內功與外功防禦。</p>'
   }
@@ -555,7 +571,7 @@ function drawGear(){
 }
 function commitGear(id){
  const {items,i,old,rolls,anchor}=pickState,e=lookup(i,id)
- if(cycleBusy(items,i,e)||randomPart(e)&&ringBusy(items,i))return
+ if(!gearFits(e,pickState.enemy?d.enemy.job:d.hero.job)||cycleBusy(items,i,e)||randomPart(e)&&ringBusy(items,i))return
  const x=id==='old'&&old?{...old}:e?{name:e.name,id:e.id,mods:randomPart(e)?structuredClone(rolls):[]}:item()
  if(e?.forge)x.mods=[forgeMod(e,pickState.forge)]
  if(id==='wuya-141'){x.collected=countOf(pickState.collected,5);x.frost=countOf(pickState.frost)}

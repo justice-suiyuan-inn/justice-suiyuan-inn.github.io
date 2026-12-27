@@ -554,7 +554,7 @@ function total(who='hero',g=null){
  let a=d[who],origin=who==='hero'?baseFor(a.job):a.stats,s={...origin}
  for(const name of elementStats)s[name]=elementBase(origin,name)
  if(who==='hero')for(const skill of a.skills.concat(a.procs.filter(m=>specialOf(a.job,m.name))))if(skill.name.trim()&&stanceAllows(a.job,skill.name,a.suMode))apply(s,skill.mods)
- for(let [t,items] of Object.entries(a.load))if(t!=='武蘊'||who!=='hero')items.forEach((x,i)=>{if(t==='裝備'){if(who==='hero'?equipped(x):!x.off)apply(s,equipmentMods(x,i).map(m=>m.key==='攻擊'?{...m,key:attackKey(a.job)}:m));return}if(who==='hero'&&(t==='特質'||!equipped(x)))return;if(g&&t==='內功'&&d.replace==='第 '+(i+1)+' 格')return;apply(s,x.mods);if(t==='內功'&&equipped(x))innerApply(s,x.gem,a.job)})
+ for(let [t,items] of Object.entries(a.load))if(t!=='武蘊'||who!=='hero')items.forEach((x,i)=>{if(t==='裝備'){if(who==='hero'?equipped(x):!x.off)apply(s,equipmentMods(x,i,a.job).map(m=>m.key==='攻擊'?{...m,key:attackKey(a.job)}:m));return}if(who==='hero'&&(t==='特質'||!equipped(x)))return;if(g&&t==='內功'&&d.replace==='第 '+(i+1)+' 格')return;apply(s,x.mods);if(t==='內功'&&equipped(x))innerApply(s,x.gem,a.job)})
 
  let passiveSlots=[]
  if(who==='hero'){
@@ -575,7 +575,7 @@ function total(who='hero',g=null){
  if(clothes.think)add(s,robeStat(a),600)
  const season=seasonBonus(a.load.裝備)+clothes.pct
  if(season)add(s,'首領克制%',season)
- const suit=baiState(a.load.裝備)
+ const suit=baiState(a.load.裝備,a.job)
  apply(s,suit.mods)
  if(suit.mods.length)s.百鍊加成=suit.rows.filter(r=>r.active&&r.effect).map(r=>r.side+r.tier+'階 '+r.n+'件').join('、')
  if(suit.winner?.use==='副本'&&suit.mods.length)s.百鍊首領=suit.mods.filter(m=>m.key==='首領克制%').reduce((v,m)=>v+m.val,0)
