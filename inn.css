@@ -881,23 +881,24 @@ body:has(#combatDialog[open]){overflow:hidden}
  #wuyun .starSheet .nodeStat{padding:6px 3px}
 }
 
-/* 武韻盤底圖 1256 × 707。以原按鈕為基準定位內圈，保留完整觸控區。 */
-.sky [data-act="star:上08"]{--rim-x:37.3913%;--rim-y:45.1389%;--rim-w:59.1304%;--rim-h:55.5556%}
-.sky [data-act="star:上09"]{--rim-x:49.5652%;--rim-y:43.0556%;--rim-w:59.1304%;--rim-h:55.5556%}
-.sky [data-act="star:上10"]{--rim-x:49.5652%;--rim-y:46.5278%;--rim-w:59.1304%;--rim-h:56.9444%}
-.sky [data-act="star:左10"]{--rim-x:50.9677%;--rim-y:50.0000%;--rim-w:58.7097%;--rim-h:50.4274%}
-.sky [data-act="star:右10"]{--rim-x:49.6774%;--rim-y:50.0000%;--rim-w:58.7097%;--rim-h:50.4274%}
-.sky [data-act="star:下08"]{--rim-x:50.7407%;--rim-y:48.4375%;--rim-w:57.0370%;--rim-h:57.2917%}
-.sky [data-act="star:下09"]{--rim-x:49.6296%;--rim-y:55.7292%;--rim-w:57.7778%;--rim-h:57.2917%}
-.sky [data-act="star:下10"]{--rim-x:44.8148%;--rim-y:47.9167%;--rim-w:57.0370%;--rim-h:57.2917%}
+/* 底圖內緣中心、寬高和斜率，以原按鈕為座標系。圖示僅取框內畫面。 */
+.sky [data-act="star:上08"]{--rx:36.5217%;--ry:45.8333%;--rw:59.1304%;--rh:55.5556%;--tilt:-1deg;--crop:190%;--focus:50% 57%}
+.sky [data-act="star:上09"]{--rx:50.0000%;--ry:43.7500%;--rw:59.1304%;--rh:55.5556%;--tilt:0deg;--crop:185%;--focus:50% 50%}
+.sky [data-act="star:上10"]{--rx:49.5652%;--ry:47.9167%;--rw:59.1304%;--rh:56.9444%;--tilt:1deg;--crop:190%;--focus:50% 56%}
+.sky [data-act="star:左10"]{--rx:51.2903%;--ry:50.0000%;--rw:59.3548%;--rh:50.4274%;--tilt:-4deg;--crop:216%;--focus:59% 56%}
+.sky [data-act="star:右10"]{--rx:49.6774%;--ry:50.0000%;--rw:59.3548%;--rh:50.4274%;--tilt:4deg;--crop:216%;--focus:43% 55%}
+.sky [data-act="star:下08"]{--rx:50.7407%;--ry:47.9167%;--rw:57.7778%;--rh:58.3333%;--tilt:-3deg;--crop:201%;--focus:47% 39%}
+.sky [data-act="star:下09"]{--rx:49.6296%;--ry:56.2500%;--rw:58.5185%;--rh:58.3333%;--tilt:0deg;--crop:201%;--focus:59% 68%}
+.sky [data-act="star:下10"]{--rx:44.8148%;--ry:47.3958%;--rw:57.7778%;--rh:58.3333%;--tilt:3deg;--crop:201%;--focus:43% 39%}
 
-#wuyun .sky .star:is([data-act="star:上10"],[data-act="star:下10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:上08"],[data-act="star:上09"],[data-act="star:下08"],[data-act="star:下09"]){
- outline:none;box-shadow:none;background:none}
- #wuyun .sky .star:is([data-act="star:上10"],[data-act="star:下10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:上08"],[data-act="star:上09"],[data-act="star:下08"],[data-act="star:下09"]) > i,#wuyun .sky .star:is([data-act="star:上10"],[data-act="star:下10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:上08"],[data-act="star:上09"],[data-act="star:下08"],[data-act="star:下09"])::after{
-  position:absolute;inset:var(--rim-y) auto auto var(--rim-x);width:var(--rim-w);height:var(--rim-h);
-  box-sizing:border-box;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
-  aspect-ratio:auto;mask-image:none;outline:none;box-shadow:none;background-size:100% 100%;filter:none
- }
- #wuyun .sky .star:is([data-act="star:上10"],[data-act="star:下10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:上08"],[data-act="star:上09"],[data-act="star:下08"],[data-act="star:下09"])::after{content:""}
- #wuyun .sky .star:is([data-act="star:上10"],[data-act="star:下10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:上08"],[data-act="star:上09"],[data-act="star:下08"],[data-act="star:下09"]).mark::after{border:1px solid #ffdd87;box-shadow:0 0 .9em #ffc659ad}
- #wuyun .sky .star:is([data-act="star:上10"],[data-act="star:下10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:上08"],[data-act="star:上09"],[data-act="star:下08"],[data-act="star:下09"]):is(:hover,:focus-visible,[aria-pressed=true])::after{border:2px solid #fff5ba;box-shadow:0 0 .7em #ffdf76}
+#wuyun .sky .star:is([data-act="star:上08"],[data-act="star:上09"],[data-act="star:上10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:下08"],[data-act="star:下09"],[data-act="star:下10"]){outline:none;box-shadow:none;background:none}
+#wuyun .sky .star:is([data-act="star:上08"],[data-act="star:上09"],[data-act="star:上10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:下08"],[data-act="star:下09"],[data-act="star:下10"]) > i,#wuyun .sky .star:is([data-act="star:上08"],[data-act="star:上09"],[data-act="star:上10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:下08"],[data-act="star:下09"],[data-act="star:下10"])::after{
+ position:absolute;inset:var(--ry) auto auto var(--rx);width:var(--rw);height:var(--rh);
+ transform:translate(-50%,-50%) skewY(var(--tilt));box-sizing:border-box;border-radius:50%;pointer-events:none;
+ aspect-ratio:auto;mask-image:none;outline:none;box-shadow:none;filter:none
+}
+#wuyun .sky .star:is([data-act="star:上08"],[data-act="star:上09"],[data-act="star:上10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:下08"],[data-act="star:下09"],[data-act="star:下10"]) > i{background-color:#102138;background-size:var(--crop) var(--crop);background-position:var(--focus);background-repeat:no-repeat}
+#wuyun .sky .star:is([data-act="star:上08"],[data-act="star:上09"],[data-act="star:上10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:下08"],[data-act="star:下09"],[data-act="star:下10"]) > i.northIcon{background-size:126% 126%;background-position:center}
+#wuyun .sky .star:is([data-act="star:上08"],[data-act="star:上09"],[data-act="star:上10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:下08"],[data-act="star:下09"],[data-act="star:下10"])::after{content:"";border:clamp(1px,.16cqw,2px) solid transparent}
+#wuyun .sky .star:is([data-act="star:上08"],[data-act="star:上09"],[data-act="star:上10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:下08"],[data-act="star:下09"],[data-act="star:下10"]).mark::after{border-color:#ffdd87;box-shadow:0 0 .65em #ffc659ad}
+#wuyun .sky .star:is([data-act="star:上08"],[data-act="star:上09"],[data-act="star:上10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:下08"],[data-act="star:下09"],[data-act="star:下10"]):is(:hover,:focus-visible,[aria-pressed=true])::after{border-color:#fff5ba;box-shadow:0 0 .7em #ffdf76}
