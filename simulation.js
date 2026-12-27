@@ -82,12 +82,14 @@ function readSkillLevels(raw){
 }
 // 0、2 為職業固定格，3～8 為下排，9 起為可切換區。
 const smallName=(job,mode='天問')=>job==='素問'&&mode==='素心'?'素心':fixedSmall[job]||job+'專屬'
-const traitLabel=i=>['本門大特質','第二大特質','本門小特質'][i]||(i<9?'下排第 '+(i-2)+' 格':'上排切換區第 '+(i-8)+' 格')
+const traitLabel=i=>i===3?'下排第 1 格（防）':['本門大特質','第二大特質','本門小特質'][i]||(i<9?'下排第 '+(i-2)+' 格':'上排切換區第 '+(i-8)+' 格')
 const closedTrait=i=>i===8
 const lockedTrait=i=>i===0||i===2||closedTrait(i)
 const majorName=n=>!!studyOwner(n)||Object.values(majorTraits).includes(n)
 const traitType=x=>['天問','素心','極意'].includes(x.n)?'大特質':majorName(x.n)?'大特質':x.g==='江湖'?'江湖特質':x.g==='賽季'||x.g==='歷代賽季'?'賽季特質':x.g==='閒遊'?'閒遊':'流派特質'
+const defenseTraits=new Set([...schoolTraitEntries,...seasonTraitEntries,...jianghuTraitEntries].filter(([,x])=>x.g!=='歷代賽季'&&x.tag?.split(' ').includes('防禦')).map(([,x])=>x.n))
 function traitFits(h,i,n){
+ if(n==='弈策制變'||n==='弈策制變·關'||i===3&&!defenseTraits.has(n))return false
  if(suPinned(n)||Object.values(majorTraits).includes(n)||studyOwner(n)===h.job||n?.endsWith('專屬大特質')||h.job!=='素問'&&['清輝抱玉','惜花'].includes(n))return false
  if(!n||lockedTrait(i)||i<0||i>=h.load.特質.length||n===majorTraits[h.job]||Object.values(fixedSmall).includes(n))return false
  return majorName(n)===(i===1||i===9&&!h.traitSplit)
@@ -99,7 +101,7 @@ function arrangeTraits(h){
  const prev=h.load.特質,legacy=typeof h.traitSplit!=='boolean'
  if(legacy)h.traitSplit=prev.filter(v=>equipped(v)&&!majorName(v.name)&&v.name!==smallName(h.job,h.suMode)).length>5
  h.traitAlt??=[item(),item()]
- h.traitSpare??=[]
+ h.traitSpare=(h.traitSpare||[]).filter(v=>v.name!=='弈策制變')
  const cells=array(h.traitSplit?11:10,()=>item())
  h.load.特質=cells
  const waiting=[]
@@ -113,7 +115,7 @@ function arrangeTraits(h){
   delete cells[i].off
  }
  prev.forEach((v,i)=>{
-  if(cells.includes(v))return
+  if(cells.includes(v)||v.name==='弈策制變')return
   if(!legacy&&lockedTrait(i)&&!closedTrait(i)){if(v.mods.length)keep(v);return}
   if(v.off){keep(v);return}
   if(!v.name||Object.values(fixedSmall).includes(v.name)||pins.includes(v.name)){keep(v);return}
@@ -122,7 +124,10 @@ function arrangeTraits(h){
  })
  for(const v of waiting){
   const i=cells.findIndex((x,j)=>!x.name&&traitAvailable(h,j,v.name))
-  if(i<0)keep(v);else cells[i]=v
+  if(i>=0){cells[i]=v;continue}
+  // 舊配裝已滿時，讓其他位置的防禦特質移到防禦格，保留原有裝配。
+  const j=cells.findIndex((x,k)=>!cells[3].name&&equipped(x)&&traitFits(h,3,x.name)&&traitAvailable(h,k,v.name))
+  if(j>=0){cells[3]=cells[j];cells[j]=v}else keep(v)
  }
 }
 function switchTraitMode(h,splitMode){
@@ -391,7 +396,7 @@ function migrate(x){
  x.hero.skills=x.hero.skills.map(m=>({...timing,mods:[],...m}))
  return arrangeSkills(x)
 }
-const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({workshop:workshopData(),job:'碎夢',stance:'御',suMode:'天問',suHP:'高於 70%',suFair:'一般模式',suFlower:'53 級',...Object.fromEntries(Object.keys(schoolGrowthRules).map(n=>['等級'+n,'54 級'])),locked:true,stats:{...naked},load:{...gear(),特質:array(7,()=>item())},points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
+const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({workshop:workshopData(),job:'碎夢',stance:'御',suMode:'天問',suHP:'高於 70%',suFair:'一般模式',suFlower:'53 級',弈策制變:'開啟',命中轉攻擊:0,命中轉元素:0,會心轉攻擊:0,會心轉元素:0,...Object.fromEntries(Object.keys(schoolGrowthRules).map(n=>['等級'+n,'54 級'])),locked:true,stats:{...naked},load:{...gear(),特質:array(7,()=>item())},points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
 const fresh=()=>arrangeSkills({version:3,zhou:readZhou(),counts42:counts42(),starPlans:starPlans(),starMode:'競技',hero:setup(),raid:{...dummy},custom:{...dummy,名稱:'自訂木樁'},target:'團本木樁，淨土',buff:{名稱:'入夢之光·悟',增傷:0,覆蓋率:100},enemy:{job:'鐵衣',splitDef:true,stats:{氣血上限:997143,...def,抵禦:0},load:gear(),額外減傷:0,額外元素抗性:0,額外會心抗性:0},group:'攜帶技能',choice:0,manual:{},duel:move(),gems:[gem('逢虛'),gem('熔甲')],replace:'額外加入',compare:'競技木樁',calc:{...modelDefaults,星海命中:'僅本體',靈犀隕星:0,約定計算:'其他',擒龍段數:'整招或其他段',崩山印:'未生效',防禦常數:50000,抗性常數:20000,克制常數:50000,會心常數:3136,命中常數:20000,技能常數:30000,競技倍率:100,面板校正:skillGrowth.revised}})
 let d,mode='主要屬性'
 const key='tide-character-3'
@@ -532,6 +537,7 @@ function total(who='hero',g=null){
  }
  if(su&&a.suMode==='天問')add(s,'流派技能傷害%',6)
  if(jade){add(s,'氣盾',s.氣海*2.5);add(s,'破防',-origin.氣海*2)}
+ if(who==='hero'&&a.load.特質.some((v,i)=>equipped(v)&&v.name==='鋒鏑奪魄'&&traitFits(a,i,v.name)))add(s,'首領克制',1200)
  if(who==='hero')applySchoolTraits(a,s)
  if(wears('惜花')){
   const flower=flowerGrowth(a.suFlower)
@@ -802,14 +808,17 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  let c=cap(gap/(gap+K('會心常數'))+f(a,'會心率%')/100)
  const pierce=pve?f(a,'對首領破防'):0,ignore=pve?f(a,'對首領忽視元素抗性'):0
  const parts=skillParts(a,m,z)
- let phys=Math.max(0,parts.physical-Math.max(0,f(t,'氣盾')-a.破盾))*shield(t.防禦-a.破防-pierce,'防禦常數')
- let elem=Math.max(0,parts.elemental)*shield(t.元素抗性-a.忽視元素抗性-ignore,'抗性常數')
+ const bonus142=pve&&a!==sample?yiCeBossBonus(a,t,z,parts):0
+ const toElem=parts.elementValue>(a.最小攻擊+a.最大攻擊)/2
+ const effective=bonus142>0?{...parts,physical:parts.physical+(toElem?0:bonus142*parts.atkRate),elementValue:parts.elementValue+(toElem?bonus142:0),elemental:parts.elemental+(toElem?bonus142*parts.elemRate:0)}:parts
+ let phys=Math.max(0,effective.physical-Math.max(0,f(t,'氣盾')-a.破盾))*shield(t.防禦-a.破防-pierce,'防禦常數')
+ let elem=Math.max(0,effective.elemental)*shield(t.元素抗性-a.忽視元素抗性-ignore,'抗性常數')
  let ctrl=pve?a.首領克制:a.流派克制+f(a,attackKey(d.enemy.job).slice(0,2)+'克制'),res=f(t,'抵禦')+(pve?0:f(t,'流派抵禦'))
  let adj=(K('克制常數')+Math.max(0,ctrl))/(K('克制常數')+Math.max(0,res))
  if(z.攻防模型===combatModels[0]){
   const {P,Q,c:chance}=combat14(z,pve,gap,f(a,'會心率%')/100,t.防禦,a.破防+pierce,t.元素抗性,a.忽視元素抗性+ignore,f(a,'忽視防禦%'),f(a,'忽視全元素抗性%'))
   const net=ctrl-res-Math.max(0,f(t,'氣盾')-a.破盾)
-  const split=splitDamage14(parts,net,P,Q)
+  const split=splitDamage14(effective,net,P,Q)
   c=chance
   phys=split.phys
   elem=split.elem

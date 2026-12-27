@@ -92,13 +92,13 @@ function cellGrid(t){
  const cell=i=>{
   if(t==='特質'&&closedTrait(i))return '<button type="button" class="loadCell empty" disabled aria-label="下排第 6 格 暫未開放" style="opacity:.7;cursor:not-allowed"><i class="petal" style="--tone:185;filter:grayscale(1)"><img src="'+slotArt.flower+'" alt=""></i><small>暫未開放</small></button>'
   const x=items[i],name=x&&equipped(x)?x.name.trim():'',label=(t==='特質'?traitLabel(i):t+'第 '+(i+1)+' 格')+'　'+(name||'空位')
-  const kind=t==='特質'?(lockedTrait(i)?(i===0?'固定大特質':'固定小特質'):i===1||i===9&&!d.hero.traitSplit?'大特質':'一般特質'):skill?(name?category(x,d.hero.job):lanes[i].join('・')):''
+  const kind=t==='特質'?(i===3?'防禦特質':lockedTrait(i)?(i===0?'固定大特質':'固定小特質'):i===1||i===9&&!d.hero.traitSplit?'大特質':'一般特質'):skill?(name?category(x,d.hero.job):lanes[i].join('・')):''
   const art=skill&&name?skillArt[name.replace(/[・．]/g,'·').replace(/·金$/,'')]:''
   const image=name?(slotArt[art]?art:''):gem?'gem':'flower'
   const lv=skill&&name?skillLevel(name):name&&x.gem?x.gem.lv:''
   const shape=(!gem&&!name||t==='特質')?'petal':'round'
   const icon=(name&&art93(t,name))||(image?'<img alt="" draggable="false" src="'+slotArt[image]+'">':'<span>'+esc([...name][0])+'</span>')
-  return '<button type="button" class="loadCell '+(name?'filled':'empty')+(skill&&i===2?' ultimate':'')+'" data-kind="'+esc(kind)+'" title="'+esc(label+kind)+'" aria-label="'+esc(label+" "+kind)+'" aria-pressed="'+(openCell[t]===i)+'" data-act="cell:'+t+':'+i+'"><i class="'+shape+'" style="--tone:'+(185+(name.codePointAt(0)||0)%96)+'">'+icon+(lv?'<b>'+lv+'</b>':'')+'</i>'+(skill&&!name?'<em>'+(!name&&i===7?'本家・潛學<br>百家':esc(kind))+'</em>':'')+(name||t==='特質'?'<small>'+esc(name)+'</small>':'')+'</button>'
+  return '<button type="button" class="loadCell '+(name?'filled':'empty')+(skill&&i===2?' ultimate':'')+'" data-kind="'+esc(kind)+'" title="'+esc(label+kind)+'" aria-label="'+esc(label+" "+kind)+'" aria-pressed="'+(openCell[t]===i)+'" data-act="cell:'+t+':'+i+'"><i class="'+shape+'" style="--tone:'+(185+(name.codePointAt(0)||0)%96)+'">'+icon+(lv?'<b>'+lv+'</b>':'')+'</i>'+(t==='特質'&&i===3?'<span class="guard142" aria-hidden="true">防</span>':'')+(skill&&!name?'<em>'+(!name&&i===7?'本家・潛學<br>百家':esc(kind))+'</em>':'')+(name||t==='特質'?'<small>'+esc(name)+'</small>':'')+'</button>'
  }
  const pos=t==='特質'&&closedTrait(openCell[t])?-1:openCell[t]
  const editor=pos>=0&&items[pos]?loadEditor93(

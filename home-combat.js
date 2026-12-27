@@ -29,7 +29,7 @@ const combat=(()=>{
     const pick=chosen<0?-1:idx
     if(linked)trigger=(spirit?'靈韻效果':'一般效果')+' · '+trigger
     sec=opts.durations?.[idx]??sec
-    if(extend&&sec>0){
+    if(extend&&sec>0&&n!=='千嶂重圍'){
      sec*=1.25
      trigger+='（聚靈延長 25%）'
     }
@@ -276,6 +276,17 @@ const combat=(()=>{
     }
    }else if(t==='特質'){
     switch(n){
+     case '鋒鏑奪魄':effect('首領會心','攻擊首領觸發會心，無冷卻。首領克制已計入面板',3,{'會心傷害%':3});break
+     case '千嶂重圍':{
+      const ways=[],durations=[]
+      for(const fair of [false,true])for(let count=fair?2:5;count>=1;count--){
+       const step=fair?4:2,left=Math.max(0,count-Math.floor(cfg.elapsed/step))
+       ways.push([(fair?'公平':'一般')+' · '+count+' 人（剩 '+left+' 層）',fair?{'流派抵禦%':4*left}:{流派抵禦:400*left,'流派抵禦%':2*left}])
+       durations.push(step*count)
+      }
+      effect('友方援護','受到敵方玩家傷害，冷卻 10 秒。一般每 2 秒、公平每 4 秒衰減一層',10,ways,{durations})
+      break
+     }
      case '烈焰槍':{
       const x=schoolGrowth(n,h['等級'+n])
       effect('不屈滿值','戰鬥中累積至滿，期間不屈值持續衰減且無法累積',10,{攻擊:x.flat,'×攻擊速度':5})
