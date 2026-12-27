@@ -94,8 +94,19 @@ function traitFits(h,i,n){
  if(!n||lockedTrait(i)||i<0||i>=h.load.特質.length||n===majorTraits[h.job]||Object.values(fixedSmall).includes(n))return false
  return majorName(n)===(i===1||i===9&&!h.traitSplit)
 }
-function traitAvailable(h,i,n){
- return traitFits(h,i,n)&&!h.load.特質.some((v,j)=>j!==i&&equipped(v)&&v.name===n)
+// 裝配上限只計算目前使用的格位。自動生效的分支與保留配置不占名額。
+const traitLimits={賽季:1,江湖:2}
+const limitedTraits=new Map([...seasonTraitEntries,...jianghuTraitEntries]
+ .filter(([,x])=>!x.passive).map(([,x])=>[x.n,x.g==='歷代賽季'?'賽季':x.g]))
+const traitKey=n=>n.trim().replace(/[・．]/g,'·').replace(/^背水引刀$/,'背水飲刀').replace(/^奕策制變/,'弈策制變')
+function traitCount(h,group,skip=-1){
+ return h.load.特質.filter((v,j)=>j!==skip&&equipped(v)&&limitedTraits.get(traitKey(v.name))===group).length
+}
+function traitAvailable(h,i,n,replace=true){
+ if(!n)return false
+ const key=traitKey(n),group=limitedTraits.get(key),skip=replace?i:-1
+ return traitFits(h,i,key)&&(!group||traitCount(h,group,skip)<traitLimits[group])&&
+  !h.load.特質.some((v,j)=>j!==skip&&equipped(v)&&traitKey(v.name)===key)
 }
 function arrangeTraits(h){
  const prev=h.load.特質,legacy=typeof h.traitSplit!=='boolean'
@@ -125,8 +136,8 @@ function arrangeTraits(h){
  for(const v of waiting){
   const i=cells.findIndex((x,j)=>!x.name&&traitAvailable(h,j,v.name))
   if(i>=0){cells[i]=v;continue}
-  // 舊配裝已滿時，讓其他位置的防禦特質移到防禦格，保留原有裝配。
-  const j=cells.findIndex((x,k)=>!cells[3].name&&equipped(x)&&traitFits(h,3,x.name)&&traitAvailable(h,k,v.name))
+  // 舊配裝已滿時，讓其他位置的防禦特質移到防禦格，移位後仍占原類別名額。
+  const j=cells.findIndex((x,k)=>!cells[3].name&&equipped(x)&&traitFits(h,3,x.name)&&traitAvailable(h,k,v.name,false))
   if(j>=0){cells[3]=cells[j];cells[j]=v}else keep(v)
  }
 }
