@@ -269,17 +269,16 @@ const combat=(()=>{
     }
    }else if(t==='特質'){
     switch(n){
-     case '龍泉鳴':effect('破抗','觸發後',15,{'忽視防禦%':8,'忽視全元素抗性%':8});break
+     case '龍泉鳴':effect('破抗','戰鬥中施放消耗戰鬥資源的流派技能後，冷卻 10 秒',15,{'忽視防禦%':8,'忽視全元素抗性%':8});break
      case '龍泉聽濤':effect('換劍','切換長劍或重劍，技能增強量待核',0,{'忽視減傷%':5});break
-     case '丹焰凝冰':case '冰焰鳴決':
-      if(h.job==='神相'||n==='冰焰鳴決'){
-       effect('琴意','本門兩種狀態擇一',25,[['熾熱',{'×攻擊':8,'×元素攻擊':8}],['極寒',{'內外功減傷%':12}]],{mutex:'琴意'})
-      }else{
-       effect('潛學','攻擊分支觸發',8,{'×攻擊':6,'×元素攻擊':6},{mutex:'丹焰分支'})
-       effect('條件減傷','檔案 915677 的防禦分支，條件待核',0,{'傷害減免%':10},{mutex:'丹焰分支',ref:true})
-      }
-      break
-     case '穿雲滅':effect('命中優勢','命中高於敵方格擋，分組待核',0,[['輸出 2 或 3',{'×會心':3,'技能增強%':2}],['輸出 1',{'×會心':6,'技能增強%':4}]],{ref:true});break
+     case '冰焰鳴決':
+      effect('琴意','本門兩種狀態擇一',25,[['熾熱',{'×攻擊':8,'×元素攻擊':8}],['極寒',{'內外功減傷%':12}]],{mutex:'琴意'});break
+     case '丹焰凝冰':{
+      const cold=['極寒',{'內外功減傷%':10}],hot=['熾熱',{'×攻擊':6,'×元素攻擊':6,'×移動速度':20}]
+      const guard=h.job==='素問'&&h.suMode==='素心'||h.job==='鐵衣'&&h.stance==='御'
+      effect('冰火','攻擊時 20% 機率，冷卻 6 秒。鎮海選極寒，狂瀾選熾熱',8,h.job==='滄瀾'?[cold,hot]:[guard?cold:hot]);break
+     }
+     case '穿雲滅':effect('命中優勢','攻擊時命中高於敵人格擋，冷卻 5 秒。常駐加成已計入面板',5,{'×會心':3,'技能增強%':2});break
      case '麟佑':effect('護盾','護盾存在時，檔案 923815 配對待核',0,[['一般',{'增傷%':5}],['狀態 641112',{'傷害減免%':8}]],{ref:true});break
      case '金鼓博徒':effect('擊敗','擊敗玩家，分數與階數擇一',0,[2.55,3.75,2.805,4.125].map((v,i)=>[(i>1?'任一 > 28':'皆 ≤ 28')+(i%2?' · 進階':' · 0 階'),{'流派克制%':v,'流派抵禦%':v}]),{ref:true});break
      case '混元一氣':effect('反擊','攬雀尾反擊成功，分支待核',0,[6,7].flatMap(p=>[0,30].map(v=>[(p===7?'門派 4':'其他門派')+(v?' · 進階':' · 0 階'),{'×攻擊':p,攻擊:v}])),{ref:true});break
@@ -301,6 +300,7 @@ const combat=(()=>{
   for(const talent of talents)if(talent.combatSource)source('武韻',talent.name,talent.desc)
   for(const raw of h.skills.filter(equipped))source('技能',commonName(liveBranch(raw).name.trim()))
   for(const t of ['內功','特質'])for(const raw of h.load[t].filter(equipped)){
+   if(t==='特質'&&studyOwner(raw.name)&&!hasStudy(h,raw.name))continue
    const info=training.named(t,raw.name)
    source(t,info?.n||raw.name.trim(),innerCurrent(info,raw.gem)?.a,spiritOn(raw.gem))
   }
@@ -337,6 +337,11 @@ const combat=(()=>{
    bucket[k]=(bucket[k]||0)+v
   }
   for(const e of groups)if(!e.reason)for(const [k,v] of Object.entries(e.mods))inc(k.replace(/^×/,''),v,k.startsWith('×'))
+  // 穿雲滅兩段均以未套用常駐 3% 前的會心為基準。
+  if(groups.some(e=>!e.reason&&e.n==='穿雲滅'&&e.label==='命中優勢')){
+   inc('會心',-3,true)
+   inc('會心',(a.會心||0)/1.03*.03)
+  }
   const delta=k=>(fixed[k]||0)+(a[k]||0)*(pct[k]||0)/100
   for(const k of Object.keys(observed))if(k!==unused(d.hero.job)&&delta(k))for(const [key,v] of gains(k,delta(k)))inc(key,v)
   for(const k of new Set([...Object.keys(fixed),...Object.keys(pct)]))b[k]=(a[k]||0)+delta(k)

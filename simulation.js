@@ -85,10 +85,10 @@ const smallName=(job,mode='天問')=>job==='素問'&&mode==='素心'?'素心':fi
 const traitLabel=i=>['本門大特質','第二大特質','本門小特質'][i]||(i<9?'下排第 '+(i-2)+' 格':'上排切換區第 '+(i-8)+' 格')
 const closedTrait=i=>i===8
 const lockedTrait=i=>i===0||i===2||closedTrait(i)
-const majorName=n=>n==='醫心'||Object.values(majorTraits).includes(n)
+const majorName=n=>!!studyOwner(n)||Object.values(majorTraits).includes(n)
 const traitType=x=>['天問','素心','極意'].includes(x.n)?'大特質':majorName(x.n)?'大特質':x.g==='江湖'?'江湖特質':x.g==='賽季'||x.g==='歷代賽季'?'賽季特質':x.g==='閒遊'?'閒遊':'流派特質'
 function traitFits(h,i,n){
- if(suPinned(n)||h.job==='素問'&&n==='醫心'||h.job!=='素問'&&['清輝抱玉','惜花'].includes(n))return false
+ if(suPinned(n)||Object.values(majorTraits).includes(n)||studyOwner(n)===h.job||n?.endsWith('專屬大特質')||h.job!=='素問'&&['清輝抱玉','惜花'].includes(n))return false
  if(!n||lockedTrait(i)||i<0||i>=h.load.特質.length||n===majorTraits[h.job]||Object.values(fixedSmall).includes(n))return false
  return majorName(n)===(i===1||i===9&&!h.traitSplit)
 }
@@ -104,7 +104,7 @@ function arrangeTraits(h){
  h.load.特質=cells
  const waiting=[]
  const keep=v=>{if(v?.name||v?.mods?.length)h.traitSpare.push(v)}
- const pins=[majorTraits[h.job],null,smallName(h.job,h.suMode)]
+ const pins=[nativeMajor(h.job),null,smallName(h.job,h.suMode)]
  for(const i of [0,2]){
   const n=pins[i],v=prev.find(x=>x.name===n)
   const j=h.traitSpare.findIndex(x=>x.name===n&&!x.off)
@@ -430,6 +430,9 @@ function innerPassive37(s,slots){
   s['破戟承傷%']=has(p)?3.5:3
  }
 }
+function hasStudy(h,n){
+ return !!studyOwner(n)&&studyOwner(n)!==h.job&&[1,9].some(i=>h.load.特質[i]?.name===n&&equipped(h.load.特質[i])&&traitFits(h,i,n))
+}
 function suAwake(){return d.hero.job==='素問'&&orbitData().lv>=1&&d.hero.suHP==='高於 70%'}
 function suHealingCount(h){
  return Math.min(5,new Set(h.skills.filter(equipped).map(m=>m.name.match(/^(山盟|扶風|初綻|落霞|彩翼|約定|清風)/)?.[1]).filter(Boolean)).size)
@@ -518,6 +521,10 @@ function total(who='hero',g=null){
  }
  innerPassive37(s,passiveSlots)
  if(who==='hero')riverApply42(s,passiveSlots)
+ if(who==='hero'&&hasStudy(a,'穿雲滅')){
+  s.會心*=1.03
+  add(s,'技能增強%',2)
+ }
  if(su&&a.suMode==='天問')add(s,'流派技能傷害%',6)
  if(jade){add(s,'氣盾',s.氣海*2.5);add(s,'破防',-origin.氣海*2)}
  if(wears('惜花')){

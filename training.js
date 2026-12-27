@@ -14,7 +14,8 @@ function createTrainingPage({trait,all,val,decorate,tr,related,inner,badge,ir,by
  function equip(x){
   if(!all.includes(x)||x.g==='歷代賽季'||x.passive)return ''
   const items=d.hero.load[x.t],ok=i=>x.t!==trait||traitAvailable(d.hero,i,x.n)
-  if(x.t===trait&&(suPinned(x.n)||x.n===majorTraits[d.hero.job]||Object.values(fixedSmall).includes(x.n)))return '<small>職業專屬特質，由對應職業自動裝備。</small>'
+  if(x.t===trait&&studyOwner(x.n)===d.hero.job)return '<small>本職不能裝配自己的潛學版，第一格保留給本職專屬大特質。</small>'
+  if(x.t===trait&&(Object.values(majorTraits).includes(x.n)||suPinned(x.n)||x.n===majorTraits[d.hero.job]||Object.values(fixedSmall).includes(x.n)))return '<small>職業專屬特質，由對應職業自動裝備。</small>'
   const free=items.findIndex((r,i)=>ok(i)&&!r.name.trim()&&!r.gem&&!r.mods.length)
   const options=items.map((r,i)=>[''+i,(x.t===trait?traitLabel(i):'第 '+(i+1)+' 格')+' · '+(r.name||'空位')]).filter(([i])=>ok(+i))
   if(!options.length&&x.t===trait)return '<small>目前沒有可用的對應格位。</small>'
