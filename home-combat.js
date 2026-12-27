@@ -13,6 +13,8 @@ const combat=(()=>{
    if(!n||sources.has(key))return
    const entry={key,t,n,detail}
    sources.set(key,entry)
+   const tags=t==='技能'?(skillPacks[h.job]?.nativeCards?.[n]??skillPacks.百家?.baiCards?.[n])?.tags:''
+   const extend=hasStudy(h,'聚靈')&&(t==='特質'&&n!=='聚靈'||/(^|\s)(強化|護盾)(\s|$)/.test(tags))
    function effect(label,trigger,sec,mods,opts={}){
     const ways=Array.isArray(mods)?mods:[['',mods]]
     const id=key+'|'+label
@@ -26,7 +28,12 @@ const combat=(()=>{
     }
     const pick=chosen<0?-1:idx
     if(linked)trigger=(spirit?'靈韻效果':'一般效果')+' · '+trigger
-    groups.push({...entry,...opts,id,label,trigger,sec:opts.durations?.[idx]??sec,ways,pick,allowed,idx,mods:ways[idx][1]})
+    sec=opts.durations?.[idx]??sec
+    if(extend&&sec>0){
+     sec*=1.25
+     trigger+='（聚靈延長 25%）'
+    }
+    groups.push({...entry,...opts,id,label,trigger,sec,ways,pick,allowed,idx,mods:ways[idx][1]})
    }
    const S=n.replace(/[．・]/g,'·')
    orbitProfile().combatEffects?.(t,S,effect,activeKeys)
@@ -279,7 +286,7 @@ const combat=(()=>{
       effect('冰火','攻擊時 20% 機率，冷卻 6 秒。鎮海選極寒，狂瀾選熾熱',8,h.job==='滄瀾'?[cold,hot]:[guard?cold:hot]);break
      }
      case '穿雲滅':effect('命中優勢','攻擊時命中高於敵人格擋，冷卻 5 秒。常駐加成已計入面板',5,{'×會心':3,'技能增強%':2});break
-     case '麟佑':effect('護盾','護盾存在時，檔案 923815 配對待核',0,[['一般',{'增傷%':5}],['狀態 641112',{'傷害減免%':8}]],{ref:true});break
+     case '麟佑':effect('護盾生效','施放技能後且護盾仍存在，冷卻 10 秒',10,h.job==='鐵衣'&&h.stance==='御'?{'內外功減傷%':8}:{'增傷%':5,'治療效果%':5});break
      case '金鼓博徒':effect('擊敗','擊敗玩家，分數與階數擇一',0,[2.55,3.75,2.805,4.125].map((v,i)=>[(i>1?'任一 > 28':'皆 ≤ 28')+(i%2?' · 進階':' · 0 階'),{'流派克制%':v,'流派抵禦%':v}]),{ref:true});break
      case '混元一氣':effect('反擊','攬雀尾反擊成功，分支待核',0,[6,7].flatMap(p=>[0,30].map(v=>[(p===7?'門派 4':'其他門派')+(v?' · 進階':' · 0 階'),{'×攻擊':p,攻擊:v}])),{ref:true});break
     }

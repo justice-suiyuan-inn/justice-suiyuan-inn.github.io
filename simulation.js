@@ -525,6 +525,10 @@ function total(who='hero',g=null){
   s.會心*=1.03
   add(s,'技能增強%',2)
  }
+ if(who==='hero'&&hasStudy(a,'瀚海流深')){
+  add(s,'流派技能傷害%',8)
+  add(s,'流派技能治療%',8)
+ }
  if(su&&a.suMode==='天問')add(s,'流派技能傷害%',6)
  if(jade){add(s,'氣盾',s.氣海*2.5);add(s,'破防',-origin.氣海*2)}
  if(wears('惜花')){
