@@ -46,8 +46,16 @@ function handleTraitAction(act,i){
 function suTraitSettings(n){
  if(Object.hasOwn(schoolGrowthRules,n))return schoolSettings(n,d.hero)
  const h=d.hero
- if(h.job!=='素問')return ''
  const select=(label,key,opts)=>'<label>'+label+' <select data-path="hero.'+key+'">'+opts.map(v=>'<option'+(h[key]===v?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'
+ if(n==='守朔壁立'){
+  const b=shuoBonus(h)
+  const field=(label,key,auto)=>'<label>'+label+' <input style="width:8em" type="number" min="0" step="1" inputmode="numeric" data-path="hero.'+key+'" value="'+(shuoInput(h[key])??'')+'" placeholder="'+auto+'"></label>'
+  return '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">'+select('試算模式','suFair',['一般模式','公平模式'])+
+   field('版本最高總和','shuoMax','暫估 '+b.estimate)+field('身上等階總和','shuoWorn',b.unknown?'待補':'自動 '+b.worn)+'</div>'+
+   '<p data-shuo-result aria-live="polite">'+shuoSummary(h)+'</p>'+
+   '<small>留空時，版本最高總和暫依各部位收錄的最高階估算，身上總和隨裝備更新，空格計 0。手填後清空即可恢復自動計算。</small>'
+ }
+ if(h.job!=='素問')return ''
  if(n==='聖心天沐')return select('氣血','suHP',['高於 70%','70% 以下'])+'<p>覺醒 · '+(orbitData().lv<1?'尚未點亮武韻中01':suAwake()?'已生效，兩項各 +1500':'氣血未高於 70%')+'</p>'
  if(n==='惜花'){
   const x=flowerGrowth(h.suFlower),levels=Array.from({length:100},(_,i)=>(i+1)+' 級')
@@ -86,3 +94,18 @@ function seasonBranch(){
  '<details><summary>'+(o?'首領轉換試算 · 比例暫估':'已關閉命中與會心轉換')+'</summary><p>攻擊首領時，溢出命中與會心率超過 65% 的部分可轉為攻擊或元素攻擊。只影響此擊傷害，不改角色面板。</p>'+
  (o?'<p>目前木樁 · 溢出命中 '+o.hit.toFixed(1)+' 點，超過門檻的會心約 '+o.crit.toFixed(1)+' 點。</p><p>每點換算值先按等戰力推估，尚未實測。每招只轉入均攻或該招元素攻擊較高的一項，同值時轉入攻擊。輸入 0 可停用該項。</p><div class="grid">'+fields.map(k=>'<label>'+k.replace('轉元素','轉元素攻擊')+'<input type="number" min="0" step="any" data-path="hero.'+k+'" value="'+rate(k)+'"></label>').join('')+'</div>':'')+'</details></section>'
 }
+
+function shuoSummary(h){
+ const b=shuoBonus(h)
+ if(b.fair)return '公平模式不生效 · 防禦 +0，全元素抗性 +0'
+ if(b.current===null)return '有 '+b.unknown+' 件裝備缺少等階，請填入身上等階總和。暫不加算。'
+ const top=(shuoInput(h.shuoMax)===null?'暫估最高 ':'最高 ')+b.ceiling
+ const now=(shuoInput(h.shuoWorn)===null?'身上 '+b.current+(b.empty?'（空 '+b.empty+' 格）':''):'手填 '+b.current)
+ const next=b.stacks===17?'已達上限':'距下一層還差 '+(6-b.gap%6+Math.max(0,b.current-b.ceiling))+' 點'
+ return top+' · '+now+' · 差 '+b.gap+' 點（'+b.stacks+' / 17 層） · '+next+'。防禦 +'+b.defense+'，全元素抗性 +'+b.resist
+}
+document.addEventListener('input',e=>{
+ if(!['hero.shuoMax','hero.shuoWorn'].includes(e.target.dataset?.path))return
+ const out=document.querySelector('[data-shuo-result]')
+ if(out)out.textContent=shuoSummary(d.hero)
+})

@@ -4,7 +4,7 @@ const seasonTraitEntries=[
   [41,{"t":"特質","n":"萬鈞同鎧","ids":[],"ref":"","tag":"副本 流血","g":"賽季","a":"攻擊首領有機率使其流血，每秒造成目標氣血上限 3% 的傷害，有傷害上限。上限未確認，暫不計入木樁。 滄瀾破浪賽季期間生效（2026.11.27～2027.04.02）。","order":41,"shot":1,"art":"遊戲原圖","metrics":[["觸發機率","20%"],["每秒流血","目標氣血上限 3%"],["持續時間","3 秒"],["冷卻時間","5 秒"]],"asset":"skill_tz22new_sl2","pic":4592,"verified":true}],
   [42,{"t":"特質","n":"鋒鏑奪魄","ids":[],"ref":"","tag":"副本 會心","g":"賽季","a":"提高自身首領克制。攻擊首領觸發會心時，提高會心傷害，無冷卻。 滄瀾破浪賽季期間生效（2026.11.27～2027.04.02）。","order":42,"shot":1,"art":"截圖取圖","metrics":[["首領克制","+1200"],["會心傷害","+3%"],["持續時間","3 秒"],["冷卻時間","無"]],"pic":6275,"verified":true}],
   [43,{"t":"特質","n":"千嶂重圍","ids":[],"ref":"","tag":"競技 防禦","g":"賽季","a":"受到敵方玩家傷害時，依周圍友方人數獲得流派抵禦，每次衰減一層。 滄瀾破浪賽季期間生效（2026.11.27～2027.04.02）。","order":43,"shot":1,"art":"截圖取圖","metrics":[["每位友方","400 + 2%"],["最多生效","5 人"],["每 2 秒衰減","400 + 2%"],["冷卻時間","10 秒"],["公平模式每位友方","4%"],["公平模式上限","2 人"],["公平模式每 4 秒衰減","4%"]],"pic":6276,"verified":true}],
-  [44,{"t":"特質","n":"守朔壁立","ids":[],"ref":"守","tag":"賽季 防禦","g":"賽季","a":"競技用防禦特質，可補強防禦。不同裝備配置的加成待核，未直接套用其他角色的面板數字。","order":44,"shot":1,"art":"截圖取圖","metrics":[],"pic":6277}],
+  [44,{"t":"特質","n":"守朔壁立","ids":[],"ref":"","tag":"競技 防禦","g":"賽季","a":"依滄瀾破浪版本最高裝備等階總和與身上裝備等階總和的差距，提升自身防禦與全元素抗性。公平模式下不生效。滄瀾破浪賽季期間生效（2026.11.27～2027.04.02）。","order":44,"shot":1,"art":"截圖取圖","metrics":[["每差 6 點防禦提升","+200"],["防禦提升上限","3400"],["每差 6 點全元素抗性提升","+70"],["全元素抗性提升上限","1190"],["1 級 → 2 級","數值相同"]],"pic":6277,"verified":true}],
   [77,{"t":"特質","g":"歷代賽季","n":"青龍借劍","tag":"舊版 首領","a":"首領克制提高 XX，已轉為賽季特質，換賽年失效。","ref":"0搭","ids":[]}],
   [78,{"t":"特質","g":"歷代賽季","n":"王者風華","tag":"舊版 首領","a":"提高首領克制 XX，進階後提高更多。換賽年失效。","ref":"0競","ids":[]}],
   [79,{"t":"特質","g":"歷代賽季","n":"乘風破浪","tag":"舊版 會心","a":"會心提高 XX，戰力和秒傷較低時另提高自身屬性 XX。換賽年失效。","ref":"08","ids":[]}],
@@ -54,4 +54,29 @@ function yiCeBossBonus(a,t,z,parts){
  if(!o)return 0
  const k=parts.elementValue>(a.最小攻擊+a.最大攻擊)/2?'元素':'攻擊'
  return o.hit*d.hero['命中轉'+k]+o.crit*d.hero['會心轉'+k]
+}
+
+// 守朔壁立。自動上限取各部位收錄最高階，可用遊戲總和校正。
+function shuoTier(e){
+ return Number(e?.tier)||Number(e?.name?.match(/(\d+)\s*階/)?.[1])||0
+}
+function shuoInput(v){
+ const n=Number(v)
+ return v!==''&&v!=null&&Number.isSafeInteger(n)&&n>=0?n:null
+}
+function shuoBonus(h){
+ const estimate=slots.reduce((sum,_,i)=>sum+Math.max(0,...equipmentBook.filter(e=>e.slot===part(i)).map(shuoTier)),0)
+ let worn=0,unknown=0,empty=0
+ h.load.裝備.forEach((v,i)=>{
+  if(!equipped(v)){empty++;return}
+  const tier=shuoTier(lookup(i,v.id))||shuoTier(v)
+  if(tier)worn+=tier
+  else unknown++
+ })
+ const ceiling=shuoInput(h.shuoMax)??estimate
+ const current=shuoInput(h.shuoWorn)??(unknown?null:worn)
+ const gap=current===null?null:Math.max(0,ceiling-current)
+ const fair=h.suFair==='公平模式'
+ const stacks=fair||gap===null?0:Math.min(17,Math.floor(gap/6))
+ return {estimate,worn,unknown,empty,ceiling,current,gap,fair,stacks,defense:200*stacks,resist:70*stacks}
 }
