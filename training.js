@@ -1,5 +1,5 @@
 function createTrainingPage({trait,all,val,decorate,tr,related,inner,badge,ir,byId,desc,labels,caption,linked,cycle,cycles,records,clean,special,named,aliases,typeNames}){
- const ranges={'大特質':1,'流派特質':1,'賽季特質':1,'江湖特質':1,'閒遊':1}
+ const ranges={'大特質':1,'職業固定':1,'流派特質':1,'賽季特質':1,'江湖特質':1,'閒遊':1}
  const inRange=(x,r)=>!ranges[r]||traitType(x)===r
  const subNav=()=>type!==trait?'':'<div class="twTabs" aria-label="特質分類">'+['全部',...Object.keys(ranges)].map(label=>'<button type="button" data-tw-range="'+label+'">'+label+'</button>').join('')+'</div>'
  let scope='',type=trait,query='',category='',filter='',current=all[0],dest='',selectedLevel=1

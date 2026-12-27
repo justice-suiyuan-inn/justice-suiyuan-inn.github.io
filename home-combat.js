@@ -29,7 +29,7 @@ const combat=(()=>{
     const pick=chosen<0?-1:idx
     if(linked)trigger=(spirit?'靈韻效果':'一般效果')+' · '+trigger
     sec=opts.durations?.[idx]??sec
-    if(extend&&sec>0&&n!=='千嶂重圍'){
+    if(extend&&!opts.resource&&sec>0&&n!=='千嶂重圍'){
      sec*=1.25
      trigger+='（聚靈延長 25%）'
     }
@@ -303,6 +303,17 @@ const combat=(()=>{
      }
      case '穿雲滅':effect('命中優勢','攻擊時命中高於敵人格擋，冷卻 5 秒。常駐加成已計入面板',5,{'×會心':3,'技能增強%':2});break
      case '麟佑':effect('護盾生效','施放技能後且護盾仍存在，冷卻 10 秒',10,h.job==='鐵衣'&&h.stance==='御'?{'內外功減傷%':8}:{'增傷%':5,'治療效果%':5});break
+     case '夢燼千一':
+      if(h.job!=='碎夢')break
+      effect('白刃夢極','碎夢技能連擊觸發千一'+(a.副本天賦?.[1]?'，已含煥極':'，未解鎖煥極'),12,dreamBonus(a))
+      effect('歸刃','擊殺後夢隱剩餘冷卻 −2 秒，內置冷卻 3 秒',1,{'傷害減免%':40})
+      break
+     case '極意':{
+      if(h.job!=='碎夢')break
+      const focus=dreamFocus(h)
+      effect('靈勁',(focus.veil?'影遁裝配中，需手動進入':'蓄滿後攻擊觸發')+'。計入 '+focus.restores+' 次有效千一回復，耗盡即結束',focus.seconds,{'內外功減傷%':15},{resource:true,off59:focus.veil})
+      break
+     }
      case '聲聲慢':{
       const speed=jiangEffects(h).get(n)?.speed
       if(speed)effect('驅散成功','驅散自身的減速或封脈，觸發間隔 3 秒',2,{'×移動速度':speed})

@@ -86,10 +86,10 @@ const traitLabel=i=>i===3?'下排第 1 格（防）':['本門大特質','第二�
 const closedTrait=i=>i===8
 const lockedTrait=i=>i===0||i===2||closedTrait(i)
 const majorName=n=>!!studyOwner(n)||Object.values(majorTraits).includes(n)
-const traitType=x=>['天問','素心','極意'].includes(x.n)?'大特質':majorName(x.n)?'大特質':x.g==='江湖'?'江湖特質':x.g==='賽季'||x.g==='歷代賽季'?'賽季特質':x.g==='閒遊'?'閒遊':'流派特質'
+const traitType=x=>x.n==='極意'?'職業固定':(['天問','素心'].includes(x.n)||majorName(x.n))?'大特質':x.g==='江湖'?'江湖特質':x.g==='賽季'||x.g==='歷代賽季'?'賽季特質':x.g==='閒遊'?'閒遊':'流派特質'
 const defenseTraits=new Set([...schoolTraitEntries,...seasonTraitEntries,...jianghuTraitEntries].filter(([,x])=>x.g!=='歷代賽季'&&x.tag?.split(' ').includes('防禦')).map(([,x])=>x.n))
 function traitFits(h,i,n){
- if(n==='弈策制變'||n==='弈策制變·關'||i===3&&!defenseTraits.has(n))return false
+ if(n==='一夢千一'||n==='一夢千一·斬滅'||n==='斬滅'||n==='弈策制變'||n==='弈策制變·關'||i===3&&!defenseTraits.has(n))return false
  if(suPinned(n)||Object.values(majorTraits).includes(n)||studyOwner(n)===h.job||n?.endsWith('專屬大特質')||h.job!=='素問'&&['清輝抱玉','惜花'].includes(n))return false
  if(!n||lockedTrait(i)||i<0||i>=h.load.特質.length||n===majorTraits[h.job]||Object.values(fixedSmall).includes(n))return false
  return majorName(n)===(i===1||i===9&&!h.traitSplit)
@@ -333,6 +333,7 @@ function arrangeSkills(x){
   Object.assign(m,{mode:'手填倍率',flat:0,hits:1})
   h.procs.push(m)
  }
+ if(h.job==='碎夢'&&!h.procs.some(m=>m.name==='一夢千一'))h.procs.push({...dreamStrike(),count:0})
  if(h.job==='碎夢'&&!h.procs.some(m=>m.name==='碧血丹青'))h.procs.push({...blankMove(),...move('碧血丹青',0),rate:673.2,elem:673.2})
  if(h.job==='素問')h.reserve=h.reserve.filter(m=>{
   const i=m.stanceSlot
@@ -370,9 +371,18 @@ function swapSkill(i,m){
 function customSkill(i){
  return '<details><summary>自訂技能</summary><div class="two"><label>技能類別<select id="customClass">'+opt(lanes[i].filter(k=>permits(d.hero.skills,i,k,d.hero.job)),'')+'</select></label><label>招式名稱<input id="customName" maxlength="40"></label></div>'+btn('裝入此格','customMove:'+i)+'<small id="skillError" role="alert"></small></details>'
 }
+const dreamProc=m=>m.name==='一夢千一'||m.name==='一夢千一·斬滅'
 function skillNotes(){
  const h=d.hero
- const procs=h.procs.some(m=>!specialProc(m))?fold('副本額外傷害 · 不佔技能格',h.procs.map((m,i)=>specialProc(m)?'':'<div class="row">'+field('hero.procs.'+i+'.count',m.name+' · 次數')+btn('移除','procRemove:'+i)+'</div>').join(''),'procList'):''
+ const sources=h.procs.map((m,i)=>{
+  if(specialProc(m)||dreamProc(m)&&h.job!=='碎夢')return ''
+  const prefix='hero.procs.'+i
+  const count=field(prefix+'.count',m.name+' · 次數')
+  const option=m.name!=='一夢千一'?btn('移除','procRemove:'+i):
+   m.ref?field(prefix+'.mode','千一傷害來源',['圖 5 參照','240% 試算']):'<small>千一 · 240% 外功金傷害</small>'
+  return '<div class="row">'+count+option+'</div>'
+ }).join('')
+ const procs=sources?fold('副本額外傷害 · 不佔技能格',sources+(h.job==='碎夢'?'<small>千一填實際觸發次數，每 4 次快速技能連擊可觸發一次。將斬滅參照次數設為 0，可改按符合條件的技能估算。</small>':''),'procList'):''
  const visibleReserve=h.reserve.map(m=>h.job==='素問'&&linkedBase(m.name)?liveBranch(m):m).filter(m=>classAllowed(m.name,h.job)&&stanceAllows(h.job,m.name)&&!['普通攻擊','百裂千擊·連擊'].includes(m.name))
  const saved=visibleReserve.length?fold('未裝備 · '+visibleReserve.length+' 招','<p>不計入試算。在相容格的技能清單底部可重新裝入，未分類的招式請用自訂技能指定類別。</p>'+visibleReserve.map(m=>'<p>'+esc(m.name)+'　'+m.count+' 次 · 倍率 '+m.rate+'%</p>').join(''),'skillReserve'):''
  return saved+procs
@@ -381,6 +391,7 @@ const fitScopes=['舊版荊軻現匕與連擊','擴大至碎夢已知倍率（�
 function migrate(x){
  loadYiCe(x.hero)
  x.hero.jianghu=readJiang(x.hero.jianghu)
+ x.hero.dreamRestores=/^(0|[1-9][0-9]?)$/.test(x.hero.dreamRestores)?String(x.hero.dreamRestores):'0'
  x.hero.suHP??='高於 70%'
  x.hero.suFair??='一般模式'
  for(const k of ['shuoMax','shuoWorn'])x.hero[k]=String(shuoInput(x.hero[k])??'')
@@ -410,7 +421,7 @@ function migrate(x){
  x.hero.skills=x.hero.skills.map(m=>({...timing,mods:[],...m}))
  return arrangeSkills(x)
 }
-const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({workshop:workshopData(),job:'碎夢',stance:'御',suMode:'天問',suHP:'高於 70%',suFair:'一般模式',jianghu:{...jiangDefaults},shuoMax:'',shuoWorn:'',suFlower:'53 級',弈策制變:'開啟',yiCeVersion:1,...yiCeDefaults,...Object.fromEntries(Object.keys(schoolGrowthRules).map(n=>['等級'+n,'54 級'])),locked:true,stats:{...naked},load:{...gear(),特質:array(7,()=>item())},points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
+const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({workshop:workshopData(),job:'碎夢',stance:'御',suMode:'天問',suHP:'高於 70%',suFair:'一般模式',jianghu:{...jiangDefaults},dreamRestores:'0',shuoMax:'',shuoWorn:'',suFlower:'53 級',弈策制變:'開啟',yiCeVersion:1,...yiCeDefaults,...Object.fromEntries(Object.keys(schoolGrowthRules).map(n=>['等級'+n,'54 級'])),locked:true,stats:{...naked},load:{...gear(),特質:array(7,()=>item())},points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
 const fresh=()=>arrangeSkills({version:3,zhou:readZhou(),counts42:counts42(),starPlans:starPlans(),starMode:'競技',hero:setup(),raid:{...dummy},custom:{...dummy,名稱:'自訂木樁'},target:'團本木樁，淨土',buff:{名稱:'入夢之光·悟',增傷:0,覆蓋率:100},enemy:{job:'鐵衣',splitDef:true,stats:{氣血上限:997143,...def,抵禦:0},load:gear(),額外減傷:0,額外元素抗性:0,額外會心抗性:0},group:'攜帶技能',choice:0,manual:{},duel:move(),gems:[gem('逢虛'),gem('熔甲')],replace:'額外加入',compare:'競技木樁',calc:{...modelDefaults,星海命中:'僅本體',靈犀隕星:0,約定計算:'其他',擒龍段數:'整招或其他段',崩山印:'未生效',防禦常數:50000,抗性常數:20000,克制常數:50000,會心常數:3136,命中常數:20000,技能常數:30000,競技倍率:100,面板校正:skillGrowth.revised}})
 let d,mode='主要屬性'
 const key='tide-character-3'
@@ -892,28 +903,43 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  let crit=normal*Math.max(1,(a['會心傷害%']-f(t,'會心防禦%'))/100),avg=h*(normal+(crit-normal)*c)*hits
  return {h,c,normal,crit,avg,parts,converted,neck,north,shoe:pve?a.鞋子首領:0,cyclePct:Math.round((cyclePct-(pve?f(a,'鞋子首領'):0)-(pve?f(a,'百鍊首領'):0))*100)/100,bai:a.百鍊加成,pierce,ignore,teamResist:pve?f(a,'首領抵禦%'):0,mirror:pve&&a.藏機,arena:!pve&&a.競技特效}
 }
+// 用相同的施放次數和木樁血線，將低血量區間與自訂傷害區間交集分開計價。
+function executeValue(m,a,affected,firstAffected,subtotal){
+ if(m.mode==='圖 5 參照'||!window.showSuiyuanAtlas.dreamExecute(m.name))return 0
+ const low=casts({...m,hpWhen:'低於',hpLimit:30,hpBonus:18},a)
+ if(!low.affected)return 0
+ const i=low.firstAffected,end=i+low.affected,l=Math.max(i,firstAffected),r=Math.min(end,firstAffected+affected)
+ const extra=r>l?(subtotal(r)-subtotal(l))*Math.max(-100,m.hpBonus)/100:0
+ return .18*(subtotal(end)-subtotal(i)+extra)
+}
 function raid(a=total()){
  if(a.喝彩)a={...a,首領克制:a.首領克制-200+200*5/duration}
  let t=target(),s=hit(a,t,true,move(),{...d.calc,面板校正:fitScopes[2]}),baseHit=hit(sample,dummy,true,move(),{...freshSettings,面板校正:fitScopes[2]}),factor=s.avg/baseHit.avg,b=1+d.buff.增傷*cap(d.buff.覆蓋率/100)/100
- let rows=d.hero.skills.map(liveBranch).concat(d.hero.procs.filter(m=>!specialProc(m)||specialOf(d.hero.job,m.name))).filter(m=>equipped(m)&&(m.name!=='飄絮'||m.count>0||m.interval>0)&&stanceAllows(d.hero.job,m.name)&&!(skillPacks[d.hero.job]?.nativeCards?.[m.name]?.branchOnly&&branchLocked(m.name))).map(m=>{
+ const dream=d.hero.job==='碎夢'
+ const hasLog=dream&&d.hero.procs.some(m=>equipped(m)&&m.name==='一夢千一·斬滅'&&m.count>0)
+ let rows=d.hero.skills.map(liveBranch).concat(d.hero.procs.filter(m=>(!dreamProc(m)||dream)&&(!specialProc(m)||specialOf(d.hero.job,m.name)))).filter(m=>equipped(m)&&(m.name!=='飄絮'||m.count>0||m.interval>0)&&stanceAllows(d.hero.job,m.name)&&!(skillPacks[d.hero.job]?.nativeCards?.[m.name]?.branchOnly&&branchLocked(m.name))).map(m=>{
+  if(dream&&m.name==='一夢千一'&&m.mode!=='圖 5 參照')m={...m,mode:'手填倍率',rate:240,elem:240,element:'金',flat:0,hits:1}
   if(isRuin(m.name)&&m.mode==='圖 5 參照')m={...m,mode:'手填倍率',rate:276,elem:276,hits:1,flat:0}
   if(d.hero.job==='碎夢'&&m.name==='碧血丹青')m={...m,mode:'手填倍率',rate:673.2,elem:673.2,hits:1,flat:0,interval:0}
   if(m.name===soulNames[1])return {...m,count:0,affected:0,neck:0,north:1,value:0}
   if(charged(m.name)||isSoul(m.name))m={...m,mode:'手填倍率'}
   const {count,affected,firstAffected}=casts(m,a)
+  const execute=prefix=>dream&&!hasLog?b*executeValue(m,a,affected,firstAffected,prefix):0
   const neck=necklaceBonus(a,m)
   const north=m.mode==='圖 5 參照'&&m.name==='荊軻·影絕'?1:northFactor(a,m,true,false)
   if(charged(m.name)&&m.name==='無盡·絕'){
    const units=drawRates.map((_,drawIndex)=>hit(a,t,true,{...m,drawIndex},d.calc,false).avg)
    const prefix=n=>Math.floor(n/3)*sum(units)+sum(units.slice(0,n%3))
    const bonus=(prefix(firstAffected+affected)-prefix(firstAffected))*Math.max(-100,m.hpBonus)/100
-   return {...m,count,affected,neck,north,value:b*(prefix(count)+bonus)}
+   return {...m,count,affected,neck,north,execute:execute(prefix),value:b*(prefix(count)+bonus)}
   }
   const support=skillPacks[d.hero.job]?.nativeCards?.[m.name]
   const unit=support&&!support.rate?0:m.mode==='圖 5 參照'?m.ref*10000/(m.baseCount||1)*factor*(1+neck/100)*(1+woodBonus(a,m)/100)*north:hit(a,t,true,m,d.calc,false).avg
-  return {...m,count,affected,neck,north,value:unit*b*(count+affected*Math.max(-100,m.hpBonus)/100)}
+  return {...m,count,affected,neck,north,execute:execute(n=>n*unit),value:unit*b*(count+affected*Math.max(-100,m.hpBonus)/100)}
  })
- return {...s,lion:a.喝彩,rows,total:sum(rows.map(r=>r.value))}
+ const extra=sum(rows.map(r=>r.execute||0))
+ if(extra>0)rows.push({...move('一夢千一·斬滅'),derived:true,north:1,value:extra})
+ return {...s,lion:a.喝彩,rows,hasLog,total:sum(rows.map(r=>r.value))}
 }
 let freshSettings
 function shadowReady(){return orbitHas('荊軻·影絕')}

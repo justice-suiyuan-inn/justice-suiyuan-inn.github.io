@@ -14,7 +14,7 @@ const center={
 }
 const northPool=[
  {name:'無盡·回響',desc:'強化無盡·絕。第三段命中怪物時額外獲得一層充能，額外對怪物造成 80% 傷害。',note:'試算將額外傷害估為無盡·絕對怪物 +80%，充能不自動增加施放次數。'},
- {name:'夢極·煥極',desc:'強化一夢千一。白刃夢極期間，外功攻擊與全元素攻擊額外提升 2%，首領克制提升 3%。',note:'自動以白刃夢極生效期間的面板試算。'},
+ {name:'夢極·煥極',desc:'強化夢燼千一。白刃夢極期間，外功攻擊與全元素攻擊額外提升 2%，首領克制提升 3%。',note:'在入戰屬性與白刃夢極合併計算。'},
  {name:'荊軻·影絕',key:'荊軻·影絕',desc:'荊軻現匕傷害 +15%，獲得分支荊軻·影絕。向前斬擊造成範圍傷害，附帶重創與流血。復斬未擊殺目標時，限時內下一次荊軻系技能傷害 +50%。',note:'荊軻·影絕的刺秦對半血以下玩家增傷提高至 30%。復斬與半血情境另列，影絕預設含完整流血。'},
  {name:'百裂·涯夢',desc:'百裂千擊增加一段攻擊，傷害 +20%，可移動施放，對移動目標傷害加深 5%。期間持續觸發一夢千一，可用無盡·閃位移。疾風提供 15% 首領克制，風罡提供 20% 首領抵禦。',note:'自動按移動目標估算。疾風僅套用於百裂千擊的副本傷害。風罡、追加段數與觸發次數不計入常駐面板。'}
 ]
@@ -58,7 +58,7 @@ function skillStatus(name,job=d.hero.job){
  function box(title,on,rows,level=1){
   return '<div class="wy40 '+(on?'lit':'locked')+'" aria-label="'+title+(on?'已解鎖':'未解鎖')+'"><div class="wy40head"><span>'+title+'</span><span>'+(on?level+'級':'武韻解鎖')+'</span></div><div class="wy40body">'+rows.map(([label,val])=>'<div><span>'+label+'</span>'+(val?'<span>'+val+'</span>':'')+'</div>').join('')+'</div></div>'
  }
- if(key==='一夢千一')return box('煥極',!!talentOwner(p,talentGroups[0],1),[['白刃夢極期間'],['外功攻擊與全元素攻擊提升','2%'],['首領克制提升','3%']])
+ if(key==='一夢千一'||key==='夢燼千一')return box('煥極',!!talentOwner(p,talentGroups[0],1),[['白刃夢極期間'],['外功攻擊與全元素攻擊提升','2%'],['首領克制提升','3%']])
  if(key==='碧血丹青')return box('極影協襲',p.lv===2,[['技能造成傷害提升','20%']],2)
  if(key==='夢隱'||key==='影攝魂·遁')return box('見聞',!!talentOwner(p,talentGroups[1],2),[['進入夢隱或影遁的狀態下時'],['自身周圍百分比血量最低的敵人閃紅'],['期間優先鎖定百分比血量最低的敵人'],['可在夢隱技能描述中選擇開關']])
  if(key==='影攝魂')return box('極影協襲',p.lv===2,[['釋放後自身進入「極影」狀態'],['若干殘影同步自身的所有行為'],['期間傷害提升5%、傷害減免20%'],['優先以無盡・滅／無盡・寂滅觸發']],2)
@@ -112,9 +112,6 @@ function apply(s,p){
  if(south.some(Boolean))s.競技天賦=south
  if(shared.some(Boolean))s.通用進階=shared
  if(active.some(Boolean))s.副本天賦=active
- if(active[1]){
-  for(const k of scaledAttacks)s[k]=Math.round(s[k]*1.02)
-  add(s,'首領克制%',3)
- }
+ // 煥極只在白刃夢極期間生效，由入戰屬性一併結算。
 }
 })()

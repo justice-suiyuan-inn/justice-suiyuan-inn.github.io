@@ -70,7 +70,7 @@ const skillNotes=Object.assign({
     "其餘傷害":["試算項目","彙總範例戰鬥紀錄中未獨立列出的傷害。","","錄",[]]
   },skillSection('skillNotes',ult53));
 Object.assign(data.ref,{"0":["台服更新公告 20261126","https://www.swordofjustice.com/zh-cht/news/update/20261126/40325_1321079.html"],"1":["台服更新公告 20261029","https://www.swordofjustice.com/zh-cht/news/update/20261029/40325_1318080.html"],"2":["台服更新公告 20260924","https://www.swordofjustice.com/zh-cht/news/update/20260924/40325_1315026.html"],"3":["台服更新公告 20260723","https://www.swordofjustice.com/zh-cht/news/update/20260723/40325_1308876.html"],"4":["台服更新公告 20260527","https://www.swordofjustice.com/zh-cht/news/update/20260527/40325_1301883.html"],"5":["台服更新公告 20260326","https://www.swordofjustice.com/zh-cht/news/update/20260326/40325_1293064.html"],"6":["台服更新公告 20260122","https://www.swordofjustice.com/zh-cht/news/update/20260122/40325_1283135.html"],"7":["台服更新公告 20251224","https://www.swordofjustice.com/zh-cht/news/update/20251224/40325_1278285.html"],"8":["台服更新公告 20251127","https://www.swordofjustice.com/zh-cht/news/update/20251127/40325_1273482.html"],"A":["其他版本參考 · 神器天賦介紹","https://www.taptap.cn/moment/556198833730619673"],"B":["陸服更新公告","https://game.xiaomi.com/viewpoint/1332556584_1711027722093_16"],"C":["其他版本參考 · 善惡斷調整","https://forum.gamer.com.tw/C.php?bsn=77001&snA=95"],"D":["其他版本參考 · 江湖招式介紹","https://www.taptap.cn/moment/427883880263978193"],"E":["其他版本參考 · 乾坤一擲攻略","https://www.taptap.cn/moment/429244636981104568"],"F":["其他版本參考 · 百家招式預告","https://www.taptap.cn/moment/432208748220518141"],"G":["其他版本參考 · 江湖技能搭配","https://www.gamersky.com/handbook/202307/1614397.shtml"],"H":["其他版本參考 · 驅狼攻略","https://m.ali213.net/news/gl2502/1611301.html"],"I":["其他版本參考 · 五氣朝元應用","https://news.17173.com/content/05072026/172559917.shtml"],"J":["其他版本參考 · 相思門介紹","https://m.ali213.net/news/gl2306/1092421.html"],"K":["其他版本參考 · 掌法調整","https://bbs.4399.cn/thread-view-tid-44211012"],"L":["其他版本參考 · 舊版技能調整","https://game.xiaomi.com/viewpoint/1332556584_1692782497995_16"],"M":["其他版本參考 · 群俠技能調整","https://news.17173.com/content/07232025/170914369.shtml"],"N":["其他版本參考 · 鐵手群俠介紹","https://www.18183.com/gonglue/202307/4793543.html"],"O":["其他版本參考 · 無情群俠介紹","https://www.18183.com/gonglue/202307/4793419.html"],"P":["其他版本參考 · 冷血群俠介紹","https://www.18183.com/gonglue/202307/4793551.html"],"Q":["其他版本參考 · 方承意群俠介紹","https://www.18183.com/gonglue/202307/4793558.html"],"R":["其他版本參考 · 冰火絕滅介紹","https://news.17173.com/content/04282024/202105705.shtml"],"S":["其他版本參考 · 百步飛劍調整","https://news.dmzgame.com/sgzs6/news/2024-03-15/7591.html"],"T":["其他版本參考 · 終焉裁決介紹","https://news.17173.com/content/09042024/113629866.shtml"],"U":["其他版本參考 · 九天雷引介紹","https://www.18183.com/gonglue/202401/4849242.html"],"V":["其他版本參考 · 流派絕技調整","https://nsh.17173.com/content/12302022/094345055.shtml?_platform=PC"],"W":["其他版本參考 · 狂發一怒取得","https://news.17173.com/z/nshsy/content/05052023/090646059.shtml"],"X":["其他版本參考 · 早期絕技名錄","https://www.taptap.cn/moment/404688679085279661"],"Y":["其他版本參考 · 早期絕技展示","https://news.17173.com/z/nshsy/content/10232023/163945124.shtml"],"Z":["其他版本參考 · 特效技能介紹","https://m.ali213.net/news/gl2306/1089875.html"],"甲":["其他版本參考 · 御雷盾取得","https://m.ali213.net/news/gl2311/1210279.html"],"乙":["其他版本參考 · 金錘震嶽介紹","https://www.9game.cn/news/8106304.html"],"丙":["其他版本參考 · 滄瀾招式展示","https://www.9game.cn/nishuihan1/11134367.html"],"丁":["其他版本參考 · 潮光技能說明","https://www.taptap.cn/moment/628236130864598728"],"戊":["其他版本參考 · 素問招式運用","https://nsh.17173.com/content/07242018/100314730.shtml"],"己":["其他版本參考 · 神相音符說明","https://www.taptap.cn/moment/402665113619794371"],"庚":["其他版本參考 · 玄機技能展示","https://m.ali213.net/news/gl2404/1365129.html"],"辛":["其他版本參考 · 萬劍訣調整","https://game.xiaomi.com/viewpoint/1332556584_1706184012907_16"],"壬":["其他版本參考 · 江月分支介紹","https://www.taptap.cn/moment/556198833730619673"],"癸":["其他版本參考 · 洞庭天賦介紹","https://www.taptap.cn/moment/597882670919191252"],"武":["其他版本參考 · 雷龍分支","https://bbs.4399.cn/thread-view-tid-45300166"],"機":["其他版本參考 · 千擊蝶","https://www.gaoshouyou.com/zhuanqu/989842.html"],"冰":["其他版本參考 · 御雷盾","https://altema.jp/gyakusuikan/skill/269"],"打":["其他版本參考 · 打狗棍","https://www.taptap.cn/moment/428599871096750177"],"丐":["其他版本參考 · 天下無狗","https://www.9game.cn/nishuihan1/8254344.html"],"蓮":["其他版本參考 · 春華佑世","https://www.taptap.cn/moment/443455058672094898"],"怒":["其他版本參考 · 狂發一怒","https://www.taptap.cn/moment/401856724866171904"],"鳳":["其他版本參考 · 有鳳來儀","https://news.17173.com/content/06162025/165701793.shtml"],"夢":["其他版本參考 · 入夢之光","https://news.17173.com/content/07232025/170914369.shtml"],"雷":["其他版本參考 · 探索技能","https://news.17173.com/z/nshsy/content/10312023/210051457.shtml"],"影":["其他版本參考 · 花漸隱","https://nsh.17173.com/content/06232018/154957246.shtml?_platform=PC"],"旋":["其他版本參考 · 旋風燕舞","https://nsh.17173.com/content/04032022/173431875.shtml"],"守":["其他版本參考 · 止戈為武","https://ol.gamersky.com/gl/202102/1365821_3.shtml"],"破":["其他版本參考 · 破軍","https://ol.gamersky.com/gl/201806/1063666_5.shtml"]});
-skillNotes['一夢千一'][2]='斬滅是強化版的一夢千一，隨條件觸發，無須另外裝配。'
+skillNotes['一夢千一'][2]='夢燼千一的斬滅會在目標氣血低於 30% 時追加 18% 傷害，無須另外裝配。'
 const skillRecords=Object.assign({
     "烈火燎原":{"ids":["960001"],"why":"江湖音效同號與拼音線索"},
     "蛟龍得水":{"ids":["960002"],"why":"江湖音效同號與拼音線索"},
@@ -358,7 +358,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const family=isStudy||spec?.noLevel?[]:(baiVersions(n)||families38.find(f=>f.includes(n))||[]).map(a=>lookup(job,a)).filter(y=>y?.cat&&y.cat===job&&y.n!=='鐵壁·擎岳')
  const page43=isStudy?{...(shared||{}),study:true,grade:'初傳',refLevel:shared?54:lv,shape:shared?.shape||'circle46',motto:shared?.motto||nativePage?.motto||'',tags:shared?.tags||nativePage?.tags||'',ranks:[],intro:shared?.intro||nativePage?.intro||[x?.profile?.[1]||x?.a||'介紹待補。'],source:shared?.sample||(shared?'潛學初傳・54級，與本家數值分開。':'潛學數值待補。')}:nativePage
  const cd=page43?page43.cd:n==='入夢之光'?'14.55':shadow?'7.76':({'無盡·絕':'0','無盡·閃':'0.2'}[n]||r.stat?.match(/冷卻\s*([\d.]+)\s*秒/)?.[1]||shots[n]?.[1].match(/^([\d.]+) 秒冷卻/)?.[1])
- const intro=n==='一夢千一'?'觸發千一時提高外功攻擊與元素攻擊。斬滅是強化版的一夢千一，無須另外裝配。':spec?.desc?.split('｜')[1]|| (shadow?'向前方斬擊，造成範圍傷害並附帶重創和流血效果。':x?.profile?.[1]||x?.a||(n==='普通攻擊'?'使用目前流派的基本攻擊。':'尚無技能說明。'))
+ const intro=n==='一夢千一'?'夢燼千一每 4 次技能連擊可觸發千一。白刃夢極使外功攻擊與全元素攻擊各提升 2%，持續 12 秒。':spec?.desc?.split('｜')[1]|| (shadow?'向前方斬擊，造成範圍傷害並附帶重創和流血效果。':x?.profile?.[1]||x?.a||(n==='普通攻擊'?'使用目前流派的基本攻擊。':'尚無技能說明。'))
  const line=(k,v)=>'<div class="s38row"><span>'+e(k)+'</span><span>'+gold38(String(v))+'</span></div>'
  function figures39(ratio){
  if(native){
@@ -431,7 +431,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const detail=job==='碎夢'?r.detail?.split('。').filter(t=>!t.includes('武蘊')&&!t.startsWith('「影刃」')).join('。'):r.detail
  if(job==='碎夢'&&['入夢·掠影步','影攝魂·反照'].includes(n))return ''
 
- if(n==='一夢千一')return line('強化效果','斬滅')+line('','爆發、持續、單體或群體招式命中氣血低於 30% 的目標時追加傷害，對無敵目標無效。')
+ if(n==='一夢千一')return line('千一 · 外功金傷害','240%')+line('白刃夢極','外功及全元素攻擊各 +2%／12 秒')+line('斬滅','目標氣血低於 30% 時額外 +18%')+line('','限爆發、持續、單體或群體招式。')
  if(n==='入夢之光'&&job==='碎夢'){
   // 只在已核對的等級內套用固定差額。會心加成不吃傷害倍率。
   const known=lv>=53&&lv<=55
@@ -584,6 +584,12 @@ show.default67=n=>{
 }
 show.has=(job,name)=>name!=='普通攻擊'&&!!lookup(job,name)
 show.baiRecord=jiangBai
+// 跟技能卡使用相同的標籤，沒有標記的傷害不推定為可觸發。
+show.dreamExecute=n=>{
+ if(d.hero.job!=='碎夢'||!n)return false
+ const tags=specialOf('碎夢',n)?.desc?.split('｜')[0]??skillPacks.碎夢.pages43[n]?.tags??study54[n]?.tags??baiCards[n]?.tags??companionCards[n]?.tags??ult53[n]?.tags??tags38[n]??''
+ return /(^|[ ·])(爆發|持續|單體|群體)($|[ ·])/.test(tags)
+}
 // 試算只對已核對的特定分段套用條件，切回其他倍率時忽略已儲存的狀態。
 show.targetRule=m=>{
  const c=baiCards[m.name],rule=c?.targetRule

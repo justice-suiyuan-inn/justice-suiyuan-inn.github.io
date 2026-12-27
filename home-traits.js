@@ -48,6 +48,21 @@ function handleTraitAction(act,i){
 }
 
 function suTraitSettings(n){
+ if(d.hero.job==='碎夢'&&n==='夢燼千一'){
+  const a=total(),bonus=dreamBonus(a),m=dreamStrike(),x=skillParts(a,m)
+  const value=x.growth?'面板推估':'僅計倍率'
+  return '<div class="moveBrief"><div>千一 · '+x.level+' 級'+value+'<b>'+fmt(x.panel)+' 外功金傷害</b></div>'+
+   '<div>白刃夢極 · 外功與全元素攻擊<b>各 +'+bonus['×攻擊']+'%／12 秒</b></div>'+
+   (bonus['首領克制%']?'<div>煥極已解鎖 · 首領克制<b>+3%</b></div>':'')+
+   '<small>千一按目前均攻與金攻試算。固定值依技能校正模式推估，截圖傷害僅供對照。白刃夢極及歸刃可在入戰屬性查看。</small></div>'
+ }
+ if(d.hero.job==='碎夢'&&n==='極意'){
+  const x=dreamFocus(d.hero)
+  return '<div class="moveBrief"><div>從 0 蓄滿 · 每秒 '+x.growth+' 點<b>約 '+x.charge+' 秒</b></div>'+
+   (x.veil?'<p>已裝配影攝魂·遁，增長額外 +1 點／秒，不會自動進入極意。</p>':'')+
+   field('hero.dreamRestores','極意期間有效的千一回復次數',Array.from({length:100},(_,i)=>String(i)))+
+   '<div>滿值起算 · 極意持續時間<b>'+x.seconds+' 秒</b></div><small>只計入耗盡前且未溢出的回復。極意期間按每秒消耗 10 點估算。燕迴風的 20% 減傷僅限施展時，與靈勁分列。</small></div>'
+ }
  if(Object.hasOwn(schoolGrowthRules,n))return schoolSettings(n,d.hero)
  const h=d.hero
  const select=(label,key,opts)=>'<label>'+label+' <select data-path="hero.'+key+'">'+opts.map(v=>'<option'+(h[key]===v?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'

@@ -126,14 +126,19 @@ function casts(m,a=total()){
  const before=t=>auto?Math.max(0,Math.ceil((t-first)/Math.max(.001,interval)-1e-9)):Math.ceil(t*Math.max(0,Math.trunc(m.count))/duration)
  const count=before(duration)
  let affected=0,firstAffected=0
- if(m.hpBonus&&m.hpWhen!=='停用'){
+ // 氣血低於 30% 指第 168 秒之後，不能把第 168.5 秒的施放捨去。
+ if(m.hpBonus&&m.hpWhen==='低於'&&m.hpLimit===30){
+  const step=auto?Math.max(.001,interval):duration/count
+  firstAffected=count?Math.min(count,Math.max(0,Math.floor((duration*.7-first)/step+1e-9)+1)):0
+  affected=count-firstAffected
+ }else if(m.hpBonus&&m.hpWhen!=='停用'){
   for(let sec=0;sec<duration;sec++){
    const hp=lifeAt(sec),limit=m.hpLimit
    const on={'低於':hp<limit,'不高於':hp<=limit,'高於':hp>limit,'不低於':hp>=limit}
    if(on[m.hpWhen]===true){if(!affected)firstAffected=before(sec);affected+=before(sec+1)-before(sec)}
   }
  }
- return charged(m.name)&&m.name==='無盡·絕'?{count,affected,firstAffected}:{count,affected}
+ return {count,affected,firstAffected}
 }
 function conditions(p,i){
  if(path(p).name==='其餘傷害'&&path(p).ref)return ''
