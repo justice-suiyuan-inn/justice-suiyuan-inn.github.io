@@ -365,7 +365,7 @@ const fitScopes=['舊版荊軻現匕與連擊','擴大至碎夢已知倍率（�
 function migrate(x){
  x.hero.suHP??='高於 70%'
  x.hero.suFair??='一般模式'
- x.hero.suFlower??='53 級'
+ x.hero.suFlower=flowerGrowth(x.hero.suFlower).level+' 級'
  if(x.calc)restoreModel(x.calc)
  if(x.calc&&!fitScopes.includes(x.calc.面板校正))x.calc.面板校正=skillGrowth.revised
  x.zhou=readZhou(x.zhou);x.counts42=counts42(x.counts42)
@@ -521,8 +521,9 @@ function total(who='hero',g=null){
  if(su&&a.suMode==='天問')add(s,'流派技能傷害%',6)
  if(jade){add(s,'氣盾',s.氣海*2.5);add(s,'破防',-origin.氣海*2)}
  if(wears('惜花')){
-  for(const k of ['氣盾','內功氣盾','外功氣盾'])if(s[k])s[k]*=1.06
-  add(s,'氣盾',a.suFlower==='54 級'?970:930)
+  const flower=flowerGrowth(a.suFlower)
+  for(const k of ['氣盾','內功氣盾','外功氣盾'])if(s[k])s[k]*=1+flower.pct/100
+  add(s,'氣盾',flower.flat)
  }
  for(const k of ['氣盾','元素抗性'])for(const side of ['內功','外功'])s[side+k]=(s[side+k]||0)+(s[k]||0)
  return s

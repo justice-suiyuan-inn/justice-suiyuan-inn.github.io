@@ -46,7 +46,18 @@ function suTraitSettings(n){
  if(h.job!=='素問')return ''
  const select=(label,key,opts)=>'<label>'+label+' <select data-path="hero.'+key+'">'+opts.map(v=>'<option'+(h[key]===v?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'
  if(n==='聖心天沐')return select('氣血','suHP',['高於 70%','70% 以下'])+'<p>覺醒 · '+(orbitData().lv<1?'尚未點亮武韻中01':suAwake()?'已生效，兩項各 +1500':'氣血未高於 70%')+'</p>'
- if(n==='惜花')return select('特質等級','suFlower',['53 級','54 級'])
+ if(n==='惜花'){
+  const x=flowerGrowth(h.suFlower),levels=Array.from({length:100},(_,i)=>(i+1)+' 級')
+  const fmt=r=>'氣盾 +'+r.flat+'，既有氣盾 +'+r.pct.toFixed(1)+'%'+(r.verified?'（截圖）':'（推估）')
+  const rows=levels.map(v=>{
+   const r=flowerGrowth(v)
+   return '<tr'+(r.level===x.level?' style="background:#21514e;color:white"':'')+'><td>'+r.level+'</td><td>+'+r.flat+'</td><td>+'+r.pct.toFixed(1)+'%</td><td>'+(r.verified?'截圖':'推估')+'</td></tr>'
+  }).join('')
+  return select('惜花等級','suFlower',levels)+'<p><strong>'+fmt(x)+'</strong></p>'+
+   (x.level<100?'<p>下一級 · '+fmt(flowerGrowth(x.level+1))+'</p>':'')+
+   '<details><summary>惜花成長表 · 1～100 級</summary><p>53、54 級為實測截圖。固定值以 53 級 930 為基準，每級 +40，最低為 0。比例參考素問 916500，15 級起上限 6%。100 級為試算範圍。</p>'+
+   '<div style="max-height:18rem;overflow:auto"><table style="width:100%;text-align:center"><thead style="position:sticky;top:0;background:#173344;color:white"><tr><th>等級</th><th>固定氣盾</th><th>比例</th><th>來源</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>'
+ }
  if(n==='清輝抱玉')return select('試算模式','suFair',['一般模式','公平模式'])
  if(n==='素心')return '<p>攜帶治療技能 '+suHealingCount(h)+' 招，治療提升 '+[0,5,10,15,20,30][suHealingCount(h)]+'%</p>'
  return ''
