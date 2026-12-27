@@ -188,7 +188,7 @@ document.onclick=e=>{
   return
  }
  if(act==='zhouPick'||act==='zhouSet')return zhouChange(act,k)
- if(['traitMode','traitClear','traitRestore'].includes(act))return handleTraitAction(act,i)
+ if(['traitMode','traitClear'].includes(act))return handleTraitAction(act,i)
  if(act==='cell')return selectHomeCell(k,j)
  if(['dream','dreamCD','dreamAdd'].includes(act))return useDream(act,i,j)
  if(act==='equipSoul'){
@@ -265,8 +265,7 @@ function safe(x,model){
  if(typeof model!=='object')return x
  let out={}
  for(let k of Object.keys(model)){
-  if(model.skills&&k==='traitSpare')out[k]=safe(x[k],[item()])
-  else if(model.skills&&k==='skillLevels')out[k]=readSkillLevels(x[k])
+  if(model.skills&&k==='skillLevels')out[k]=readSkillLevels(x[k])
   else if(model.skills&&['reserve','procs'].includes(k)){
    if(!Array.isArray(x[k])||x[k].length>200)throw Error()
    out[k]=x[k].map(m=>safe(m,blankMove()))

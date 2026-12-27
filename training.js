@@ -1,4 +1,4 @@
-function createTrainingPage({trait,all,val,decorate,tr,related,inner,badge,ir,byId,desc,labels,caption,linked,cycle,cycles,records,clean,special,named,aliases,typeNames}){
+function createTrainingPage({traitCard,trait,all,val,decorate,tr,related,inner,badge,ir,byId,desc,labels,caption,linked,cycle,cycles,records,clean,special,named,aliases,typeNames}){
  const ranges={'大特質':1,'職業固定':1,'流派特質':1,'賽季特質':1,'江湖特質':1,'閒遊':1}
  const inRange=(x,r)=>!ranges[r]||traitType(x)===r
  const subNav=()=>type!==trait?'':'<div class="twTabs" aria-label="特質分類">'+['全部',...Object.keys(ranges)].map(label=>'<button type="button" data-tw-range="'+label+'">'+label+'</button>').join('')+'</div>'
@@ -21,11 +21,15 @@ function createTrainingPage({trait,all,val,decorate,tr,related,inner,badge,ir,by
   if(!options.length&&x.t===trait)return '<small>目前沒有可用的對應格位。</small>'
   if(x.t===inner)options.push(['g0','內功比較 A'],['g1','內功比較 B'])
   const chosen=options.some(r=>r[0]===dest)?dest:free<0?'':String(free)
-  return '<div class="tgEquip"><label>帶到<select id="tgDest">'+option('','選擇位置',chosen)+options.map(([v,s])=>option(v,s,chosen)).join('')+'</select></label><button data-tg-apply>套用名稱</button></div><small>套用後請核對面板，只補尚未計入的常駐屬性。</small>'
+  return '<div class="tgEquip"><label>帶到<select id="tgDest">'+option('','選擇位置',chosen)+options.map(([v,s])=>option(v,s,chosen)).join('')+'</select></label><button data-tg-apply>'+(x.t===trait?'裝配':'套用名稱')+'</button></div>'+(x.t===trait?'':'<small>套用後請核對面板，只補尚未計入的常駐屬性。</small>')
  }
  function detail(){
   const x=current,box=$('tgDetail')
   if(!x){box.innerHTML='<h3>找不到符合的項目</h3><p>可用名稱、效果或編號搜尋。</p><button data-tg-reset>清除篩選</button>';return}
+  if(x.t===trait){
+   box.innerHTML=traitCard(x)+equip(x)
+   return
+  }
   const origin=[...x.ref].map(c=>{const [label,url]=trainingRefs[c];return '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(label)+'</a>'}).join('')
   box.innerHTML='<div class="tgTop"><small>'+esc(x.t+'　／　'+x.g)+'</small>'+badge(x)+'</div><div class="pcHeading"><h2>'+esc(x.n)+'</h2>'+((x.t===ir&&byId(inner,x.id).length?sojPics.header(inner,byId(inner,x.id)[0].n):sojPics.header(x.t,x.n,x.g))||(sojPics.idpic(x.id)?sojPics.idpic(x.id,'pcLarge')+'<small>同號候選</small>':''))+'</div><div class="tgTags">'+x.tag.split(' ').map(z=>'<span>'+esc(z)+'</span>').join('')+'</div>'+desc(x)+
     (x.twInner?'':fileValues.training(x,labels))+(caption(x)?'<small>'+esc(caption(x))+'</small>':'')+mobile10.train(x)+'<div id="tgVal">'+valueBox(x)+'</div>'+linked(x)+
@@ -60,7 +64,7 @@ function createTrainingPage({trait,all,val,decorate,tr,related,inner,badge,ir,by
  let currentQuery=''
  function open(){
   const base=records.filter(x=>x.t===type)
-  $('page').innerHTML='<div id="trainingPage"><section><div class="tgTop"><h2>特質與內功</h2><small>XX 代表未確認的數值，XX% 代表未確認的比例。</small></div><div class="tgBar">'+typeNames.map(n=>'<button data-tg-type="'+n+'" aria-pressed="'+(type===n)+'">'+n+' <small>'+records.filter(x=>x.t===n).length+'</small></button>').join('')+'</div><div class="tgSearch"><input id="tgSearch" type="search" aria-label="搜尋特質與內功" placeholder="搜尋本類名稱、效果、編號" value="'+esc(query)+'"><select id="tgCategory" aria-label="分類">'+option('','全部分類',category)+unique(base.map(x=>x.g)).map(g=>option(g,g,category)).join('')+'</select><select id="tgFilter" aria-label="篩選效果">'+option('','全部效果',filter)+option('XX','含未知數值',filter)+([inner,trait].includes(type)?option('已攜帶','已攜帶',filter):'')+unique(base.flatMap(x=>x.tag.split(' '))).filter(s=>!/^\d+$/.test(s)).map(z=>option(z,z,filter)).join('')+'</select><button data-tg-reset>重設</button></div></section><div class="tgGrid"><section><div class="tgTop"><strong>'+type+'目錄</strong><small id="tgCount"></small></div>'+subNav()+'<select aria-label="選擇項目" id="tgPick"></select>'+(type===trait?'<div id="twStrip"></div>':'')+'<div id="tgList"></div></section><section id="tgDetail"></section></div></div>'
+  $('page').innerHTML='<div id="trainingPage"><section><div class="tgTop"><h2>特質與內功</h2>'+(type===trait?'':'<small>XX 代表未確認的數值，XX% 代表未確認的比例。</small>')+'</div><div class="tgBar">'+typeNames.filter(n=>n!==tr&&(n!==ir||type!==trait)).map(n=>'<button data-tg-type="'+n+'" aria-pressed="'+(type===n)+'">'+n+' <small>'+records.filter(x=>x.t===n).length+'</small></button>').join('')+'</div><div class="tgSearch"><input id="tgSearch" type="search" aria-label="搜尋特質與內功" placeholder="搜尋名稱或效果" value="'+esc(query)+'"><select id="tgCategory" aria-label="分類">'+option('','全部分類',category)+unique(base.map(x=>x.g)).map(g=>option(g,g,category)).join('')+'</select><select id="tgFilter" aria-label="篩選效果">'+option('','全部效果',filter)+option('XX','含未知數值',filter)+([inner,trait].includes(type)?option('已攜帶','已攜帶',filter):'')+unique(base.flatMap(x=>x.tag.split(' '))).filter(s=>!/^\d+$/.test(s)).map(z=>option(z,z,filter)).join('')+'</select><button data-tg-reset>重設</button></div></section><div class="tgGrid"><section><div class="tgTop"><strong>'+type+'目錄</strong><small id="tgCount"></small></div>'+subNav()+'<select aria-label="選擇項目" id="tgPick"></select>'+(type===trait?'<div id="twStrip"></div>':'')+'<div id="tgList"></div></section><section id="tgDetail"></section></div></div>'
   $('tgSearch').oninput=e=>{query=e.target.value;sync()}
   $('tgCategory').onchange=e=>{category=e.target.value;sync()}
   $('tgFilter').onchange=e=>{filter=e.target.value;sync()}
@@ -104,7 +108,7 @@ function createTrainingPage({trait,all,val,decorate,tr,related,inner,badge,ir,by
  function start(){
   const item=records[Number(paramsPage.get('record')??-1)]
   const t=item?.t||paramsPage.get('type')
-  if(typeNames.includes(t)){
+  if(typeNames.includes(t)&&t!==tr){
    type=t;dest=paramsPage.get('dest')||''
    current=item||named(t,paramsPage.get('name'))||null
   }

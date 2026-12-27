@@ -103,6 +103,10 @@ function select(){
 }
 function detail(){
  const x=current;if(!x){$('sdetail').innerHTML='<section>沒有符合的技能。可以清除篩選，或改用六位編號查詢。</section>';return}
+ if(x.trait){
+  const cards=training.atlas(x)
+  if(cards){$('sdetail').innerHTML=cards;return}
+ }
  if(x.fieldFile!=null){
   const dest=$('sdetail')
   dest.innerHTML='<section role="status">載入技能 '+e(x.k)+' 的原始欄位…</section>'
@@ -142,7 +146,7 @@ function detail(){
  }
  let html='<section class="sheadd"><div class="sheadnote">'+e(cls(x.g))+'　／　'+(x.guide?'名稱資料 · 編號待配對':x.k+'　·　'+e(x.state))+'</div><div class="srow"><div class="pcHeading"><h2>'+e(title(x))+'</h2>'+sojPics.atlas(x)+'</div><small>'+(x.guide?'未連結數值':x.n?'候選名稱':'正式名稱待核')+'</small></div><div>'+(x.cat?'':x.tags.filter(z=>z!=='有名稱').map(tag).join(''))+'</div>';
  const full=x.s==='檔'&&!x.t?'檔案摘要':'招式介紹';
- if(x.trait)html+=training.atlas(x);html+=mobile10.skill(x.guide?mobile10.match(x.g,x.n):x.k,native67(x));
+ if(!x.trait)html+=mobile10.skill(x.guide?mobile10.match(x.g,x.n):x.k,native67(x));
  if(x.profile)html+=profileHTML(x);else { html+='<div class="spara"><em>'+full+'</em>'+e(x.a)+'</div>'+(x.b?'<div class="spara"><em>'+(x.s==='檔'&&!x.n&&!x.t?'可核算效果':'效果與條件')+'</em>'+e(x.b)+'</div>':'')+sources(x.s);}
  if(x.cat)html+=skillNumbers(x)
  else html+=fileValues.block(x.k,'',tier67(x))

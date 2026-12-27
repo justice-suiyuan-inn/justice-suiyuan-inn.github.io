@@ -112,25 +112,23 @@ function traitAvailable(h,i,n,replace=true){
 function arrangeTraits(h){
  const prev=h.load.特質,legacy=typeof h.traitSplit!=='boolean'
  if(legacy)h.traitSplit=prev.filter(v=>equipped(v)&&!majorName(v.name)&&v.name!==smallName(h.job,h.suMode)).length>5
- h.traitAlt??=[item(),item()]
- h.traitSpare=(h.traitSpare||[]).filter(v=>v.name!=='弈策制變')
+ // 移除舊存檔的候補與另一組格位，僅保留目前可裝配的特質。
+ delete h.traitAlt
+ delete h.traitSpare
  const cells=array(h.traitSplit?11:10,()=>item())
  h.load.特質=cells
  const waiting=[]
- const keep=v=>{if(v?.name||v?.mods?.length)h.traitSpare.push(v)}
  const pins=[nativeMajor(h.job),null,smallName(h.job,h.suMode)]
  for(const i of [0,2]){
   const n=pins[i],v=prev.find(x=>x.name===n)
-  const j=h.traitSpare.findIndex(x=>x.name===n&&!x.off)
-  cells[i]=v||(j<0?item(n):h.traitSpare.splice(j,1)[0])
+  cells[i]=v||item(n)
   if(cells[i].name.endsWith('專屬'))cells[i].mods=[]
   delete cells[i].off
  }
  prev.forEach((v,i)=>{
   if(cells.includes(v)||v.name==='弈策制變')return
-  if(!legacy&&lockedTrait(i)&&!closedTrait(i)){if(v.mods.length)keep(v);return}
-  if(v.off){keep(v);return}
-  if(!v.name||Object.values(fixedSmall).includes(v.name)||pins.includes(v.name)){keep(v);return}
+  if(!legacy&&lockedTrait(i)&&!closedTrait(i))return
+  if(v.off||!v.name||Object.values(fixedSmall).includes(v.name)||pins.includes(v.name))return
   if(!legacy&&traitAvailable(h,i,v.name))cells[i]=v
   else waiting.push(v)
  })
@@ -139,16 +137,13 @@ function arrangeTraits(h){
   if(i>=0){cells[i]=v;continue}
   // 舊配裝已滿時，讓其他位置的防禦特質移到防禦格，移位後仍占原類別名額。
   const j=cells.findIndex((x,k)=>!cells[3].name&&equipped(x)&&traitFits(h,3,x.name)&&traitAvailable(h,k,v.name,false))
-  if(j>=0){cells[3]=cells[j];cells[j]=v}else keep(v)
+  if(j>=0){cells[3]=cells[j];cells[j]=v}
  }
 }
 function switchTraitMode(h,splitMode){
  if(h.traitSplit===splitMode)return
- const back=h.traitAlt.slice(0,splitMode?2:1)
- h.traitAlt=h.load.特質.splice(9)
+ h.load.特質.splice(9)
  h.traitSplit=splitMode
- h.load.特質.push(...back)
- while(h.load.特質.length<(splitMode?11:10))h.load.特質.push(item())
  arrangeTraits(h)
 }
 

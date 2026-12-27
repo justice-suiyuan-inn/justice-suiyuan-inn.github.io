@@ -546,7 +546,7 @@ small.tgBadge{color:#ffe0a8;border-color:#7e775b}
 .none93:not([hidden]){display:block;padding:20px 0;text-align:center}
 @container(max-width:420px){.cards93{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.cards93 b{font-size:13px}.loadEditor>.row strong{font-size:14px}}
  .andBox{margin:10px 0;background:#102f38;color:#d9efeb;min-width:0;max-width:100%;border:1px solid #42706e;border-radius:10px;padding:10px}.andBox summary{color:#ffdb91;font-size:15px;line-height:1.5;padding:3px;cursor:pointer}.andBox p{font-size:14px;color:#c0dbda}.andGrid{overflow:auto;max-height:305px;margin:9px 0}.andGrid table{width:100%;font-size:14px;border-collapse:collapse}.andGrid :is(th,td){text-align:left;padding:7px;border-bottom:1px solid #36555c;white-space:nowrap}.andGrid td:last-child{white-space:normal;overflow-wrap:anywhere;min-width:105px}.andGrid th{color:#9ee1cf;background:#154149;position:sticky;top:0}.andLink{display:inline-block;color:#a3ebd6;text-decoration:underline;text-underline-offset:4px;padding:7px 10px 7px 0;font-size:14px}.andTop{margin:0 0 10px}#andFrame{display:block;width:100%;height:78vh;height:78dvh;background:#f4f1e8}
-:is(#moves,#specialMoves) .s38,#sy23 .s38{--ice:#c2ecf6;min-width:0;margin:0;padding:0;overflow:hidden;border:1px solid #557484;border-radius:6px;background:radial-gradient(ellipse at 86% 105%,#38648588,transparent 62%),linear-gradient(#102332,#254357);color:#eef9ff;font:16px/1.65 "Noto Serif TC","Songti TC",serif;box-shadow:inset 0 0 32px #00132633}
+:is(#moves,#specialMoves,#hero特質,#tgDetail) .s38,#sy23 .s38{--ice:#c2ecf6;min-width:0;margin:0;padding:0;overflow:hidden;border:1px solid #557484;border-radius:6px;background:radial-gradient(ellipse at 86% 105%,#38648588,transparent 62%),linear-gradient(#102332,#254357);color:#eef9ff;font:16px/1.65 "Noto Serif TC","Songti TC",serif;box-shadow:inset 0 0 32px #00132633}
 .s38 .s38head,.s38 .s38bar,.s38 .s38foot{display:flex;align-items:center;gap:10px}
 .s38 .s38head{background:linear-gradient(110deg,#0d253c,#08141edb);padding-right:10px;min-height:76px}
 .s38 .s38head>div:nth-child(2){flex:1;min-width:0}
@@ -842,3 +842,24 @@ body:has(#combatDialog[open]){overflow:hidden}
 #specialBody .loadRow.specialGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2.6cqw .5cqw}
 #specialBody .specialGrid .loadCell{width:100%;max-width:100%;padding-top:0}
 #specialBody .specialGrid .loadCell small{text-wrap:balance}
+
+.traitDetail,.traitCard{min-width:0}
+.traitCard [hidden]{display:none!important}
+.traitCard .s38bar{row-gap:7px}
+.traitCard .s38bar>div{flex:none}
+.traitCard .s38head>button{flex:none}
+.traitCard .s38body{min-height:9em}
+.traitCard .s38body small{margin:8px 0}
+.traitCard .s38body .s38row span+span{max-width:65%;text-align:right}
+.traitCard .s38row span:empty+span{max-width:100%;text-align:left}
+.traitCard .s38body .skillText{line-height:1.85}
+.traitSettings{margin-top:10px;font-size:14px;line-height:1.6}
+.traitSettings>label{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.traitSettings>label select{width:auto;min-width:6em}
+.traitSettings>small{display:block;margin-top:6px}
+#hero特質 .loadEditor:not(:has(.choices93))>.traitDetail{grid-column:1/-1}
+@media(min-width:850px){#hero特質 .loadEditor:not(:has(.choices93))>.traitDetail{display:grid;grid-template-columns:minmax(0,1fr);width:min(100%,640px);margin:auto}}
+
+.s38 .s38art .traitIcon{width:100%;height:100%;display:grid;place-items:center;padding:0;min-height:0;background:transparent;border:none;border-radius:0;color:#ffde94;font:inherit}
+.s38 .s38art .traitIcon:focus-visible{outline:2px solid #ffe3a6;outline-offset:-3px}
+.traitCard .s38art b{pointer-events:none}
