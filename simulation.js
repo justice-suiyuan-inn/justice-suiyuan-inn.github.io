@@ -3,6 +3,8 @@ const lanes=[['百家','育寵','群俠'],['百家','育寵','群俠'],['絕技'
 const sharedSkills=Object.fromEntries(['百家','育寵','群俠','絕技'].map(k=>[k,Object.keys(skillCatalogue[k])]))
 function dbMove(n,count=0,arena=false){
  if(n==="旋風腿·掃境"&&d.hero.job==="鐵衣")return {...dbMove("旋風腿",count,arena),name:n}
+ if(d.hero.job==='碎夢'&&n==='千刃一念')return {...move(n,count),rate:84.15,elem:84.15}
+ if(d.hero.job==='碎夢'&&n==='一夢千一')return {...dreamStrike(),count}
  if(nativeGate(n))return {...move(n,count),...gateDefaults()}
  if(ult53[n])return {...move(n,count),...ultParams(n)}
  if(borrowed(n))return {...move(n,count),...studyDefaults(n)}
@@ -383,6 +385,84 @@ function skillNotes(){
  const saved=visibleReserve.length?fold('未裝備 · '+visibleReserve.length+' 招','<p>不計入試算。在相容格的技能清單底部可重新裝入，未分類的招式請用自訂技能指定類別。</p>'+visibleReserve.map(m=>'<p>'+esc(m.name)+'　'+m.count+' 次 · 倍率 '+m.rate+'%</p>').join(''),'skillReserve'):''
  return saved+procs
 }
+// 追加觸發按戰鬥紀錄填寫，不以充能、持續秒數或影數猜測命中次數。
+function dreamSettings(){
+ return {漫天次數:0,刃反次數:0,入夢持續:0,百裂目標:'靜止',回響範圍:'僅第三段',鎖魂附加:0,鎖魂終結:0,鎖魂層數:4,反照次數:0,寂滅次數:0,寂滅倍率:420,影刃消耗:5,
+  ...Object.fromEntries(['攝魂','滅影'].flatMap(group=>dreamCopies(group).map(([key])=>[group+key,0])))}
+}
+function dreamCopies(group){
+ const common=[['百裂千擊'],['荊軻現匕'],['荊軻·影絕'],['月輪','月起'],['月輪·漫天','漫天']]
+ return group==='攝魂'?[['碎影','碎影三段'],['荊軻三現','荊軻三現（三刀）'],...common,...[0,1,2].map(i=>['拔刀'+(i+1),'無盡·絕第'+(i+1)+'刀',i])]:common
+}
+function dreamExtraHit(a,t,pve,name,rate){
+ const source=name==='反照'?'影攝魂':name==='鎖魂'?'剎那':'無盡·寂滅'
+ const m={...move(name),rate,elem:rate,element:name==='反照'?'':'金',levelSource:source}
+ return hit(a,t,pve,m).avg
+}
+function dreamCopyHit(a,t,pve,name,drawIndex,pct){
+ const shadow={...a}
+ for(const k of scaledAttacks)if(Number.isFinite(a[k]))shadow[k]=a[k]*pct/100
+ const v=dreamForm(name)
+ return hit(shadow,t,pve,{...move(name),...dreamParams(v,!pve),drawIndex},d.calc,false).avg*(orbitData().ranks.中03?1.04:1)
+}
+function dreamExtraPanel(){
+ const a=total(),names=new Set(d.hero.skills.filter(equipped).map(m=>liveBranch(m).name))
+ const sections=[]
+ const line=(k,label,list)=>field('calc.'+k,label,list)
+ const count=(k,label)=>field('calc.'+k,label,null,'min="0"')
+ const addGroup=(name,fields,note)=>sections.push('<h3>'+name+'</h3><div class="grid">'+fields.join('')+'</div><small>'+note+'</small>')
+ const follow=[]
+ if(names.has('月輪'))follow.push(count('漫天次數','月輪·漫天 331.2%'))
+ if(names.has('剎那'))follow.push(count('刃反次數','剎那·刃反 對怪 720%'))
+ if(names.has('入夢之光'))follow.push(count('入夢持續','入夢之光 5 秒總傷 346.5%'))
+ if(follow.length)addGroup('流派技能 · 追加段',follow,'主技能使用預設首段時才計入。入夢之光每完整 5 秒算一次。')
+ if(a.副本天賦?.[0])addGroup('無盡·回響',[line('回響範圍','對怪物增傷 80%',['僅第三段','整招估算'])],'預設僅第三刀。充能不直接換算為施放。')
+ if(a.副本天賦?.[3])addGroup('百裂·涯夢',[line('百裂目標','木樁狀態',['靜止','移動'])],'僅移動目標多計 5%。千一請填在副本額外傷害，避免重複。')
+ if(a.通用進階?.[0]&&names.has('剎那'))addGroup('剎那·回斬',[count('鎖魂附加','附加單層總次數'),count('鎖魂終結','終結次數'),line('鎖魂層數','每次終結層數',[1,2,3,4,5,6,7,8,9,10])],'回斬施加 4 層。每層 90%，終結合計最多 900%。附加與終結請分開記錄。')
+ if(a.通用進階?.[3]&&names.has('影攝魂'))addGroup('影攝魂·反照',[count('反照次數','觸發反擊次數')],'單次 420%，按一般元素攻擊估算。')
+ if(names.has('無盡·寂滅'))addGroup('無盡·寂滅',[count('寂滅次數','二段終結次數'),line('寂滅倍率','每次終結倍率 %',[420,660])],'僅提供已知的最低與最高倍率。若主技能已改算終結，這裡請留 0。')
+ for(const [group,source] of [['攝魂','影攝魂'],['滅影',ruinNames.find(n=>names.has(n))]]){
+  if(!source||!names.has(source))continue
+  const inputs=group==='攝魂'?[]:[line('影刃消耗','召喚消耗無盡刃',[1,2,3,4,5])]
+  for(const [key,label] of dreamCopies(group))if(key!=='荊軻·影絕'||shadowReady())inputs.push(count(group+key,label||key))
+  addGroup(source+' · 影模仿',inputs,'填所有影實際打出的總次數。僅縮放攻擊與元素攻擊，點出影刃時另加 4%。')
+ }
+ return fold('碎夢追加傷害 · 240 秒','<p>次數預設 0，對應主技能必須至少施放一次。選用圖 5 參照時不另計該招。切換配置會保留輸入值。</p>'+(sections.join('')||'<small>目前沒有可另計的武韻或召喚技能。</small>'),'dreamExtras')
+}
+function dreamExtraRows(a,t,rows,b){
+ const z=d.calc
+ const used=n=>rows.find(m=>m.name===n&&m.count>0&&m.mode!=='圖 5 參照')
+ const addRow=(name,key,unit)=>{
+  const count=Math.max(0,Math.trunc(z[key]||0))
+  if(count)rows.push({...move(name,count),north:1,value:unit()*count*b,extraDream:true})
+ }
+ for(const [source,name,key,rate] of [['月輪','月輪·漫天','漫天次數',331.2],['剎那','剎那·刃反','刃反次數',720],['入夢之光','入夢之光·持續','入夢持續',346.5]]){
+  const main=used(source)
+  if(main&&main.rate===dreamForm(source).rate&&main.elem===main.rate&&!main.flat)
+   addRow(name,key,()=>hit(a,t,true,{...move(source),rate,elem:rate,element:'金'}).avg)
+ }
+ if(a.通用進階?.[0]&&used('剎那')){
+  const layers=Math.min(10,Math.max(1,Math.trunc(z.鎖魂層數||4)))
+  addRow('鎖魂·附加','鎖魂附加',()=>dreamExtraHit(a,t,true,'鎖魂',90))
+  addRow('鎖魂·終結（'+layers+' 層）','鎖魂終結',()=>dreamExtraHit(a,t,true,'鎖魂',90*layers))
+ }
+ if(a.通用進階?.[3]&&used('影攝魂'))addRow('影攝魂·反照','反照次數',()=>dreamExtraHit(a,t,true,'反照',420))
+ const ruin=ruinNames.find(used)
+ if(ruin===ruinNames[1]&&ruinReady()){
+  const rate=z.寂滅倍率===660?660:420
+  addRow('寂滅·終結（'+rate+'%）','寂滅次數',()=>dreamExtraHit(a,t,true,ruin,rate))
+ }
+ for(const [group,source] of [['攝魂','影攝魂'],['滅影',ruin]]){
+  if(!source||!used(source))continue
+  const blades=Math.min(5,Math.max(1,Math.trunc(z.影刃消耗||5)))
+  const pct=group==='攝魂'?(a.通用進階?.[3]?65:45):(source===ruinNames[1]?[30,33,36,39,42]:[15,19,23,27,30])[blades-1]
+  for(const [key,label,i] of dreamCopies(group)){
+   if(key==='荊軻·影絕'&&!shadowReady())continue
+   addRow(source+'·影 '+pct+'% · '+(label||key),group+key,()=>dreamCopyHit(a,t,true,i==null?key:'無盡·絕',i??0,pct))
+  }
+ }
+}
+
 const fitScopes=['舊版荊軻現匕與連擊','擴大至碎夢已知倍率（推估）','關閉校正',skillGrowth.revised,skillGrowth.original]
 function migrate(x){
  loadYiCe(x.hero)
@@ -393,7 +473,13 @@ function migrate(x){
  for(const k of ['shuoMax','shuoWorn'])x.hero[k]=String(shuoInput(x.hero[k])??'')
  for(const n of Object.keys(schoolGrowthRules))x.hero['等級'+n]=schoolGrowth(n,x.hero['等級'+n]).level+' 級'
  x.hero.suFlower=flowerGrowth(x.hero.suFlower).level+' 級'
- if(x.calc)restoreModel(x.calc)
+ if(x.calc){
+  if(x.hero.job==='碎夢'&&!Object.hasOwn(x.calc,'回響範圍')){
+   for(const m of [...x.hero.skills,x.duel])if(m?.name==='千刃一念'&&!m.rate&&!m.elem&&!m.flat&&!m.ref&&!m.customType&&!x.manual?.['m:千刃一念'])m.rate=m.elem=84.15
+  }
+  x.calc={...dreamSettings(),...x.calc}
+  restoreModel(x.calc)
+ }
  if(x.calc&&!fitScopes.includes(x.calc.面板校正))x.calc.面板校正=skillGrowth.revised
  x.zhou=readZhou(x.zhou);x.counts42=counts42(x.counts42)
  x.hero.workshop=workshopData(x.hero.workshop,x.hero.job)
@@ -418,7 +504,7 @@ function migrate(x){
  return arrangeSkills(x)
 }
 const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({workshop:workshopData(),job:'碎夢',stance:'御',suMode:'天問',suHP:'高於 70%',suFair:'一般模式',jianghu:{...jiangDefaults},dreamRestores:'0',shuoMax:'',shuoWorn:'',suFlower:'53 級',弈策制變:'開啟',yiCeVersion:1,...yiCeDefaults,...Object.fromEntries(Object.keys(schoolGrowthRules).map(n=>['等級'+n,schoolGrowth(n).level+' 級'])),locked:true,stats:{...naked},load:{...gear(),特質:array(7,()=>item())},points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
-const fresh=()=>arrangeSkills({version:3,zhou:readZhou(),counts42:counts42(),starPlans:starPlans(),starMode:'競技',hero:setup(),raid:{...dummy},custom:{...dummy,名稱:'自訂木樁'},target:'團本木樁，淨土',buff:{名稱:'入夢之光·悟',增傷:0,覆蓋率:100},enemy:{job:'鐵衣',splitDef:true,stats:{氣血上限:997143,...def,抵禦:0},load:gear(),額外減傷:0,額外元素抗性:0,額外會心抗性:0},group:'攜帶技能',choice:0,manual:{},duel:move(),gems:[gem('逢虛'),gem('熔甲')],replace:'額外加入',compare:'競技木樁',calc:{...modelDefaults,星海命中:'僅本體',靈犀隕星:0,約定計算:'其他',擒龍段數:'整招或其他段',崩山印:'未生效',防禦常數:50000,抗性常數:20000,克制常數:50000,會心常數:3136,命中常數:20000,技能常數:30000,競技倍率:100,面板校正:skillGrowth.revised}})
+const fresh=()=>arrangeSkills({version:3,zhou:readZhou(),counts42:counts42(),starPlans:starPlans(),starMode:'競技',hero:setup(),raid:{...dummy},custom:{...dummy,名稱:'自訂木樁'},target:'團本木樁，淨土',buff:{名稱:'入夢之光·悟',增傷:0,覆蓋率:100},enemy:{job:'鐵衣',splitDef:true,stats:{氣血上限:997143,...def,抵禦:0},load:gear(),額外減傷:0,額外元素抗性:0,額外會心抗性:0},group:'攜帶技能',choice:0,manual:{},duel:move(),gems:[gem('逢虛'),gem('熔甲')],replace:'額外加入',compare:'競技木樁',calc:{...modelDefaults,...dreamSettings(),星海命中:'僅本體',靈犀隕星:0,約定計算:'其他',擒龍段數:'整招或其他段',崩山印:'未生效',防禦常數:50000,抗性常數:20000,克制常數:50000,會心常數:3136,命中常數:20000,技能常數:30000,競技倍率:100,面板校正:skillGrowth.revised}})
 let d,mode='主要屬性'
 const key='tide-character-3'
 function save(){try{localStorage.setItem(key,JSON.stringify(d));$('toast').textContent='已儲存於本機'}catch{$('toast').textContent='無法儲存，請匯出備份'}}
@@ -822,9 +908,9 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  }
  if(slash){
   const rate=drawRates[m.drawIndex??((d.hero.draw||1)-1)]
-  m={...m,rate,elem:rate,hits:1,flat:0}
+  m={...m,drawIndex:m.drawIndex??((d.hero.draw||1)-1),rate,elem:rate,hits:1,flat:0}
  }
- if(d.hero.job==='碎夢'&&m.name==='鎖魂')m={...m,name:'無盡·絕'}
+ if(d.hero.job==='碎夢'&&m.name==='鎖魂')m={...m,element:'金'}
  let f=(x,k)=>+x[k]||0,K=k=>Math.max(1,z[k]),shield=(v,k)=>K(k)/(K(k)+Math.max(0,v))
  if(!pve&&f(t,'降低對手攻擊%')){
   const ratio=1-f(t,'降低對手攻擊%')/100
@@ -838,7 +924,7 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  let h=cap(1+excess/K('命中常數')),gap=Math.max(0,a.會心+converted-t.會心抗性)
  let c=cap(gap/(gap+K('會心常數'))+f(a,'會心率%')/100)
  const pierce=pve?f(a,'對首領破防'):0,ignore=pve?f(a,'對首領忽視元素抗性'):0
- const parts=skillParts(a,m,z)
+ const parts=skillParts(a,m,z,skillLevel(m.levelSource||m.name))
  const bonus142=pve&&a!==sample?yiCeBossBonus(a,t,z,parts):0
  const toElem=parts.elementValue>(a.最小攻擊+a.最大攻擊)/2
  const effective=bonus142>0?{...parts,physical:parts.physical+(toElem?0:bonus142*parts.atkRate),elementValue:parts.elementValue+(toElem?bonus142:0),elemental:parts.elemental+(toElem?bonus142*parts.elemRate:0)}:parts
@@ -873,7 +959,7 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  if(pve&&native&&m.name==='驚羽'&&m.rate===native.rate&&m.elem===m.rate&&!m.flat&&m.mode!=='圖 5 參照')normal*=2
  if(pve&&isRuin(m.name))normal*=ruinIndex(m.name)===1?3:3.15
  if(blood)normal*=(1+.05*d.hero.blades)*(pve?1.5:1)
- if(d.hero.job==='碎夢'&&m.name==='無盡·絕')normal*=1.16
+ // 911160 的二階倍率已逐段含 1.10 × 1.06，鎖魂另依 911691 的金傷害倍率。
  if(m.name==='花繁凌波'||m.name==='長歌獻君'||m.name==='流風輕雲'||m.name==='狂發一怒'||d.hero.job==='碎夢'&&['夢隱','無盡·閃'].includes(m.name))normal=0
  if(m.name==='心鋒'&&m.extraHeart&&m.rate===338&&m.elem===338&&!m.flat&&!card?.parts.some(r=>r.extraHeart))normal=0
  normal*=(1+neck/100)*(1+woodBonus(a,m)/100)*north
@@ -928,12 +1014,13 @@ function raid(a=total()){
    const units=drawRates.map((_,drawIndex)=>hit(a,t,true,{...m,drawIndex},d.calc,false).avg)
    const prefix=n=>Math.floor(n/3)*sum(units)+sum(units.slice(0,n%3))
    const bonus=(prefix(firstAffected+affected)-prefix(firstAffected))*Math.max(-100,m.hpBonus)/100
-   return {...m,count,affected,neck,north,execute:execute(prefix),value:b*(prefix(count)+bonus)}
+   return {...m,count,affected,neck,north,echoThird:!!a.副本天賦?.[0]&&d.calc.回響範圍!=='整招估算',execute:execute(prefix),value:b*(prefix(count)+bonus)}
   }
   const support=skillPacks[d.hero.job]?.nativeCards?.[m.name]
   const unit=support&&!support.rate?0:m.mode==='圖 5 參照'?m.ref*10000/(m.baseCount||1)*factor*(1+neck/100)*(1+woodBonus(a,m)/100)*north:hit(a,t,true,m,d.calc,false).avg
   return {...m,count,affected,neck,north,execute:execute(n=>n*unit),value:unit*b*(count+affected*Math.max(-100,m.hpBonus)/100)}
  })
+ if(dream)dreamExtraRows(a,t,rows,b)
  const extra=sum(rows.map(r=>r.execute||0))
  if(extra>0)rows.push({...move('一夢千一·斬滅'),derived:true,north:1,value:extra})
  return {...s,lion:a.喝彩,rows,hasLog,total:sum(rows.map(r=>r.value))}

@@ -152,7 +152,7 @@ const training=(()=>{
    (slot>=0&&!fixed?btn('卸下','traitClear:'+slot):'')+'</div>'
   const bar='<div class="s38bar">'+tag.map(v=>'<span>'+esc(v)+'</span>').join('')+'<div>'+['簡','數'].map((t,i)=>'<button type="button" data-trait-view="'+i+'" title="'+(i?'數值':'介紹')+'" aria-pressed="'+(!!i===num)+'">'+t+'</button>').join('')+'</div></div>'
   const text=introText[n]||x.a||'尚無特質介紹。'
-  const talent=n==='夢燼千一'&&d.hero.job==='碎夢'?skillStatus(n):''
+  const talent=n==='夢燼千一'&&d.hero.job==='碎夢'?'<div data-trait-talent="夢燼千一">'+skillStatus(n)+'</div>':''
   return '<div class="skillBrief s38 traitCard" role="region" aria-label="特質介紹" data-trait-card="'+esc(n)+'">'+head+bar+
    '<div class="s38body'+(num?' numbers101':'')+'"><div class="skillText"'+(num?' hidden':'')+'>'+highlight(text).replace(/。(?=.)/g,'。<br>')+'</div>'+
    '<div data-trait-numbers'+(num?'':' hidden')+'>'+[false,true].map(v=>'<div data-trait-ratio="'+v+'"'+(v===pct?'':' hidden')+'>'+draw(v)+'</div>').join('')+talent+'</div></div>'+

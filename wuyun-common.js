@@ -134,7 +134,7 @@ function orbitHas(key,p=orbitData()){
  return selectedTalents(p).some(t=>t.key===key)
 }
 function skillStatus(name,job=d.hero.job){
- const owner=job==='百家'?d.hero.job:job
+ const owner=job==='百家'||(job==='追加效果'&&name==='一夢千一')?d.hero.job:job
  return wuyunJobs.get(owner)?.skillStatus?.(name,owner)||''
 }
 function northFactor(...args){return orbitProfile().northFactor?.(...args)??1}

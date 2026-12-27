@@ -28,7 +28,7 @@ function dreamBook(){
  '<p>月佑 · 使用漫天時內外功格擋各 +305。月影 · 施放時若遭強控，自動後跳解控。以上條件效果不加入常駐面板。</p></div>'+
  '<div class="strip"><h3>荊軻現匕　·　截圖 53 級　·　5.82 秒</h3><small>爆發 · 位移 · 試算採用設定等級</small>'+row(6)+row(7)+row(8)+
  '<p>命中獲得 1 個無盡刃，對當前鎖定目標結算所有鎖魂層數。連擊加快出招。施展影攝魂後可觸發三連斬，無盡·滅的影子無法模仿。連擊與三現皆屬於荊軻現匕。</p>'+
- '<p>逐風 · 傷害 +10%。刺秦 1 級 · 傷害 +15%，若斬擊未擊殺玩家，一定時間內下次使用傷害 +50%。鎖魂終結與條件增傷未另計。</p>'+
+ '<p>逐風 · 傷害 +10%。刺秦 1 級 · 傷害 +15%，若斬擊未擊殺玩家，一定時間內下次使用傷害 +50%。鎖魂終結請在碎夢追加傷害填寫。</p>'+
  '<p>精通 · 全職業氣血上限 +1,600、攻擊 +30，無須裝配。空裝已含，不重複計入。技能請填未含打造的基礎等級，項鍊加級自動套用，指定技能增傷依打造選項另計。</p></div></div>','dreamBook')
 }
 function useDream(act,i,p){
@@ -70,7 +70,7 @@ function ruinReport(a,t,pve,m){
  if(m.name!==ruinNames[1]||!ruinReady())return ''
  const end=rate=>hit(a,t,pve,{...move(m.name),rate,elem:rate}).avg
  const lo=end(420),hi=end(660)
- return '<p>寂滅 · 二段終結 '+fmt(lo)+'～'+fmt(hi)+(pve?'':'<br>遠距離 '+fmt(lo*.7)+'～'+fmt(hi*.7))+'<br><small>每次終結另估，未併入總傷害。影模仿與重置冷卻未自動增加次數。</small></p>'
+ return '<p>寂滅 · 二段終結 '+fmt(lo)+'～'+fmt(hi)+(pve?'':'<br>遠距離 '+fmt(lo*.7)+'～'+fmt(hi*.7))+'<br><small>副本終結與影模仿僅計手填次數，冷卻重置不自動增加施放。</small></p>'
 }
 function charged(name){return d.hero.job==='碎夢'&&(name==='無盡·絕'||name==='無盡·閃')}
 function chargeBrief(name){
@@ -78,7 +78,7 @@ function chargeBrief(name){
  if(!charged(name))return ''
  const slash=name==='無盡·絕'
  return '<div class="moveBrief"><div>'+(slash?'群體／遠程<b>冷卻 0 秒':'單體／強化／位移<b>冷卻 0.2 秒')+'</b></div><div>充能 '+(slash?'7 秒／次 · 上限 3 次':'6 秒／次 · 上限 2 次')+'<b>每次千一 −2 秒</b></div>'+
- (slash?'<div class="ruinRates" style="grid-template-columns:repeat(3,1fr)">'+drawRates.map((v,i)=>'<span>第 '+(i+1)+' 次拔刀<br><b>'+v+'%</b></span>').join('')+'</div><p>對目標區域造成傷害，命中獲得 1 個無盡刃。鎖魂視為特殊的無盡·絕傷害。</p><small>進階 · 逐風 +10%　化境 · 穿雲 +6%<br>試算合計增傷 16%，攻擊與元素採相同倍率。</small>':
+ (slash?'<div class="ruinRates" style="grid-template-columns:repeat(3,1fr)">'+drawRates.map((v,i)=>'<span>第 '+(i+1)+' 次拔刀<br><b>'+v+'%</b></span>').join('')+'</div><p>對目標區域造成傷害，命中獲得 1 個無盡刃。鎖魂視為特殊的無盡·絕傷害。</p><small>進階 · 逐風 +10%　化境 · 穿雲 +6%<br>二階倍率已含兩項增傷，鎖魂另算。</small>':
  '<p>向指定方向衝刺，戰鬥中獲得 1 個無盡刃。<br><b>逐夢</b>　5 秒內移速 +35%，連擊不中斷。每疾跑 2 秒提升一夢千一層數，最高至「夢」。</p><div>自身減傷<b>20% ／ 5 秒，出招後移除</b></div><p><b>進階 · 歸雲</b>　自身移速 +10%，目標移速 −20%，持續 0.5 秒。<br><b>化境 · 疾風</b>　移速提升的持續時間 +20%。</p>')+'</div>'
 }
 function veilBrief(){
@@ -101,19 +101,14 @@ function soulBrief(n,i){
  if(n===soulNames[1])return pair+veilBrief()
  const preview=!ready?fold('預覽影攝魂·遁（未解鎖）',veilBrief()+skillStatus(soulNames[1]),'veilPreview'):''
  const p=orbitData()
- return pair+preview+'<div class="moveBrief"><div>持續 · 召喚 · 重創<b>冷卻 0.97 秒</b></div><p>在 14 距離內的單體目標處召喚 1 個影，生成時對周圍敵人造成傷害並附加重創。</p><div>召喚傷害<b>150%</b></div><div>重創<b>35% ／ 5 秒</b></div><div>影繼承屬性<b>'+(mirror?'65% · 反照':'45%')+'</b></div><div>影存在時間<b>'+(mirror?'戰鬥中持續至戰鬥結束':'22 秒')+'</b></div><p><b>可模仿</b>　'+goldSkills('碎影、百裂千擊、荊軻現匕、荊軻三現、荊軻·影絕、月輪、無盡·絕')+'</p><small>千擊 · 冷卻 −2 秒。<br>精通 · 破盾 +60、內外氣盾 +120。全職業免裝配，沿用基礎面板。</small></div>'+
+ return pair+preview+'<div class="moveBrief"><div>持續 · 召喚 · 重創<b>冷卻 10 秒</b></div><p>在 14 距離內的單體目標處召喚 1 個影，生成時對周圍敵人造成傷害並附加重創。</p><div>召喚傷害<b>150%</b></div><div>重創<b>35% ／ 5 秒</b></div><div>影繼承屬性<b>'+(mirror?'65% · 反照':'45%')+'</b></div><div>影存在時間<b>'+(mirror?'戰鬥中持續至戰鬥結束':'22 秒')+'</b></div><p><b>可模仿</b>　'+goldSkills('碎影、百裂千擊、荊軻現匕、荊軻三現、荊軻·影絕、月輪、無盡·絕')+'</p><small>千擊 · 冷卻 −2 秒。<br>精通 · 破盾 +60、內外氣盾 +120。全職業免裝配，沿用基礎面板。</small></div>'+
  [['極影協襲',p.lv===2,2,'施放後殘影同步行動，傷害 +5%、減傷 20%。優先由無盡·滅或無盡·寂滅觸發。'],['影刃',p.ranks.中03,1,'影造成的流派技能傷害 +4%。']].map(([k,on,lv,desc])=>'<div class="skillState '+(on?'lit':'locked')+'"><div><b>✧ '+k+'</b><span>'+(on?'已啟用':'未啟用')+' · '+lv+' 級</span></div><p>'+desc+'</p></div>').join('')
 }
 function soulReport(a,t,pve,m){
  if(m.name!==soulNames[0]||d.hero.job!=='碎夢')return ''
  const pct=a.通用進階?.[3]?65:45,blade=!!orbitData().ranks.中03
- const shadow={...a}
- for(const k of scaledAttacks)shadow[k]*=pct/100
- const preview=(name,drawIndex=0)=>{
-  const v=dreamForm(name)
-  return fmt(hit(shadow,t,pve,{...move(name),...dreamParams(v,!pve),drawIndex},d.calc,false).avg*(blade?1.04:1))
- }
- return fold('影模仿 · 單次期望傷害','<div class="moveBrief">'+['碎影','百裂千擊','荊軻現匕','荊軻三現','荊軻·影絕','月輪','無盡·絕'].map(n=>'<div>'+n+(n==='月輪'?'（月起）':'')+'<b>'+(n==='無盡·絕'?[0,1,2].map(i=>preview(n,i)).join(' ／ '):preview(n))+'</b></div>').join('')+'<small>推估基礎傷害不隨繼承比例縮放。僅將攻擊與元素攻擊按 '+pct+'% 繼承，其他屬性沿用角色面板。'+(blade?'已計影刃 +4%。':'')+'無盡·絕依拔刀順序列出。模仿次數與極影覆蓋率未知，未併入總傷害。</small></div>','soulCopy')
+ const preview=(name,drawIndex=0)=>fmt(dreamCopyHit(a,t,pve,name,drawIndex,pct))
+ return fold('影模仿 · 單次期望傷害','<div class="moveBrief">'+['碎影','百裂千擊','荊軻現匕','荊軻三現','荊軻·影絕','月輪','無盡·絕'].map(n=>'<div>'+n+(n==='月輪'?'（月起）':'')+'<b>'+(n==='無盡·絕'?[0,1,2].map(i=>preview(n,i)).join(' ／ '):preview(n))+'</b></div>').join('')+'<small>推估基礎傷害不隨繼承比例縮放。僅將攻擊與元素攻擊按 '+pct+'% 繼承，其他屬性沿用角色面板。'+(blade?'已計影刃 +4%。':'')+'無盡·絕依拔刀順序列出。副本僅計手填的模仿次數。極影覆蓋率另計。</small></div>','soulCopy')
 }
 function params(p){return '<div class="two">'+field(p+'.rate','攻擊倍率 %')+field(p+'.flat','固定傷害')+field(p+'.elem','元素倍率 %')+field(p+'.hits','每次段數')+'</div>'}
 function ring(n,x){return '<div class="ring" style="--p:'+(100*x)+'%"><div>'+pct(x)+'<small>'+n+'</small></div></div>'}

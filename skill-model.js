@@ -417,7 +417,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
   if(n==='荊軻現匕'&&!ratio){
    if(d.hero.job!=='碎夢')return page43.rows.map(([label,,rate])=>line(label,rate+'%傷害倍率')).join('')+'<small>切換至碎夢可查看面板估值。</small>'
    const stats=total()
-   return page43.rows.map(([label,name,rate])=>line(label,fmt(skillParts(stats,{name,rate,elem:rate,flat:0},d.calc,lv).panel)+'外功金傷害')).join('')+'<small>依目前面板與試算設定估算，荊軻三現顯示單次傷害。</small>'
+   return page43.rows.map(([label,name,rate])=>line(label,fmt(skillParts(stats,{name,rate,elem:rate,flat:0},d.calc,lv).panel)+'外功金傷害')).join('')+'<small>依目前面板與試算設定估算，三現合計按三刀全中估算，刺秦是否適用待核。</small>'
   }
   const current=!ratio&&job===d.hero.job&&skillGrowth.active(d.calc)?total():null
   return page43.rows.map(([label,value,rate])=>{
@@ -429,9 +429,17 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
   }).join('')
  }
  const detail=job==='碎夢'?r.detail?.split('。').filter(t=>!t.includes('武蘊')&&!t.startsWith('「影刃」')).join('。'):r.detail
- if(job==='碎夢'&&['入夢·掠影步','影攝魂·反照'].includes(n))return ''
+ if(job==='碎夢'&&n==='影攝魂·反照')return line('影繼承屬性','65%')+line('反擊倍率','420%')+line('彈刀減傷','30%（上限為氣血 40%）')+line('回復最大氣血','5%')+line('反擊期間減傷','40%')
+ if(job==='碎夢'&&n==='影攝魂·虛')return '<small>舊版名稱，現有截圖未顯示獨立技能。請查看影攝魂或影攝魂·遁。</small>'
+ if(job==='碎夢'&&n==='入夢·掠影步')return line('額外驅散','1 個有利效果')
 
- if(n==='一夢千一')return line('千一 · 外功金傷害','240%')+line('白刃夢極','外功及全元素攻擊各 +2%／12 秒')+line('斬滅','目標氣血低於 30% 時額外 +18%')+line('','限爆發、持續、單體或群體招式。')
+ const dreamLine=(label,rate)=>{
+  if(ratio||d.hero.job!=='碎夢')return line(label,rate+'%傷害倍率')
+  const value=skillParts(total(),{name:n,rate,elem:rate,element:'金',flat:0},d.calc,lv)
+  return line(label,fmt(value.panel)+'外功金傷害（推估）')
+ }
+ if(job==='碎夢'&&n==='荊軻三現')return dreamLine('單刀',135.3)+dreamLine('三刀合計',405.9)+'<small>由影攝魂觸發，刺秦是否適用待核。</small>'
+ if(n==='一夢千一')return dreamLine('千一',240)+line('白刃夢極','外功及全元素攻擊各 +2%／12 秒')+line('斬滅','目標氣血低於 30% 時額外 +18%')+line('','限爆發、持續、單體或群體招式。')
  if(n==='入夢之光'&&job==='碎夢'){
   // 只在已核對的等級內套用固定差額。會心加成不吃傷害倍率。
   const known=lv>=53&&lv<=55
@@ -448,9 +456,9 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
   const value=(rate,i)=>ratio?rate.toFixed(1)+'% 傷害倍率':shadowStats?skillParts(shadowStats,{name:n,rate,elem:rate}).panel+' 外功金傷害（推估）':shot?shot[i].toFixed(1)+' 外功金傷害':'缺本級紀錄'
   return line('第一段傷害',value(60,0))+line('第二段傷害',value(60,1))+line('流血總傷害',value(300,2)+'／4 秒')+line('完整命中',value(420,3))+line('對怪物額外傷害','+100.0%')+line('對怪物總倍率','840.0%')+line('重創效果','70.0%／6 秒')+line('','同一目標 11 秒內不會再受此重創。玩家或影子消失時移除流血。')+line('範圍','長 15、寬 5 的矩形')+(ratio?'':'<small>'+lv+' 級 · '+(shot?'截圖面板，合計按三欄相加，未套用目前配裝。':'缺少查表原值。')+'</small>')
  }
- if(spec?.name==='碎影'||spec?.name==='碧血丹青'){
-  return spec.stats.filter(([k])=>k!=='冷卻'&&(spec.name==='碎影'||k!==(ratio?'截圖外功金傷害':'整招倍率'))).map(([k,v])=>line(k,(spec.name==='碎影'&&v.includes(' · ')?v.split(' · ')[ratio?0:1]:v).replace(/,(?=\d{3})/g,''))).join('')+'<small>'+e(spec.note||'')+'</small>'
- }
+ if(spec?.name==='碎影')return dreamLine('碎影·逆',33)+dreamLine('碎影·鱗',49.5)+dreamLine('碎影·斬',49.5)+dreamLine('破空強化斬',75.9)+dreamLine('一般三段',132)+dreamLine('破空三段',158.4)+spec.stats.slice(4).map(([k,v])=>line(k,v)).join('')+'<small>破空取代第三段，每三次碎影·斬觸發一次。</small>'
+ if(spec?.name==='碧血丹青')return dreamLine('前五刀・每刀',95.04)+dreamLine('終斬',198)+dreamLine('整招',673.2)+spec.stats.slice(3).map(([k,v])=>line(k,v.replace(/,(?=\d{3})/g,''))).join('')+'<small>'+e(spec.note)+'</small>'
+
  const values=spec?.stats?spec.stats.filter(z=>z[0]!=='冷卻').map(([k,v])=>line(k,v.replace(/,(?=\d{3})/g,''))).join('')+'<small>'+e(spec.note||'')+'</small>':
  [r.stat||shots[n]?.[1],r.effect||shots[n]?.[2],detail].filter(Boolean).flatMap(t=>t.split('。').filter(Boolean)).map(t=>line('',t)).join('')||(x?.fields?.length?x.fields.map(f=>line(label(f),Fval(f,x))).join(''):'<small>尚無可核對的技能數值。</small>')
  if(!ratio&&x?.cat==='群俠'&&skillGrowth.active(d.calc)){
