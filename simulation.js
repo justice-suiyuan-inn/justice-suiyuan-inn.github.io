@@ -89,6 +89,7 @@ const majorName=n=>!!studyOwner(n)||Object.values(majorTraits).includes(n)
 const traitType=x=>x.n==='極意'?'職業固定':(['天問','素心'].includes(x.n)||majorName(x.n))?'大特質':x.g==='江湖'?'江湖特質':x.g==='賽季'||x.g==='歷代賽季'?'賽季特質':x.g==='閒遊'?'閒遊':'流派特質'
 const defenseTraits=new Set([...schoolTraitEntries,...seasonTraitEntries,...jianghuTraitEntries].filter(([,x])=>x.g!=='歷代賽季'&&x.tag?.split(' ').includes('防禦')).map(([,x])=>x.n))
 function traitFits(h,i,n){
+ if(h.job!=='碎夢'&&(n==='孤鴻影'||n==='刀意'))return false
  if(n==='一夢千一'||n==='一夢千一·斬滅'||n==='斬滅'||n==='弈策制變'||n==='弈策制變·關'||i===3&&!defenseTraits.has(n))return false
  if(suPinned(n)||Object.values(majorTraits).includes(n)||studyOwner(n)===h.job||n?.endsWith('專屬大特質')||h.job!=='素問'&&['清輝抱玉','惜花'].includes(n))return false
  if(!n||lockedTrait(i)||i<0||i>=h.load.特質.length||n===majorTraits[h.job]||Object.values(fixedSmall).includes(n))return false
@@ -421,7 +422,7 @@ function migrate(x){
  x.hero.skills=x.hero.skills.map(m=>({...timing,mods:[],...m}))
  return arrangeSkills(x)
 }
-const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({workshop:workshopData(),job:'碎夢',stance:'御',suMode:'天問',suHP:'高於 70%',suFair:'一般模式',jianghu:{...jiangDefaults},dreamRestores:'0',shuoMax:'',shuoWorn:'',suFlower:'53 級',弈策制變:'開啟',yiCeVersion:1,...yiCeDefaults,...Object.fromEntries(Object.keys(schoolGrowthRules).map(n=>['等級'+n,'54 級'])),locked:true,stats:{...naked},load:{...gear(),特質:array(7,()=>item())},points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
+const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({workshop:workshopData(),job:'碎夢',stance:'御',suMode:'天問',suHP:'高於 70%',suFair:'一般模式',jianghu:{...jiangDefaults},dreamRestores:'0',shuoMax:'',shuoWorn:'',suFlower:'53 級',弈策制變:'開啟',yiCeVersion:1,...yiCeDefaults,...Object.fromEntries(Object.keys(schoolGrowthRules).map(n=>['等級'+n,schoolGrowth(n).level+' 級'])),locked:true,stats:{...naked},load:{...gear(),特質:array(7,()=>item())},points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
 const fresh=()=>arrangeSkills({version:3,zhou:readZhou(),counts42:counts42(),starPlans:starPlans(),starMode:'競技',hero:setup(),raid:{...dummy},custom:{...dummy,名稱:'自訂木樁'},target:'團本木樁，淨土',buff:{名稱:'入夢之光·悟',增傷:0,覆蓋率:100},enemy:{job:'鐵衣',splitDef:true,stats:{氣血上限:997143,...def,抵禦:0},load:gear(),額外減傷:0,額外元素抗性:0,額外會心抗性:0},group:'攜帶技能',choice:0,manual:{},duel:move(),gems:[gem('逢虛'),gem('熔甲')],replace:'額外加入',compare:'競技木樁',calc:{...modelDefaults,星海命中:'僅本體',靈犀隕星:0,約定計算:'其他',擒龍段數:'整招或其他段',崩山印:'未生效',防禦常數:50000,抗性常數:20000,克制常數:50000,會心常數:3136,命中常數:20000,技能常數:30000,競技倍率:100,面板校正:skillGrowth.revised}})
 let d,mode='主要屬性'
 const key='tide-character-3'
@@ -557,6 +558,7 @@ function total(who='hero',g=null){
  }
  innerPassive37(s,passiveSlots)
  if(who==='hero')riverApply42(s,passiveSlots)
+ if(who==='hero'&&a.job==='碎夢')applyDreamSchool(a,s)
  if(who==='hero'&&hasStudy(a,'穿雲滅')){
   s.會心*=1.03
   add(s,'技能增強%',2)

@@ -66,6 +66,12 @@ function suTraitSettings(n){
  if(Object.hasOwn(schoolGrowthRules,n))return schoolSettings(n,d.hero)
  const h=d.hero
  const select=(label,key,opts)=>'<label>'+label+' <select data-path="hero.'+key+'">'+opts.map(v=>'<option'+(h[key]===v?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'
+ if(n==='孤鴻影'&&h.job==='碎夢'){
+  const a=total(),gain=shadowBonus(a.身法)
+  const result=h.suFair==='公平模式'?'公平模式不生效，會心與格擋均不加成。':
+   '身法 '+Number(a.身法.toFixed(1))+' · 會心 +'+Number(gain.會心.toFixed(1))+'，內外功格擋各 +'+Number(gain.格擋.toFixed(1))
+  return select('試算模式','suFair',['一般模式','公平模式','比武大會'])+'<p>'+result+'</p>'
+ }
  if(n==='守朔壁立'){
   const b=shuoBonus(h)
   const field=(label,key,auto)=>'<label>'+label+' <input style="width:8em" type="number" min="0" step="1" inputmode="numeric" data-path="hero.'+key+'" value="'+(shuoInput(h[key])??'')+'" placeholder="'+auto+'"></label>'
@@ -102,6 +108,7 @@ function schoolSettings(n,h){
  const describe=r=>rule.stat+' '+values(r).join('、')+(n==='烈焰槍'?'，持續 10 秒':'')
  return '<label>'+n+'等級 <select data-path="hero.'+key+'">'+rows.map(r=>'<option'+(r.level===x.level?' selected':'')+'>'+r.level+' 級</option>').join('')+'</select></label>'+
  '<p><strong>'+describe(x)+'</strong></p>'+(x.level<100?'<p>下一級 · '+describe(rows[x.level])+'</p>':'')+
+ (n==='刀意'?'<p>試算順序（待實測）先計孤鴻影，再依當時會心計算比例加成，最後加上固定值。'+(x.shot?'':'本級固定值為推估。')+'</p>':'')+
  '<details><summary>'+n+'成長表 · 1～100 級</summary><p>'+rule.ratio+(rule.step?' 固定值以 54 級 '+rule.base+' 為基準，每級 +'+rule.step+'，最低 0。':'')+' 100 級為試算範圍。</p>'+
  '<div style="max-height:18rem;overflow:auto"><table style="width:100%;text-align:center"><thead style="position:sticky;top:0;background:#173344;color:white"><tr><th>等級</th>'+(rule.step?'<th>固定'+rule.stat+'</th>':'')+'<th>'+(rule.pct?'比例':'攻速')+'</th><th>'+(rule.step?'固定值來源':'來源')+'</th></tr></thead><tbody>'+
  rows.map(r=>'<tr'+(r.level===x.level?' style="background:#21514e;color:white"':'')+'><td>'+r.level+'</td><td>'+values(r).join('</td><td>')+'</td><td>'+(r.shot?'截圖':rule.step?'推估':'檔案')+'</td></tr>').join('')+'</tbody></table></div></details>'

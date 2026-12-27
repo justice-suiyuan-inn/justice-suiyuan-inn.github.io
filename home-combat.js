@@ -391,7 +391,21 @@ const combat=(()=>{
    inc('會心',(a.會心||0)/1.03*.03)
   }
   const delta=k=>(fixed[k]||0)+(a[k]||0)*(pct[k]||0)/100
-  for(const k of Object.keys(observed))if(k!==unused(d.hero.job)&&delta(k))for(const [key,v] of gains(k,delta(k)))inc(key,v)
+  for(const k of Object.keys(observed)){
+   if(k===unused(d.hero.job)||!delta(k))continue
+   const gain=Object.fromEntries(gains(k,delta(k)))
+   // 面板已含碎夢常駐特質，僅補入戰新增身法帶來的會心與格擋。
+   if(k==='身法'&&d.hero.job==='碎夢'){
+    const {shadow,blade}=dreamSchool(d.hero)
+    if(shadow){
+     const extra=shadowBonus(delta(k))
+     gain.會心+=extra.會心
+     gain.格擋+=extra.格擋
+    }
+    if(blade)gain.會心*=1+blade.pct/100
+   }
+   for(const [key,v] of Object.entries(gain))inc(key,v)
+  }
   for(const k of new Set([...Object.keys(fixed),...Object.keys(pct)]))b[k]=(a[k]||0)+delta(k)
   // 面板已包含素心濟塵，入戰只補上首領克制或命中變動的差額。
   if(jiangEffects(d.hero).get('素心濟塵')?.suxin){
