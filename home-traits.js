@@ -80,8 +80,9 @@ function schoolSettings(n,h){
 
 function seasonBranch(){
  const h=d.hero,o=seasonOverflow(total(),target(),d.calc,h)
- const fields=['命中轉攻擊','會心轉攻擊','命中轉元素','會心轉元素']
+ const fields=Object.keys(yiCeDefaults)
+ const rate=k=>h[k]===yiCeDefaults[k]?+h[k].toFixed(6):h[k]
  return '<section style="padding:9px 4px;border-top:1px solid #79c6ba38;margin-top:8px"><div style="display:flex;gap:8px;align-items:center"><img width="34" height="34" style="border-radius:50%" alt="" src="data:image/webp;base64,'+suTraitArt.弈策制變+'"><strong>弈策制變</strong><small>副本 · 不占格</small><select style="margin-left:auto;width:auto" aria-label="弈策制變分支" data-path="hero.弈策制變"><option'+(o?' selected':'')+'>開啟</option><option'+(!o?' selected':'')+'>關閉</option></select></div>'+
- '<details><summary>'+(o?'首領轉換試算 · 換算比例待確認':'已關閉命中與會心轉換')+'</summary><p>攻擊首領時，溢出命中與會心率超過 65% 的部分可轉為攻擊或元素攻擊。只影響此擊傷害，不改角色面板。</p>'+
- (o?'<p>目前木樁 · 溢出命中 '+o.hit.toFixed(1)+' 點，超過門檻的會心約 '+o.crit.toFixed(1)+' 點。</p><p>戰力換算比例待確認。下列為每點換算值，預設 0，未填不加算。試算以均攻和該招元素攻擊較高者決定轉換方向。</p><div class="grid">'+fields.map(k=>'<label>'+k+'<input type="number" min="0" step="any" data-path="hero.'+k+'" value="'+(+h[k]||0)+'"></label>').join('')+'</div>':'')+'</details></section>'
+ '<details><summary>'+(o?'首領轉換試算 · 比例暫估':'已關閉命中與會心轉換')+'</summary><p>攻擊首領時，溢出命中與會心率超過 65% 的部分可轉為攻擊或元素攻擊。只影響此擊傷害，不改角色面板。</p>'+
+ (o?'<p>目前木樁 · 溢出命中 '+o.hit.toFixed(1)+' 點，超過門檻的會心約 '+o.crit.toFixed(1)+' 點。</p><p>每點換算值先按等戰力推估，尚未實測。每招只轉入均攻或該招元素攻擊較高的一項，同值時轉入攻擊。輸入 0 可停用該項。</p><div class="grid">'+fields.map(k=>'<label>'+k.replace('轉元素','轉元素攻擊')+'<input type="number" min="0" step="any" data-path="hero.'+k+'" value="'+rate(k)+'"></label>').join('')+'</div>':'')+'</details></section>'
 }
