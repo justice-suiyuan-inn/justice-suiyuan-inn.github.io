@@ -380,6 +380,7 @@ function skillNotes(){
 const fitScopes=['舊版荊軻現匕與連擊','擴大至碎夢已知倍率（推估）','關閉校正',skillGrowth.revised,skillGrowth.original]
 function migrate(x){
  loadYiCe(x.hero)
+ x.hero.jianghu=readJiang(x.hero.jianghu)
  x.hero.suHP??='高於 70%'
  x.hero.suFair??='一般模式'
  for(const k of ['shuoMax','shuoWorn'])x.hero[k]=String(shuoInput(x.hero[k])??'')
@@ -409,7 +410,7 @@ function migrate(x){
  x.hero.skills=x.hero.skills.map(m=>({...timing,mods:[],...m}))
  return arrangeSkills(x)
 }
-const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({workshop:workshopData(),job:'碎夢',stance:'御',suMode:'天問',suHP:'高於 70%',suFair:'一般模式',shuoMax:'',shuoWorn:'',suFlower:'53 級',弈策制變:'開啟',yiCeVersion:1,...yiCeDefaults,...Object.fromEntries(Object.keys(schoolGrowthRules).map(n=>['等級'+n,'54 級'])),locked:true,stats:{...naked},load:{...gear(),特質:array(7,()=>item())},points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
+const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({workshop:workshopData(),job:'碎夢',stance:'御',suMode:'天問',suHP:'高於 70%',suFair:'一般模式',jianghu:{...jiangDefaults},shuoMax:'',shuoWorn:'',suFlower:'53 級',弈策制變:'開啟',yiCeVersion:1,...yiCeDefaults,...Object.fromEntries(Object.keys(schoolGrowthRules).map(n=>['等級'+n,'54 級'])),locked:true,stats:{...naked},load:{...gear(),特質:array(7,()=>item())},points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
 const fresh=()=>arrangeSkills({version:3,zhou:readZhou(),counts42:counts42(),starPlans:starPlans(),starMode:'競技',hero:setup(),raid:{...dummy},custom:{...dummy,名稱:'自訂木樁'},target:'團本木樁，淨土',buff:{名稱:'入夢之光·悟',增傷:0,覆蓋率:100},enemy:{job:'鐵衣',splitDef:true,stats:{氣血上限:997143,...def,抵禦:0},load:gear(),額外減傷:0,額外元素抗性:0,額外會心抗性:0},group:'攜帶技能',choice:0,manual:{},duel:move(),gems:[gem('逢虛'),gem('熔甲')],replace:'額外加入',compare:'競技木樁',calc:{...modelDefaults,星海命中:'僅本體',靈犀隕星:0,約定計算:'其他',擒龍段數:'整招或其他段',崩山印:'未生效',防禦常數:50000,抗性常數:20000,克制常數:50000,會心常數:3136,命中常數:20000,技能常數:30000,競技倍率:100,面板校正:skillGrowth.revised}})
 let d,mode='主要屬性'
 const key='tide-character-3'
@@ -556,7 +557,7 @@ function total(who='hero',g=null){
  if(su&&a.suMode==='天問')add(s,'流派技能傷害%',6)
  if(jade){add(s,'氣盾',s.氣海*2.5);add(s,'破防',-origin.氣海*2)}
  if(who==='hero'&&a.load.特質.some((v,i)=>equipped(v)&&v.name==='鋒鏑奪魄'&&traitFits(a,i,v.name)))add(s,'首領克制',1200)
- if(who==='hero')applySchoolTraits(a,s)
+ if(who==='hero'){applySchoolTraits(a,s);applyJiangTraits(a,s)}
  if(wears('惜花')){
   const flower=flowerGrowth(a.suFlower)
   for(const k of ['氣盾','內功氣盾','外功氣盾'])if(s[k])s[k]*=1+flower.pct/100
@@ -817,6 +818,10 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  }
  if(d.hero.job==='碎夢'&&m.name==='鎖魂')m={...m,name:'無盡·絕'}
  let f=(x,k)=>+x[k]||0,K=k=>Math.max(1,z[k]),shield=(v,k)=>K(k)/(K(k)+Math.max(0,v))
+ if(!pve&&f(t,'降低對手攻擊%')){
+  const ratio=1-f(t,'降低對手攻擊%')/100
+  a={...a,最小攻擊:a.最小攻擊*ratio,最大攻擊:a.最大攻擊*ratio}
+ }
  const mountain=a.鐵衣天賦?.includes('開山拳·戰天下')
  if(mountain&&z.崩山印==='生效中')t={...t,防禦:Math.max(0,t.防禦-1000)}
  const blood=d.hero.job==='碎夢'&&m.name==='碧血丹青'
@@ -844,7 +849,7 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  }
  elem*=1+f(a,'元素傷害%')/100
  const cyclePct=pve?f(a,'首領克制%'):0
- let up=Math.max(0,1+(cyclePct+a['增傷%']+a['技能增強%']+(pve?a['怪物克制%']:a['流派克制%']))/100)
+ let up=Math.max(0,1+(cyclePct+a['增傷%']+a['技能增強%']+(pve?a['怪物克制%']:a['流派克制%']+f(a,'對玩家增傷%')))/100)
  let down=cap(1-(f(t,'傷害減免%')+f(t,'技能減免%')+f(t,'技能傷害減免%')+(pve?0:f(t,'流派抵禦%')))/100)
  const rule=card?.targetRule&&window.showSuiyuanAtlas.targetRule(m)
  // 同一技能的「忽視」與「無視」先視為同一效果，只折減一次。

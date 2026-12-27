@@ -59,6 +59,8 @@ function suTraitSettings(n){
    '<p data-shuo-result aria-live="polite">'+shuoSummary(h)+'</p>'+
    '<small>留空時，版本最高總和暫依各部位收錄的最高階估算，身上總和隨裝備更新，空格計 0。手填後清空即可恢復自動計算。</small>'
  }
+ const jiang=jiangSettings(n,h)
+ if(jiang)return jiang
  if(h.job!=='素問')return ''
  if(n==='聖心天沐')return select('氣血','suHP',['高於 70%','70% 以下'])+'<p>覺醒 · '+(orbitData().lv<1?'尚未點亮武韻中01':suAwake()?'已生效，兩項各 +1500':'氣血未高於 70%')+'</p>'
  if(n==='惜花'){
@@ -112,4 +114,42 @@ document.addEventListener('input',e=>{
  if(!['hero.shuoMax','hero.shuoWorn'].includes(e.target.dataset?.path))return
  const out=document.querySelector('[data-shuo-result]')
  if(out)out.textContent=shuoSummary(d.hero)
+})
+
+function jiangSettings(n,h){
+ const r=jiangEffects(h).get(traitKey(n))
+ if(!r)return ''
+ const j=readJiang(h.jianghu),heal=h.job==='素問'&&h.suMode==='素心'
+ const toggle=(k,text)=>'<label><span>'+text+'</span><input type="checkbox" role="switch" data-jiang="'+k+'"'+(j[k]?' checked':'')+'></label>'
+ const disciple=k=>toggle(k,'是否為'+k+'弟子'),adv=k=>toggle(k,'進階效果 · '+k)
+ let rows='',tip=''
+ switch(traitKey(n)){
+  case '絕聖棄智':
+   rows=disciple('無念門')+adv('淡然')
+   tip='預設對手為男性玩家。受擊試算採降攻已觸發的 12 秒，不計入冷卻空窗。'
+   break
+  case '絕凡棄塵':
+   tip='預設對手為女性玩家。台服數值待核對，暫用舊版陸服的 5%。'
+   break
+  case '縛虎屠龍':
+   rows=field('hero.jianghu.戰力差','戰力差',jiangGaps)+disciple('丐幫')+adv('降龍')
+   tip=(heal?'預設治療低戰力目標。':'預設攻擊高戰力玩家。')+'依差距線性估算，15% 以上請選 15%。降龍暫按門檻從 15% 降至 12% 計算。'
+   break
+  case '躍龍門·善':case '躍龍門·惡':
+   rows=disciple('龍門客棧')+adv('飛甲')
+   tip='預設目標'+(n.endsWith('善')?'已':'未')+'被通緝。飛甲可少扣 1 個百分點的雙防。'
+   break
+  case '一線牽':
+   rows=disciple('相思門')+adv('共赴')
+   tip='預設與好友度大於 3000 的好友組隊。攻擊提升 6%，弟子再加 1%，共赴另加 30 點。'
+ }
+ return '<style>.jh147{margin:10px 0;padding:10px 12px;border:1px solid #668c9566;border-radius:10px;background:#112c384d}.jh147 label{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;min-height:42px;margin:0;color:inherit;cursor:pointer}.jh147 select{width:auto}.jh147 input[role=switch]{appearance:none;position:relative;flex:none;width:42px;height:24px;margin:0;border-radius:14px;border:1px solid #82969d;background:#31424e;cursor:pointer}.jh147 input:checked{background:#16766c;border-color:#75dec7}.jh147 input:before{content:"";position:absolute;top:3px;left:3px;background:#e9f3f6;width:16px;height:16px;border-radius:50%}.jh147 input:checked:before{left:21px}.jh147 input:focus-visible{outline:2px solid #ffd885;outline-offset:3px}.jh147 p{border-top:1px solid #668c9566;padding-top:9px;margin:5px 0;color:#f5d79a}</style>'+
+ '<div class="jh147" role="group" aria-label="江湖特質條件">'+rows+'<p role="status">'+esc(r.note)+'</p>'+(r.conflict?'':'<small>'+tip+'</small>')+'</div>'
+}
+document.addEventListener('change',e=>{
+ const key=e.target.dataset?.jiang
+ if(!Object.hasOwn(jiangDefaults,key)||typeof jiangDefaults[key]!=='boolean')return
+ d.hero.jianghu[key]=e.target.checked
+ render();save()
+ document.querySelector('[data-jiang="'+key+'"]')?.focus({preventScroll:true})
 })
