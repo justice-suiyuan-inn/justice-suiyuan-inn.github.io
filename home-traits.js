@@ -43,6 +43,7 @@ function handleTraitAction(act,i){
 }
 
 function suTraitSettings(n){
+ if(Object.hasOwn(schoolGrowthRules,n))return schoolSettings(n,d.hero)
  const h=d.hero
  if(h.job!=='素問')return ''
  const select=(label,key,opts)=>'<label>'+label+' <select data-path="hero.'+key+'">'+opts.map(v=>'<option'+(h[key]===v?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'
@@ -62,4 +63,16 @@ function suTraitSettings(n){
  if(n==='清輝抱玉')return select('試算模式','suFair',['一般模式','公平模式'])
  if(n==='素心')return '<p>攜帶治療技能 '+suHealingCount(h)+' 招，治療提升 '+[0,5,10,15,20,30][suHealingCount(h)]+'%</p>'
  return ''
+}
+
+function schoolSettings(n,h){
+ const rule=schoolGrowthRules[n],key='等級'+n,x=schoolGrowth(n,h[key])
+ const rows=Array.from({length:100},(_,i)=>schoolGrowth(n,i+1))
+ const values=r=>[...(rule.step?['+'+r.flat]:[]),rule.pct?'+'+r.pct.toFixed(1)+'%':'攻速 +5%']
+ const describe=r=>rule.stat+' '+values(r).join('、')+(n==='烈焰槍'?'，持續 10 秒':'')
+ return '<label>'+n+'等級 <select data-path="hero.'+key+'">'+rows.map(r=>'<option'+(r.level===x.level?' selected':'')+'>'+r.level+' 級</option>').join('')+'</select></label>'+
+ '<p><strong>'+describe(x)+'</strong></p>'+(x.level<100?'<p>下一級 · '+describe(rows[x.level])+'</p>':'')+
+ '<details><summary>'+n+'成長表 · 1～100 級</summary><p>'+rule.ratio+(rule.step?' 固定值以 54 級 '+rule.base+' 為基準，每級 +'+rule.step+'，最低 0。':'')+' 100 級為試算範圍。</p>'+
+ '<div style="max-height:18rem;overflow:auto"><table style="width:100%;text-align:center"><thead style="position:sticky;top:0;background:#173344;color:white"><tr><th>等級</th>'+(rule.step?'<th>固定'+rule.stat+'</th>':'')+'<th>'+(rule.pct?'比例':'攻速')+'</th><th>'+(rule.step?'固定值來源':'來源')+'</th></tr></thead><tbody>'+
+ rows.map(r=>'<tr'+(r.level===x.level?' style="background:#21514e;color:white"':'')+'><td>'+r.level+'</td><td>'+values(r).join('</td><td>')+'</td><td>'+(r.shot?'截圖':rule.step?'推估':'檔案')+'</td></tr>').join('')+'</tbody></table></div></details>'
 }
