@@ -880,3 +880,24 @@ body:has(#combatDialog[open]){overflow:hidden}
  #wuyun .starSheet button:not(.talCard),#wuyun #orbitPicker{min-height:42px}
  #wuyun .starSheet .nodeStat{padding:6px 3px}
 }
+
+/* 武韻盤底圖 1256 × 707。以原按鈕為基準定位內圈，保留完整觸控區。 */
+.sky [data-act="star:上08"]{--rim-x:37.3913%;--rim-y:45.1389%;--rim-w:59.1304%;--rim-h:55.5556%}
+.sky [data-act="star:上09"]{--rim-x:49.5652%;--rim-y:43.0556%;--rim-w:59.1304%;--rim-h:55.5556%}
+.sky [data-act="star:上10"]{--rim-x:49.5652%;--rim-y:46.5278%;--rim-w:59.1304%;--rim-h:56.9444%}
+.sky [data-act="star:左10"]{--rim-x:50.9677%;--rim-y:50.0000%;--rim-w:58.7097%;--rim-h:50.4274%}
+.sky [data-act="star:右10"]{--rim-x:49.6774%;--rim-y:50.0000%;--rim-w:58.7097%;--rim-h:50.4274%}
+.sky [data-act="star:下08"]{--rim-x:50.7407%;--rim-y:48.4375%;--rim-w:57.0370%;--rim-h:57.2917%}
+.sky [data-act="star:下09"]{--rim-x:49.6296%;--rim-y:55.7292%;--rim-w:57.7778%;--rim-h:57.2917%}
+.sky [data-act="star:下10"]{--rim-x:44.8148%;--rim-y:47.9167%;--rim-w:57.0370%;--rim-h:57.2917%}
+
+#wuyun .sky .star:is([data-act="star:上10"],[data-act="star:下10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:上08"],[data-act="star:上09"],[data-act="star:下08"],[data-act="star:下09"]){
+ outline:none;box-shadow:none;background:none}
+ #wuyun .sky .star:is([data-act="star:上10"],[data-act="star:下10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:上08"],[data-act="star:上09"],[data-act="star:下08"],[data-act="star:下09"]) > i,#wuyun .sky .star:is([data-act="star:上10"],[data-act="star:下10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:上08"],[data-act="star:上09"],[data-act="star:下08"],[data-act="star:下09"])::after{
+  position:absolute;inset:var(--rim-y) auto auto var(--rim-x);width:var(--rim-w);height:var(--rim-h);
+  box-sizing:border-box;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  aspect-ratio:auto;mask-image:none;outline:none;box-shadow:none;background-size:100% 100%;filter:none
+ }
+ #wuyun .sky .star:is([data-act="star:上10"],[data-act="star:下10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:上08"],[data-act="star:上09"],[data-act="star:下08"],[data-act="star:下09"])::after{content:""}
+ #wuyun .sky .star:is([data-act="star:上10"],[data-act="star:下10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:上08"],[data-act="star:上09"],[data-act="star:下08"],[data-act="star:下09"]).mark::after{border:1px solid #ffdd87;box-shadow:0 0 .9em #ffc659ad}
+ #wuyun .sky .star:is([data-act="star:上10"],[data-act="star:下10"],[data-act="star:左10"],[data-act="star:右10"],[data-act="star:上08"],[data-act="star:上09"],[data-act="star:下08"],[data-act="star:下09"]):is(:hover,:focus-visible,[aria-pressed=true])::after{border:2px solid #fff5ba;box-shadow:0 0 .7em #ffdf76}
