@@ -867,6 +867,7 @@ function hit(a,t,pve,m=move(),z=d.calc,single=true){
  if(blood)normal*=(1+.05*d.hero.blades)*(pve?1.5:1)
  if(d.hero.job==='碎夢'&&m.name==='無盡·絕')normal*=1.16
  if(m.name==='花繁凌波'||m.name==='長歌獻君'||m.name==='流風輕雲'||m.name==='狂發一怒'||d.hero.job==='碎夢'&&['夢隱','無盡·閃'].includes(m.name))normal=0
+ if(m.name==='心鋒'&&m.extraHeart&&m.rate===338&&m.elem===338&&!m.flat&&!card?.parts.some(r=>r.extraHeart))normal=0
  normal*=(1+neck/100)*(1+woodBonus(a,m)/100)*north
  // 每次只試算選定的傷害欄位。命中次數按同一目標計算。
  const bonus=card?.monsterBonus

@@ -144,6 +144,20 @@ for(const [name,c] of Object.entries(baiCards)){
  skillRecords[name]={bai:true,ids:[],shot:c.shot,sample:c.fixedNote||c.review||(c.sampleBases?'係數表 '+c.formulaId+'。54、55 級依截圖校準，其他等級線性推估。':c.observedOnly?'倍率符合係數表 '+c.rateSource+'。'+(c.growthNote||'截圖增量與 81.6 × 攻擊係數不符，僅記錄 54、55 級。'):c.onlyLevel?'僅記錄 '+c.onlyLevel+' 級，未推算其他等級。':c.parts.length?'係數表 '+c.formulaId+' · '+c.parts.map(r=>r.element+' '+r.p+'%').join('、')+'。同角色推算面板代入修正版，54、55 級各段皆吻合。':c.hasSamples?'僅記錄 54、55 級的變化，未套用傷害公式。':'54 → 55 級各欄顯示值未變。'),stat:c.source+' · 冷卻 '+c.cd+' 秒 · '+[...hits,...effects,c.range].filter(Boolean).join('、')}
  skillSources[name]=[c.petLevel?'台服育寵技能':'台服百家技能','']
 }
+// 依目前裝配產生技能卡，不修改圖鑑共用的原始資料。
+function jiangBai(name){
+ const c=baiCards[name]
+ if(!c||!['心鋒','一笑人間掌','攬雀尾'].includes(name)||!d?.hero||!jiangEffects(d.hero).has('奇想天開'))return c
+ const intro=text=>[...c.intro,['奇想天開',text]]
+ if(name==='一笑人間掌')return {...c,cd:c.cd-4,intro:intro('冷卻時間減少 4 秒。'),
+  rows:[...c.rows,['奇想天開 · 冷卻','20 秒 → 16 秒']],calcHint:'奇想天開已生效。自動間隔設為原冷卻 20 秒時按 16 秒計算，其他設定維持原值。'}
+ if(name==='攬雀尾')return {...c,intro:intro('也能對遠距離空中目標觸發反擊。'),
+  rows:[...c.rows,['奇想天開 · 遠距離空中目標','可觸發反擊']]}
+ const part={p:338,q:338,element:'金',order:0,desc:'奇想天開 · 心鋒新增攻擊 · 338% 內功金傷害',extraHeart:true}
+ return {...c,intro:intro('新增一段 338% 內功金傷害。可獨立選算，未疊加至每次揮砍。'),
+  calcHint:'奇想天開的新增攻擊請獨立選算。',damage:[...c.damage,['奇想天開 · 新增攻擊','金',118281,118557,338,338]],
+  damageSlots:[...c.damageSlots,c.rows.length+c.damage.length],rates:[...c.rates,part],parts:[...c.parts,part]}
+}
 function baiFigures(name,c,lv,ratio,line){
  const start=c.petLevel??c.onlyLevel??54
  const index=lv-start
@@ -160,7 +174,7 @@ function baiFigures(name,c,lv,ratio,line){
   let value=(c.rates[i]?.p??r)+'%傷害倍率'
   if(!ratio){
    const x=stats&&part&&skillGrowth.estimate(stats,{name,rate:part.p,elem:part.q,element},d.calc,lv)
-   value=x?x.panel+side+element+'傷害':known?(index?b:a)+'外功'+element+'傷害':'待確認'
+   value=x?x.panel+(part?.extraHeart?'內功':side)+element+'傷害':known?(index?b:a)+(part?.extraHeart?'內功':'外功')+element+'傷害':'待確認'
   }
   const at=(ratio?c.ratioSlots?.[i]:undefined)??c.damageSlots?.[i]??((c.damageAt||0)+i)
   rows.splice(at,0,line(label,value))
@@ -259,7 +273,7 @@ function optionsFor(x){
  if(native?.parts)return native.parts.map(([label,p],order)=>({p,q:p,desc:label+' · 內功風傷害 '+p+'%',element:native.element,order}))
  if(native)return native.rate?[{p:native.rate,q:native.rate,desc:native.id+' · 2 階 · 內功'+(native.element||'水')+'傷害 '+native.rate+'%',element:native.element||'水',order:0}]:[]
  if(borrowed(x.n))return []
- if(baiCards[x.n])return baiCards[x.n].rates
+ if(baiCards[x.n])return jiangBai(x.n).rates
  if(companionCards[x.n]?.parts.length)return companionCards[x.n].parts
  const tier=tier67(x),out=[]
  for(const item of byName.get(x.n)||[]){
@@ -295,12 +309,13 @@ show.picker=(m,p)=>{
  const prompt=x.src==='語音'?'語音名稱待核。':''
  const hint=foreign?'沿用'+e(d.hero.job)+'面板模擬'+e(x.cat)+'招式。':''
  const missing=!m.rate&&!m.elem&&!m.flat&&!dreamForm(m.name)?(rows.length?'尚未帶入倍率，請選擇下方資料庫欄位或手填。':'未確認傷害公式，新配置預設為 0，可手填。'):''
- const info=baiCards[m.name]
+ const info=jiangBai(m.name)
+ const inactive=m.name==='心鋒'&&m.extraHeart&&m.rate===338&&m.elem===338&&!m.flat&&!info.parts.some(r=>r.extraHeart)
  const rules=info?.falloff?'「每次段數」填同一目標命中次數，依序按 100%、50%、第 3 次起各 10% 計算。'+(info.guaranteedCrit?'金幣爆炸命中必會心。':info.monsterBonus?'只有毒鴆爆炸對副本怪物增傷 50%。':m.name==='乾坤一擲·羽'?'拋擲和召回分開選算。':'拋擲和回收分開選算，未另計減防。'):''
  const rule=info?.targetRule&&show.targetRule(m)
  const condition=rule&&!rule.fixedIgnore&&(!rule.pveOnly||p!=='duel')
   ?'<div style="margin-top:10px">'+field(p+'.baiTarget',rule.label,Object.keys(rule.factors).filter(k=>p==='duel'||k!==rule.playerOnly))+'</div>':''
- const brief=(native?.calcHint||'')+(info?.calcHint||'')+rules+(info?.observedOnly?'本招只帶入倍率，不加等級成長。截圖總傷害不直接套用。':'')+prompt+(rows.length?'':hint)+missing
+ const brief=(inactive?'奇想天開已卸下，心鋒新增攻擊不生效，請改選其他攻擊。':'')+(native?.calcHint||'')+(info?.calcHint||'')+rules+(info?.observedOnly?'本招只帶入倍率，不加等級成長。截圖總傷害不直接套用。':'')+prompt+(rows.length?'':hint)+missing
  if(!rows.length)return brief?'<small>'+brief+'</small>':''
  if(m.mode==='圖 5 參照'||isRuin(x.n)||isSoul(x.n)||charged(x.n))return ''
  return (foreign?'<small>'+hint+'</small>':'')+'<details '+(!m.rate&&!m.elem?'open ':'')+'class="dbPanel" id="db'+p.replaceAll('.','')+'"><summary>資料庫倍率 · '+rows.length+' 筆可選</summary><small>'+brief+(native?.calcHint?'':'每次只帶入一個說明欄的攻擊及元素倍率，保留固定傷害和段數。查表值未補齊，效果、治療與分段欄不代表整招傷害。')+'</small><label>倍率欄位<select aria-label="資料庫倍率">'+rows.map((o,i)=>choice(i,o.desc,(native?.parts||!!rule||info?.petLevel||info?.sampleBases||info?.heldRate||info?.playerRate||info?.formulaId==='960420'||info?.observedOnly)&&m.rate===o.p&&m.elem===o.q&&(m.name!=='千刃一念'||o.p!==198||i===(m.skySword?4:1))&&(m.name!=='寵追萌打·絕'||o.p!==179.52||o.element===(m.petWind?'風':'火'))&&(m.name!=='大風起'||i===(m.windParticipant?1:0))&&(m.name!=='攬芳相攜'||o.p!==802.032||i===(m.jadeShadow?2:1))&&(m.name!=='移步生塵'||o.p!==59.4||i===(m.floatTick?2:0)))).join('')+'</select></label><button type="button" data-dbapply="'+p+'">帶入所選倍率</button></details>'+condition
@@ -339,7 +354,7 @@ function card38(n,i=-1,x=lookup(d.hero.job,n),preview='',num=false){
  const percent=percent39.has(n)
  const atlas=i===-1,job=x?.cat||d.hero.job,native=i!==-1&&borrowed(n)?null:skillPacks[job]?.nativeCards?.[n],spec=specialOf(job,n),shadow=n==='荊軻·影絕',r=skillRecords[n]||{},lv=native&&job!==d.hero.job?(unified63()??native.refLevel):spec?.noLevel?null:spec?.page?.growth&&job!==d.hero.job?(unified63()??spec.level):skillLevel(n)
  const icon=(a,y)=>sojPics.skill(y)||art93('技能',a,job)||'<span>'+e(a.split('·').at(-1)[0])+'</span>'
- const isStudy=!native&&borrowed(n),shared=study54[n],nativePage=native||spec?.page||baiCards[n]||companionCards[n]||(nativeGate(n)?gate57:ult53[n]||(job==='碎夢'||ultimateOwners.has(n))&&pages43[n])
+ const isStudy=!native&&borrowed(n),shared=study54[n],nativePage=native||spec?.page||jiangBai(n)||companionCards[n]||(nativeGate(n)?gate57:ult53[n]||(job==='碎夢'||ultimateOwners.has(n))&&pages43[n])
  const family=isStudy||spec?.noLevel?[]:(baiVersions(n)||families38.find(f=>f.includes(n))||[]).map(a=>lookup(job,a)).filter(y=>y?.cat&&y.cat===job&&y.n!=='鐵壁·擎岳')
  const page43=isStudy?{...(shared||{}),study:true,grade:'初傳',refLevel:shared?54:lv,shape:shared?.shape||'circle46',motto:shared?.motto||nativePage?.motto||'',tags:shared?.tags||nativePage?.tags||'',ranks:[],intro:shared?.intro||nativePage?.intro||[x?.profile?.[1]||x?.a||'介紹待補。'],source:shared?.sample||(shared?'潛學初傳・54級，與本家數值分開。':'潛學數值待補。')}:nativePage
  const cd=page43?page43.cd:n==='入夢之光'?'14.55':shadow?'7.76':({'無盡·絕':'0','無盡·閃':'0.2'}[n]||r.stat?.match(/冷卻\s*([\d.]+)\s*秒/)?.[1]||shots[n]?.[1].match(/^([\d.]+) 秒冷卻/)?.[1])
@@ -568,7 +583,7 @@ show.default67=n=>{
  return {rate:rows[0].p,elem:rows[0].q}
 }
 show.has=(job,name)=>name!=='普通攻擊'&&!!lookup(job,name)
-show.baiRecord=n=>baiCards[n]
+show.baiRecord=jiangBai
 // 試算只對已核對的特定分段套用條件，切回其他倍率時忽略已儲存的狀態。
 show.targetRule=m=>{
  const c=baiCards[m.name],rule=c?.targetRule
@@ -643,9 +658,10 @@ show.applyRow=b=>{
  if(m.name==='大風起')m.windParticipant=row.element==='土'
  if(m.name==='攬芳相攜')m.jadeShadow=row.desc.includes('玉女')
  if(m.name==='移步生塵')m.floatTick=row.desc.startsWith('浮空')
+ if(m.name==='心鋒')m.extraHeart=!!row.extraHeart
  Object.assign(m,{rate:row.p,elem:row.q,mode:'手填倍率'})
  if(p==='duel')d.manual[manualKey(m.name)]={...m}
- else if(d.group==='攜帶技能'&&selected()===m&&!d.manual[manualKey(m.name)])Object.assign(d.duel,{rate:m.rate,elem:m.elem,...(['翩飛','翩飛·舞絛','星落花海','星海·天隕','花間','靈犀','飄絮','江月·遺光','江月見重山','落花·引風遊','落花舞風輕'].includes(m.name)?{hits:1}:{}),...(m.name==='千刃一念'?{skySword:m.skySword}:{}),...(m.name==='寵追萌打·絕'?{petWind:m.petWind}:{}),...(m.name==='大風起'?{windParticipant:m.windParticipant}:{})})
+ else if(d.group==='攜帶技能'&&selected()===m&&!d.manual[manualKey(m.name)])Object.assign(d.duel,{rate:m.rate,elem:m.elem,...(m.name==='心鋒'?{extraHeart:m.extraHeart}:{}),...(['翩飛','翩飛·舞絛','星落花海','星海·天隕','花間','靈犀','飄絮','江月·遺光','江月見重山','落花·引風遊','落花舞風輕'].includes(m.name)?{hits:1}:{}),...(m.name==='千刃一念'?{skySword:m.skySword}:{}),...(m.name==='寵追萌打·絕'?{petWind:m.petWind}:{}),...(m.name==='大風起'?{windParticipant:m.windParticipant}:{})})
  render();save()
  if(p.startsWith('hero.procs.')){
   const settings=$('specialOptions'+specialIndex)

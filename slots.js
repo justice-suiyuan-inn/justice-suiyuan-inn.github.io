@@ -120,7 +120,8 @@ function ring(n,x){return '<div class="ring" style="--p:'+(100*x)+'%"><div>'+pct
 const duration=240
 const lifeAt=s=>100*(duration-Math.max(0,Math.min(duration,s)))/duration
 function casts(m,a=total()){
- const interval=m.interval*(1-(schoolMove(m)?a['流派技能冷卻縮減%']||0:0)/100)
+ const seconds=m.name==='一笑人間掌'&&m.interval===20?window.showSuiyuanAtlas.baiRecord(m.name).cd:m.interval
+ const interval=seconds*(1-(schoolMove(m)?a['流派技能冷卻縮減%']||0:0)/100)
  const auto=m.interval>0,first=auto?Math.max(0,m.first):0
  const before=t=>auto?Math.max(0,Math.ceil((t-first)/Math.max(.001,interval)-1e-9)):Math.ceil(t*Math.max(0,Math.trunc(m.count))/duration)
  const count=before(duration)

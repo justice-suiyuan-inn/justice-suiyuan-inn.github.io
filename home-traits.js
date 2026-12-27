@@ -134,6 +134,19 @@ function jiangSettings(n,h){
    rows=disciple('無念門')
    tip='預設對手為女性玩家。受擊試算採降攻已觸發的 12 秒，不計入冷卻空窗。'
    break
+  case '重生之喵':
+   rows=disciple('宅宅門')+field('hero.jianghu.敵方人數','周圍敵方玩家',nearbyJiang)+field('hero.jianghu.附近宅喵','周圍宅宅喵',nearbyCats)
+   tip='流派克制與抵禦暫按常駐計算。宅宅喵僅攻擊敵對玩家，原始傷害為範例值，未計入角色或木樁傷害。'
+   example=trial(sampleField('宅喵傷害','宅宅喵原始單次傷害'))
+   break
+  case '奇想天開':
+   rows=disciple('宅宅門')
+   tip='已連動百家技能。心鋒新增攻擊可獨立選算，傷害依面板推估。一笑人間掌冷卻由 20 秒縮至 16 秒。'
+   break
+  case '聲聲慢':
+   rows=disciple('蓮花樓')+toggle('聲慢無拘','進階效果 · 無拘')
+   tip='冰凍和定身只縮短持續時間，不會被驅散。'+(r.speed?'移速加成可在入戰屬性查看。':'')
+   break
   case '孤身破陣':
    rows=field('hero.jianghu.敵方人數','周圍敵方玩家',nearbyJiang)+toggle('破陣無拘','進階效果 · 無拘')
    tip='每人多 0.5%，6 人達到上限。已計入詳細屬性及對玩家的承傷試算。'

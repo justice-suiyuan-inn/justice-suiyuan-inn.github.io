@@ -303,6 +303,11 @@ const combat=(()=>{
      }
      case '穿雲滅':effect('命中優勢','攻擊時命中高於敵人格擋，冷卻 5 秒。常駐加成已計入面板',5,{'×會心':3,'技能增強%':2});break
      case '麟佑':effect('護盾生效','施放技能後且護盾仍存在，冷卻 10 秒',10,h.job==='鐵衣'&&h.stance==='御'?{'內外功減傷%':8}:{'增傷%':5,'治療效果%':5});break
+     case '聲聲慢':{
+      const speed=jiangEffects(h).get(n)?.speed
+      if(speed)effect('驅散成功','驅散自身的減速或封脈，觸發間隔 3 秒',2,{'×移動速度':speed})
+      break
+     }
      case '金鼓博徒':{
       const x=jiangEffects(h).get(n)
       if(x)effect('戰鬥判定','每 8 秒判定，成功率 20%。效果期間 '+x.chance+'%'+(x.chance>20?'（估）':'')+'。預設達蓋世絕倫並擊敗玩家',25.1,
