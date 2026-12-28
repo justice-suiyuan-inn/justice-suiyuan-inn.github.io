@@ -36,18 +36,21 @@ const skillGrowth=(()=>{
   if(native?.levelFrom||native?.curve===skillPacks.素問.skyCurve)z={...z,面板校正:revised}
   if(bai&&(!curve||bai.heldRate===m.rate||!bai.parts.some(r=>r.p===m.rate&&r.q===(m.elem||0))||bai.sampleBases&&z.面板校正!==revised))return null
   const mean=(a.最小攻擊+a.最大攻擊)/2
-  const attack=z.面板校正===revised?Math.floor(mean):mean
+  // 碎夢千一 53/54 級截圖 108813、109009。保留半點均攻，僅面板合計四捨五入。
+  const qianyi=m.name==='一夢千一'&&d.hero.job==='碎夢'&&m.rate===240&&m.elem===240
+  const attack=!qianyi&&z.面板校正===revised?Math.floor(mean):mean
   const atkRate=m.rate/100,elemRate=(m.elem||0)/100
   const {element,elementValue}=skillElement(a,m)
   const elemental=elementValue*elemRate
   const companion=sharedSkills.群俠.includes(m.name)
   // 只對已核對的百家傷害使用群俠的修正值。心鋒持續攻擊在 54 級差 1 點。
   const sharedBase=companion||!!bai?.parts.length
-  const levelBase=lv=>curve&&z.面板校正===revised?+(curve.anchor+(lv-curve.start)*curve.step).toFixed(6):companion&&z.面板校正===revised?81.6*lv-300.62:base(lv,z)
+  const levelBase=lv=>qianyi?81.6*lv-300.63:curve&&z.面板校正===revised?+(curve.anchor+(lv-curve.start)*curve.step).toFixed(6):companion&&z.面板校正===revised?81.6*lv-300.62:base(lv,z)
   const value=lv=>(attack+levelBase(lv))*atkRate
   // 天問連擊與持續傷害依遊戲欄位分段取整，木樁保留未取整的攻擊與元素。
   const rounded=lv=>{
    const v=attack+elementValue+levelBase(lv)
+   if(qianyi)return Math.max(0,Math.round(v*atkRate+1e-9))
    if(matched&&native.roundedSelection){
     const result=native.roundedSelection(v,m.rate)
     if(result!=null)return Math.max(0,result)
