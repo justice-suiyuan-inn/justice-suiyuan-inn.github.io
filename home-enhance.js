@@ -2,7 +2,7 @@ function enhancementView(){
  const work=d.hero.workshop
  const cards=[6,0,1,2,3,4,5,7,8,9,10,11].map(stageCard).join('')
  const grid=html=>'<div class="shopGrid">'+html+'</div>'
- return mobile10.boost()+'<div id="enhanceSet">'+enhanceView(work)+'</div><p>從第 3 階開始選擇時，空白的前兩階會自動設為 100%。也可直接套用實測組合。第 6 階計入套裝條件，單件屬性暫算至第 5 階。</p><p>截圖實測與推算值都會加入角色面板。飾品以四組數據反推，其他部位依飾品的各階比例及該部位實測差值推算，合計後取整。12 個欄位均可套用實測組合。換裝保留設定。</p>'+grid(cards)
+ return mobile10.boost()+'<div id="enhanceSet">'+enhanceView(work)+'</div><p>從第 3 階開始選擇時，空白的前兩階會自動設為 100%。也可直接套用實測組合。第 6 階會計入單件屬性與套裝條件。</p><p>符合實測組合時直接採用截圖黃字。其他組合依各階完美度推算，加總後四捨五入並計入角色面板。第 6 階以 20% 的紀錄推估，兩個飾品欄共用資料，兩個戒指欄也共用資料。換裝保留設定。</p>'+grid(cards)
 }
 function enhanceView(work){
  const {strength,perfect,score,rows,stats}=enhanceSet(work)
@@ -29,9 +29,9 @@ function stageCard(i){
  const presets=observedStages[i],old=Object.values(work.boosts[i]).some(Boolean)
  const rates=stageRates[i]
  const diff={3:'第 4 階 90% → 100% 時，氣血上限 +504、元素攻擊 +4。',7:'第 5 階 90% → 100% 時，攻擊 +5、會心抗性 +17。',5:'第 3～5 階由 90／80／70% 改為 80／80／80% 時，元素抗性 +5、忽視元素抗性 +4。',4:'第 4 階 60% → 100% 時，元素抗性與忽視元素抗性各 +28。'}[i]
- const detail=rates?'<details id="stageRates'+i+'" class="stageRates"><summary>第 3～5 階每提升 10% 的推算加成</summary>'+(diff?'<p>實測差值　'+diff+'</p>':'')+Object.entries(rates).map(([key,r])=>'<div>'+key+'　'+r.slice(1).map(v=>'+'+Number(v.toFixed(2))).join(' ／ ')+'</div>').join('')+'</details>':''
- const observed=presets?'<div class="fv">'+fileValues.fold('實測黃字 · '+presets.length+' 組',fileValues.table(['第 3～5 階完美度',...Object.keys(presets[0].bonus)],presets.map(r=>[r.levels.slice(2,5).join(' / ')+'%',...Object.values(r.bonus)]))+'<small>前兩階各 100%，第 6 階未強化。只列出強化黃字。</small>')+'</div>':''
- const preset=presets?'<select aria-label="'+name+'實測組合" data-preset="'+i+'"><option value="">套用實測組合</option>'+presets.map((r,j)=>'<option value="'+j+'">'+r.levels.slice(0,5).join(' / ')+'%</option>').join('')+'</select>':''
+ const detail=rates?'<details id="stageRates'+i+'" class="stageRates"><summary>第 3～6 階每提升 10% 的推算加成</summary>'+(diff?'<p>實測差值　'+diff+'</p>':'')+Object.entries(rates).map(([key,r])=>'<div>'+key+'　'+r.slice(1).map(v=>'+'+Number(v.toFixed(2))).join(' ／ ')+'</div>').join('')+'</details>':''
+ const observed=presets?'<div class="fv">'+fileValues.fold('實測黃字 · '+presets.length+' 組',fileValues.table(['第 3～6 階完美度',...Object.keys(presets[0].bonus)],presets.map(r=>[r.levels.slice(2).join(' / ')+'%',...Object.values(r.bonus)]))+'<small>前兩階各 100%，0% 表示該階未強化。只列出強化黃字。</small>')+'</div>':''
+ const preset=presets?'<select aria-label="'+name+'實測組合" data-preset="'+i+'"><option value="">套用實測組合</option>'+presets.map((r,j)=>'<option value="'+j+'">'+r.levels.join(' / ')+'%</option>').join('')+'</select>':''
  return '<div class="shopCard" data-stage-card="'+i+'">'+shopHead(i)+'<div class="stageGrid">'+fields+'</div><div class="stageTools">'+preset+'<button data-clear-stage="'+i+'">清空</button>'+(old?'<button data-old-stage="'+i+'">沿用舊加成</button>':'')+'</div><div class="stageResult" aria-live="polite" id="stageResult'+i+'">'+stageSummary(i)+'</div>'+observed+detail+'</div>'
 }
 function editStages(i,levels,old=false){

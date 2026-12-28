@@ -353,17 +353,37 @@ registerStages([3],["氣血上限", "元素攻擊"],[[9, 9, 9, 16968, 129], [9, 
 registerStages([7],["攻擊", "會心抗性"],[[9, 7, 9, 116, 401], [9, 7, 10, 121, 418]],[[25.2291835, 2.3689422, 3.4929052, 5.0], [88.3345065, 8.2898571, 12.1509685, 17.0]])
 registerStages([5],["元素抗性", "忽視元素抗性"],[[8, 8, 8, 214, 220], [9, 8, 7, 209, 216]],[[49.5423256, 4.4020192, 6.7531708, 9.4020192], [50.8666666, 5.0983647, 6.9449374, 9.0983647]])
 registerStages([10, 11],["命中", "格擋"],[[7, 9, 6, 170, 155], [8, 9, 7, 182, 166], [9, 9, 8, 194, 177]],[[42.0764243, 4.0538565, 5.7633021, 7.9461435], [38.1504659, 3.7238399, 5.2361883, 7.2761601]])
+// 第六階每 10% 的黃字估值。鞋、戒指依不同前階組合反推，同類欄位共用。
+function registerSixth(indices,steps,rows){
+ for(const i of indices){
+  const keys=Object.keys(stageRates[i])
+  keys.forEach((k,j)=>stageRates[i][k]=[...stageRates[i][k],steps[j]])
+  for(const [a,b,c,x,y] of rows)observedStages[i].push({
+   levels:[100,100,a,b,c,20],bonus:{[keys[0]]:x,[keys[1]]:y}
+  })
+ }
+}
+registerSixth([0],[39.5,28],[[100,80,100,1110,784]])
+registerSixth([1],[32.5,20],[[100,60,100,858,531]])
+registerSixth([2],[17,13],[[100,70,70,415,322]])
+registerSixth([3],[672,5],[[90,90,90,18312,139]])
+registerSixth([4],[9.5,9.5],[[100,60,80,228,235]])
+registerSixth([5],[9.25,9.5],[[90,80,80,237,244]])
+registerSixth([6],[13.5,22.5],[[100,80,80,346,573]])
+registerSixth([7],[5,17],[[90,70,90,126,435]])
+registerSixth([8,9],[27,15.5],[[100,70,80,674,396]])
+registerSixth([10,11],[8.5,22/3],[[80,90,80,207,188],[70,90,100,219,199]])
 function stageInfo(work,i){
  if(work.legacy[i])return {bonus:work.boosts[i],status:''}
  const levels=work.stages[i], [one,two,a,b,c,six]=levels
  if(!levels.some(Boolean))return {status:'未強化'}
  if(one!==100||two!==100)return {status:'單件加成須第 1、2 階皆為 100%，未計入單件屬性'}
- if((!a&&(b||c))||(!b&&c))return {status:'請先選擇前一階，未計入'}
- const sample=observedStages[i].find(r=>r.levels.slice(0,5).every((v,j)=>v===levels[j]))
- const bonus=sample?.bonus??Object.fromEntries(Object.entries(stageRates[i]).map(([k,[base,x,y,z]])=>
-  [k,Math.round(base+(x*a+y*b+z*c)/10+1e-7)]))
- const status=sample?'截圖實測':i===8||i===9?'飾品公式推算':'依飾品比例推算'
- return {bonus,status:status+(six?' · 第 6 階未計入單件屬性':'')}
+ if((!a&&(b||c||six))||(!b&&(c||six))||(!c&&six))return {status:'請先選擇前一階，未計入'}
+ const sample=observedStages[i].find(r=>r.levels.every((v,j)=>v===levels[j]))
+ if(sample)return {bonus:sample.bonus,status:'截圖實測'}
+ const bonus=Object.fromEntries(Object.entries(stageRates[i]).map(([k,[base,x,y,z,w]])=>
+  [k,Math.round(base+(x*a+y*b+z*c+w*(six||0))/10+1e-7)]))
+ return {bonus,status:six?'含第 6 階推算':'依各階完美度推算'}
 }
 function stageBonus(work,i){return stageInfo(work,i).bonus}
 const enhanceTiers=[
