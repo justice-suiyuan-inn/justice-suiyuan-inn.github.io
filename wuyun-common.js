@@ -10,7 +10,14 @@ const compassNodes={
 }
 const constellation=Object.entries(compassNodes).flatMap(([dir,list])=>list.map(([x,y,icon,w=81,h=55],i)=>({id:dir+String(i+1).padStart(2,'0'),x,y,icon,w,h})))
 const starPlans=()=>Object.fromEntries(schools.flatMap(job=>['競技','副本'].map(mode=>[job+mode,''])))
+const orbitBranches={
+ 上03:{name:'絕電',stats:{攻擊:160,元素攻擊:40},extra:'額外攻擊',step:100,trigger:'氣血大於 80% 時額外提升攻擊。'},
+ 上04:{name:'刃影',stats:{元素攻擊:100,攻擊:60},extra:'額外元素攻擊',step:65,trigger:'氣血大於 80% 時額外提升元素攻擊。'},
+ 下04:{name:'武耀',stats:{流派克制:250,氣血上限:3000},extra:'額外流派克制',step:75,trigger:'造成傷害或治療時，依附近友方人數額外提升流派克制，最多計 5 人。'},
+ 下05:{name:'奔星',stats:{流派抵禦:250},extra:'額外流派抵禦',step:250,trigger:'受到強控時額外獲得流派抵禦和護盾，持續 5 秒，冷卻 20 秒。比武大會的護盾為原值的 25%。'}
+}
 const starStats={
+ ...Object.fromEntries(Object.entries(orbitBranches).map(([id,t])=>[id,[t.name,t.stats]])),
  上01:['禦敵',{首領克制:250,首領抵禦:520}],上02:['枕戈',{首領克制:250,首領抵禦:520}],上05:['百戰',{首領克制:250,氣血上限:4800}],
  上06:['不動',{會心:105,氣血上限:3800}],上07:['鐵壁',{會心:105,氣血上限:3800}],
  下01:['星曜',{流派克制:250,流派抵禦:520}],下02:['風華',{流派克制:250,流派抵禦:520}],下03:['天瑞',{流派克制:250,氣血上限:4800}],

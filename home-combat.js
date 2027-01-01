@@ -7,7 +7,7 @@ const combat=(()=>{
  const describe=m=>Object.entries(m).map(([k,v])=>stat(k)+' '+plus(v)+Math.abs(v)+(k[0]==='×'||k.endsWith('%')?'%':'')).join('、')
  function collect(a){
   const cfg=read(d.combat),groups=[],sources=new Map(),h=d.hero
-  const talents=selectedTalents(orbitData()),activeKeys=new Set(talents.map(x=>x.key))
+  const orbit=orbitData(),talents=selectedTalents(orbit),activeKeys=new Set(talents.map(x=>x.key))
   function source(t,n,detail='',spirit=false){
    const key=t+'|'+n
    if(!n||sources.has(key))return
@@ -36,6 +36,18 @@ const combat=(()=>{
     groups.push({...entry,...opts,id,label,trigger,sec,ways,pick,allowed,idx,mods:ways[idx][1]})
    }
    const S=n.replace(/[．・]/g,'·')
+   if(t==='武韻'){
+    const id=Object.keys(orbitBranches).find(k=>orbitBranches[k].name===n)
+    if(id){
+     const node=orbitBranches[id],level=effectRank(orbit,id),v=node.step*level
+     if(!level)return
+     const opt={off59:true}
+     if(id==='下04')effect(node.extra,node.trigger,0,Array.from({length:5},(_,j)=>[(j+1)+' 人',{流派克制:v*(j+1)}]),opt)
+     else if(id==='下05')effect('受到強控',node.trigger,5,[['一般',{流派抵禦:v,護盾:Math.round(a.氣血上限*.04*level)}],['比武大會',{流派抵禦:v,護盾:Math.round(a.氣血上限*.01*level)}]],opt)
+     else effect(node.extra,node.trigger,0,id==='上03'?{攻擊:v}:{元素攻擊:v},opt)
+     return
+    }
+   }
    orbitProfile().combatEffects?.(t,S,effect,activeKeys)
    const cast={mutex:'施放中'}
    const count=(max,f)=>Array.from({length:max},(_,i)=>[max-i+' 層',f(max-i)])
@@ -345,6 +357,7 @@ const combat=(()=>{
     }
    }
   }
+  for(const [id,node] of Object.entries(orbitBranches))if(orbit.ranks[id])source('武韻',node.name,node.trigger)
   for(const talent of talents)if(talent.combatSource)source('武韻',talent.name,talent.desc)
   for(const raw of h.skills.filter(equipped))source('技能',commonName(liveBranch(raw).name.trim()))
   for(const t of ['內功','特質'])for(const raw of h.load[t].filter(equipped)){

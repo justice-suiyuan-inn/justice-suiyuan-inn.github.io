@@ -4,7 +4,7 @@ function homeFile(name){
  if(!homeFiles.has(name)){
   const script=document.createElement('script')
   const task=new Promise((resolve,reject)=>{
-   script.src=name+'.js'+(name==='home-enhance'?'?v=gear164':name==='training-data'?'?v=traits134':name==='home-traits'?'?v=card153':name==='home-combat'?'?v=dream157':name==='training-model'?'?v=dream157':name==='inner-lines'?'?v=region132':name==='home-details'?'?v=elem128':name==='home-moves'?'?v=su125':name==='home-special'?'?v=su118':name==='home-cells'?'?v=season142':name==='home-math'?'?v=su124':name==='home-wuyun'?'?v=orbit155':name==='home-stat-fields'?'?v=elem14':'')
+   script.src=name+'.js'+(name==='home-enhance'?'?v=gear164':name==='training-data'?'?v=traits134':name==='home-traits'?'?v=card153':name==='home-combat'?'?v=orbit165':name==='training-model'?'?v=dream157':name==='inner-lines'?'?v=region132':name==='home-details'?'?v=elem128':name==='home-moves'?'?v=su125':name==='home-special'?'?v=su118':name==='home-cells'?'?v=season142':name==='home-math'?'?v=su124':name==='home-wuyun'?'?v=orbit165':name==='home-stat-fields'?'?v=elem14':'')
    script.onload=()=>resolve()
    script.onerror=()=>{
     homeFiles.delete(name)
